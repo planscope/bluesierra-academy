@@ -1237,6 +1237,8 @@
       if (b.activity && b.activity.items) { r.bootNotif = b.activity.items; cacheSet("nt", b.activity.items); }
       if (b.today && !b.today.err && !S.tdShowSn) { S.td = b.today; S.tdAt = Date.now(); cacheSet("td", b.today); }
       if (b.tt) { S.tt = b.tt; S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; cacheSet(ttCacheName(), b.tt); if (b.tt.reviewer && !S.ttR && !ttCrewUI()) setTimeout(ttReviewLoad, 0); }
+      if (b.todayLater && S.td) setTimeout(function () { tdLoad(); }, 0);          // the saved copy is on screen: fresh Today now, on its own
+      if (b.ttLater && S.tt) setTimeout(ttLoad, 0);
       return r;
     } catch (e) {
       S.booting = 0; if (S.td) setTimeout(function () { tdLoad(); }, 0); if (S.tt && S.ttStale) setTimeout(ttLoad, 0);   // the old way: each part asks on its own
@@ -3093,7 +3095,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261128161642";
+  var BUILD = "20261128162545";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");

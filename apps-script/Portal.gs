@@ -3396,3 +3396,16 @@ ACTIONS.boot = function (me, b) {
 };
 READ_ONLY.boot = 1;
 PREFETCH.boot = PREFETCH.listProjects.concat(PREFETCH.activity || []).filter(function (t, i, a) { return a.indexOf(t) === i; });
+/* 28-nov, live check after @19: building Today from scratch takes ~10–13 s (the clock ~6 s), so waiting for it would hold the
+   whole opening back. "boot" now brings Today and the clock only when they're already built (their short cache); otherwise it
+   says so and the page asks for them on its own right after, while the list and the bell are already on screen. */
+function bootReady(pfx, parts) {
+  try { if (typeof TT_NOW !== "undefined" && TT_NOW) return true; return !!(typeof spdKey === "function" && typeof bigCacheGet === "function" && bigCacheGet(spdKey(pfx, parts))); } catch (e) { return false; }
+}
+ACTIONS.boot = function (me, b) {
+  var out = { list: ACTIONS.listProjects(me, {}) }, lm = out.list.me || {};
+  try { out.activity = ACTIONS.activity(me, { limit: 40 }); } catch (e) {}
+  if (isStaff(me)) { if (bootReady("tdq:", [normEmail(me.email), 0, me.preview || ""])) { try { out.today = ACTIONS.todayQueue(me, {}); } catch (e) {} } else out.todayLater = true; }
+  if ((isStaff(me) || lm.crew) && ACTIONS.ttState) { if (bootReady("tts:", [normEmail(me.email)])) { try { out.tt = ACTIONS.ttState(me, {}); } catch (e) {} } else out.ttLater = true; }
+  return out;
+};
