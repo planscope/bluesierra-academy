@@ -3409,3 +3409,52 @@ ACTIONS.boot = function (me, b) {
   if ((isStaff(me) || lm.crew) && ACTIONS.ttState) { if (bootReady("tts:", [normEmail(me.email)])) { try { out.tt = ACTIONS.ttState(me, {}); } catch (e) {} } else out.ttLater = true; }
   return out;
 };
+
+/* ====================================== Today always ready (28-nov, #226 «Las dos») ======================================
+   Building Today from scratch takes ~10–13 s on Google. The 5-minute keepWarm trigger (6 am–7 pm, Mon–Sat) now also builds
+   Today (and the office's clock screen) for the office people who opened the portal in the last 6 hours, and keeps each one for
+   6 minutes, so "boot" finds it ready and the whole screen comes in one ~3 s answer. Any save still starts a fresh copy
+   (dataVer / ttVer are in the key); the next round, at most 5 minutes later, builds it again. */
+var TD_KEEP_S = 360;
+function tdKeyOf(me) { return spdKey("tdq:", [normEmail(me.email), 0, me.preview || ""]); }
+function ttKeyOf(me) { return spdKey("tts:", [normEmail(me.email)]); }
+var tdQueue2 = ACTIONS.todayQueue;
+ACTIONS.todayQueue = function (me, b) {
+  var out = tdQueue2(me, b);
+  if (!TT_NOW && out && !out.cached && !(b && b.show_snoozed)) try { bigCachePut(tdKeyOf(me), out, TD_KEEP_S); } catch (e) {}
+  return out;
+};
+var ttState2 = ACTIONS.ttState;
+ACTIONS.ttState = function (me, b) {
+  var out = ttState2(me, b);
+  if (!TT_NOW && out && !out.cached && !(me && me.preview)) try { bigCachePut(ttKeyOf(me), out, TD_KEEP_S); } catch (e) {}
+  return out;
+};
+/* who to keep ready: office people who opened the portal recently (boot writes them down) */
+function tdWarmList() { try { return JSON.parse(CacheService.getScriptCache().get("tdwarm") || "{}"); } catch (e) { return {}; } }
+function tdWarmNote(me) {
+  if (!me || me.preview || !isStaff(me)) return;
+  try { var l = tdWarmList(), now = Date.now(); l[normEmail(me.email)] = now; Object.keys(l).forEach(function (k) { if (now - l[k] > 6 * 3600 * 1000) delete l[k]; }); CacheService.getScriptCache().put("tdwarm", JSON.stringify(l), 21600); } catch (e) {}
+}
+var boot2 = ACTIONS.boot;
+ACTIONS.boot = function (me, b) { tdWarmNote(me); return boot2(me, b); };
+function warmToday() {
+  var l = tdWarmList(), emails = Object.keys(l).slice(0, 8), done = 0;
+  if (!emails.length) return 0;
+  _ROWS = {};
+  emails.forEach(function (email) {
+    try {
+      var me = findPerson(email); if (!me || !isTrue(me.active) || !isStaff(me)) return;
+      me.projects = splitIds(me.project_ids); me.tokenHash = "";
+      var c = CacheService.getScriptCache(); c.remove(tdKeyOf(me) + ":n"); c.remove(ttKeyOf(me) + ":n");   // rebuild even if the last copy is still alive: no gap
+      ACTIONS.todayQueue(me, {}); if (ACTIONS.ttState) ACTIONS.ttState(me, {}); done++;
+    } catch (e) {}
+  });
+  return done;
+}
+var keepWarm0 = keepWarm;
+keepWarm = function () {
+  var r = keepWarm0(); if (r !== "warm") return r;
+  try { CacheService.getScriptCache().put("tdwarm:last", new Date().toISOString() + " " + warmToday(), 21600); } catch (e) {}
+  return r;
+};
