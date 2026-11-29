@@ -3380,3 +3380,19 @@ ACTIONS.getProject = function (me, b) {
   try { if (r && r.project) { var p = findBy("Projects", "id", r.project.id); if (p) { r.marks = marksOut(me, p); r.canMark = markCanWrite(me); } } } catch (e) {}
   return r;
 };
+
+/* ====================================== Opening the portal in one request (28-nov, #157) ======================================
+   Jesús: «Sí, ármalo». Opening as admin sent 5 requests at once (list, bell, Today, clock, presence). Google lines them up
+   and each one pays ~2–3 s just to start, so the last answer came at ~11 s and the screen was complete at ~13 s.
+   Now the page asks once: the project list, the bell, Today (office only) and the clock (office and crew) come back together
+   (~3 s). Presence and "what's new" are asked a few seconds later. Each part is the same answer its own request gives,
+   so nothing else changes; a part that fails comes back missing and the page asks for it on its own, as before. */
+ACTIONS.boot = function (me, b) {
+  var out = { list: ACTIONS.listProjects(me, {}) }, lm = out.list.me || {};
+  try { out.activity = ACTIONS.activity(me, { limit: 40 }); } catch (e) {}
+  if (isStaff(me)) try { out.today = ACTIONS.todayQueue(me, {}); } catch (e) {}
+  if ((isStaff(me) || lm.crew) && ACTIONS.ttState) try { out.tt = ACTIONS.ttState(me, {}); } catch (e) {}
+  return out;
+};
+READ_ONLY.boot = 1;
+PREFETCH.boot = PREFETCH.listProjects.concat(PREFETCH.activity || []).filter(function (t, i, a) { return a.indexOf(t) === i; });

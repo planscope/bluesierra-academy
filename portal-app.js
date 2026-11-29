@@ -253,8 +253,10 @@
     S.lb = null; S.modal = null; S.loadErr = "";                     // overlays never survive navigation
     try {
       if (!S.projects) {
-        var cl = cacheGet("list"); if (cl && cl.me) { S.me = cl.me; S.projects = cl.projects; if (!h.p) render(); setTimeout(locGate, 250); }      // show the last copy instantly
-        var r = await call("listProjects"); if (seq !== S.seq) return; S.me = r.me; S.projects = r.projects; S.pins = r.pins || []; S.notif = null; loadNotif(); ping(); setTimeout(locGate, 600); setTimeout(newsCheck, 1800);
+        if (!S.viewAs) S.booting = 1; var cl = cacheGet("list"); if (cl && cl.me) { S.me = cl.me; S.projects = cl.projects; if (!h.p) render(); setTimeout(locGate, 250); }      // show the last copy instantly
+        var r = await bootCall(); if (seq !== S.seq) return; S.me = r.me; S.projects = r.projects; S.pins = r.pins || [];
+        if (r.bootNotif) { S.notif = r.bootNotif; keepScroll(render); } else { S.notif = null; loadNotif(); }
+        if (r.booted) setTimeout(ping, 4000); else ping(); setTimeout(locGate, 600); setTimeout(newsCheck, r.booted ? 6000 : 1800);
         if (S.qbReturn) { S.home = "team"; finishQb(); }
         if (S.qbReturnErr) { toast("QuickBooks wasn't connected (" + S.qbReturnErr + ")."); S.qbReturnErr = null; }
         if (!S.viewAs) { try { localStorage.setItem("bsp-last-email", r.me.email); } catch (e) {} cacheSet("list", { me: r.me, projects: r.projects }); }
@@ -1224,10 +1226,27 @@
       '<div class="bp-foot"><span class="muted small">Swipe left or tap × to clear</span><button class="link small" data-a="tour">Take the tour</button></div></div>';
   }
   var EMPTY_ART = '<svg viewBox="0 0 160 110" width="150" aria-hidden="true"><circle cx="80" cy="58" r="44" fill="#f3e7d3"/><path d="M48 70c10-16 22-24 32-24s22 8 32 24" fill="none" stroke="#c39a5a" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="38" r="12" fill="#eda100"/><g stroke="#eda100" stroke-width="3" stroke-linecap="round"><path d="M80 18v-6M98 26l5-4M62 26l-5-4M104 40h6M50 40h6"/></g><path d="M30 92h100" stroke="#2f6b4a" stroke-width="4" stroke-linecap="round"/><path d="M44 92c2-8 6-12 10-12M60 92c0-6 3-10 6-11M112 92c-2-8-6-12-10-12" stroke="#2f6b4a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  /* Opening: one request for the list, the bell, Today and the clock. While it's on its way, Today and the clock show their last
+     copy and don't ask on their own; when it lands, each part is used exactly as if its own request had answered. */
+  async function bootCall() {
+    if (S.viewAs) return call("listProjects");
+    S.booting = 1; if (!S.notif) { var cn = cacheGet("nt"); if (cn) S.notif = cn; }
+    try {
+      var b = await call("boot", {}), r = b.list; if (!r || !r.me) throw new Error("no list");
+      r.booted = 1; S.me = r.me; S.projects = r.projects;          // who you are first: the clock's saved copy depends on it
+      if (b.activity && b.activity.items) { r.bootNotif = b.activity.items; cacheSet("nt", b.activity.items); }
+      if (b.today && !b.today.err && !S.tdShowSn) { S.td = b.today; S.tdAt = Date.now(); cacheSet("td", b.today); }
+      if (b.tt) { S.tt = b.tt; S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; cacheSet(ttCacheName(), b.tt); if (b.tt.reviewer && !S.ttR && !ttCrewUI()) setTimeout(ttReviewLoad, 0); }
+      return r;
+    } catch (e) {
+      S.booting = 0; if (S.td) setTimeout(function () { tdLoad(); }, 0); if (S.tt && S.ttStale) setTimeout(ttLoad, 0);   // the old way: each part asks on its own
+      return call("listProjects");
+    } finally { S.booting = 0; }
+  }
   async function loadNotif() {
     var seq = S.seq;
     try {
-      var r = await call("activity", { limit: 40 }); if (seq !== S.seq) return; S.notif = r.items;
+      var r = await call("activity", { limit: 40 }); if (seq !== S.seq) return; S.notif = r.items; if (!S.viewAs) cacheSet("nt", r.items);
       if (S.bell || !S.pid) keepScroll(render); else { var bb = root.querySelector(".bell"); if (bb) bb.outerHTML = bellButton(); }
     } catch (e) {}
   }
@@ -1507,7 +1526,7 @@
       '<div class="sv-tools"><div class="chips">' + [["hl", "Highlights"], ["plain", "Clean"]].concat(canCmp ? [["cmp", "Compare with " + (x.prev.rev || "last")]] : []).map(function (o) { return '<button class="chip' + (mode === o[0] ? " on" : "") + '" data-a="sheetMode" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" +
       (S.data && S.data.canMark && mode !== "cmp" ? '<button class="chip mk-add' + (S.markPlace ? " on" : "") + '" data-a="markPlace">' + (S.markPlace ? "✕ Cancel" : "＋ Mark") + "</button>" : "") +
       '<button class="icon-btn" data-a="zoom" data-z="-1" aria-label="Zoom out">−</button><button class="icon-btn" data-a="zoom" data-z="1" aria-label="Zoom in">+</button>' +
-      '<button class="icon-btn" data-a="sheetNav" data-d="-1" aria-label="Previous sheet"' + (i <= 0 ? " disabled" : "") + '>‹</button><span class="muted small">' + (i + 1) + " / " + list.length + '</span><button class="icon-btn" data-a="sheetNav" data-d="1" aria-label="Next sheet"' + (i >= list.length - 1 ? " disabled" : "") + ">›</button>" +
+      (list.length > 1 ? '<span class="sv-pg"><button class="icon-btn" data-a="sheetNav" data-d="-1" aria-label="Previous sheet"' + (i <= 0 ? " disabled" : "") + '>‹</button><span class="muted small sv-pgn">' + (i + 1) + " / " + list.length + '</span><button class="icon-btn" data-a="sheetNav" data-d="1" aria-label="Next sheet"' + (i >= list.length - 1 ? " disabled" : "") + ">›</button></span>" : "") +
       '<button class="icon-btn" data-a="close" aria-label="Close">✕</button></div></div>' +
       (mode === "cmp" ? '<div class="sv-legend"><span><i style="background:#e5484d"></i>Removed</span><span><i style="background:#1f6fe5"></i>Added</span><span><i style="background:#9a958c"></i>Same</span></div>' : mode === "hl" && !firstRev && x.status === "changed" && (x.boxes || []).length ? '<div class="sv-legend"><span><i class="cl"></i>' + x.boxes.length + " area" + (x.boxes.length > 1 ? "s" : "") + " changed since " + esc((x.prev && x.prev.rev) || "the last revision") + "</span></div>" : "") +
       (S.markPlace && mode !== "cmp" ? markToolsHtml() : "") + '<div class="sv-stage' + (S.markPlace && (S.markTool || "pin") !== "pin" ? " drawing" : "") + '" data-lenis-prevent><div class="sv-zoom" style="width:' + (S.zoom || 100) + '%">' + stage + "</div></div>" + (mode === "cmp" ? "" : markPanel(d, x));
@@ -1575,7 +1594,7 @@
     if (dr && dr.plan === d.id && dr.n === x.n) {
       return '<div class="mk-panel compose' + full + '" data-lenis-prevent>' + grip +
         '<div class="mk-h"><b>New mark on ' + esc(sheetLabel(x)) + '</b><button class="icon-btn" data-a="markCancel" aria-label="Cancel">✕</button></div>' +
-        '<div class="mk-row1"><button class="icon-btn mk-x" data-a="markCancel" aria-label="Cancel">✕</button><textarea class="mk-text" rows="2" maxlength="2000" autocomplete="off" autocorrect="on" enterkeyhint="enter" placeholder="What should the team know here? Use @ to notify someone."></textarea><button class="btn sm mk-send" data-a="markSave">Save</button></div>' +
+        '<div class="mk-row1"><button class="icon-btn mk-x" data-a="markCancel" aria-label="Cancel">✕</button><textarea class="mk-text" rows="' + (window.innerWidth <= 620 ? 1 : 2) + '" maxlength="2000" autocomplete="off" autocorrect="on" enterkeyhint="enter" placeholder="' + (window.innerWidth <= 620 ? "Note · @ to notify" : "What should the team know here? Use @ to notify someone.") + '"></textarea><button class="btn sm mk-send" data-a="markSave">Save</button></div>' +
         markPickHtml() +
         '<div class="mk-more">' + markAtChips() + (staff() ? markShareHtml(dr.share || [], "") : '<p class="muted small">Blue Sierra\'s team will see it.</p>') + "</div>" +
         '<button class="mk-moreb" data-a="mkGrow">' + (S.mkFull ? "Fewer options ▴" : "@ Notify · Who sees it ▾") + "</button></div>";
@@ -2238,7 +2257,7 @@
   function tabPeople() {
     var ppl = S.data.people || [];
     return '<div class="section-title" style="margin-top:0"><h2>People on this project</h2>' + (S.me.admin ? '<button class="btn ghost sm" data-a="modal" data-m="viewAs">' + ICON.eye + " Preview as…</button>" : "") + '</div><div class="card" style="display:flex;flex-direction:column;gap:12px">' +
-      ppl.map(function (x) { return '<div style="display:flex;align-items:center;gap:12px">' + av(x.name, x.avatar, x.role) + '<div style="flex:1"><b style="font-weight:500">' + esc(x.name) + '</b><div class="muted small">' + idLine(x.email, x.phone) + "</div></div>" +
+      ppl.map(function (x) { return '<div class="pp-row" style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap">' + av(x.name, x.avatar, x.role) + '<div style="flex:1;min-width:150px"><b style="font-weight:500">' + esc(x.name) + '</b><div class="muted small">' + idLine(x.email, x.phone) + "</div></div>" +
         '<span class="role-chips">' + roleChip(x.role, x.money) + "</span>" + (x.email !== S.me.email && (S.me.admin || ["client", "architect", "crew"].indexOf(x.role) > -1) ? '<button class="btn ghost sm" data-a="modal" data-m="role" data-email="' + esc(x.email) + '" data-from="project">Change</button>' : "") +
         (S.me.admin && (x.role === "client" || x.role === "architect") ? '<button class="btn ghost sm" data-a="accessTog" data-email="' + esc(x.email) + '" data-v="' + (x.access === "view" ? "" : "view") + '" title="' + (x.access === "view" ? "Only sees the project. Tap to let them write in the chat, checklist and requests." : "Can write. Tap to make it view-only.") + '">' + (x.access === "view" ? "👁 View only" : "✍ Can write") + "</button>" : "") +
         (x.role === "client" || x.role === "architect" || x.role === "crew" ? '<button class="icon-btn" data-a="removePerson" data-email="' + esc(x.email) + '" aria-label="Remove access">×</button>' : "") + "</div>"; }).join("") + "</div>" +
@@ -3074,7 +3093,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261127234050";
+  var BUILD = "20261128161642";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3092,6 +3111,45 @@
   /* ================= Beta v1.1: live chat, chat dock, support widget, smoother redraws ================= */
   // The Webflow page smooth-scrolls with Lenis, which makes the wheel lag behind. Inside the portal: plain, instant scrolling.
   root.setAttribute("data-lenis-prevent", "");
+  (function () {
+    var st = document.createElement("style");
+    st.textContent = "#bs-portal .sv-pg{display:inline-flex;align-items:center;gap:6px;flex:none}#bs-portal .sv-pgn{white-space:nowrap;min-width:34px;text-align:center}" +
+      "#bs-portal .clear-all{white-space:nowrap}#bs-portal select{max-width:100%}#bs-portal pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%}#bs-portal .card{min-width:0}#bs-portal .card h3>span.muted{display:inline-block;white-space:nowrap}" +
+      "@media (max-width:620px){" +
+        // plan viewer header: title on the left, «‹ 1 / 3 ›» and ✕ pinned top-right, the tools wrap instead of sliding
+        "#bs-portal .modal-bg .modal.m-sheet .sv-bar{padding-right:0}#bs-portal .modal-bg .modal.m-sheet .sv-bar>div:first-child{min-width:0;max-width:calc(100% - 48px)}" +
+        "#bs-portal .modal-bg .modal.m-sheet .sv-bar .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bs-portal .modal-bg .modal.m-sheet .sv-bar:has(.sv-pg)>div:first-child{max-width:calc(100% - 172px)}#bs-portal .modal-bg .modal.m-sheet .sv-tools{width:100%}#bs-portal .modal-bg .modal.m-sheet .chip:focus{outline:none;box-shadow:none}" +
+        "#bs-portal .modal-bg .modal.m-sheet .sv-pg{position:absolute;top:8px;right:52px;z-index:4;background:#fff;border-radius:999px}#bs-portal .modal-bg .modal.m-sheet .sv-pg .icon-btn{width:34px;height:34px}" +
+        "#bs-portal .modal-bg .modal.m-sheet .sv-tools{flex-wrap:wrap;overflow:visible;margin-right:0}#bs-portal .modal-bg .modal.m-sheet .sv-tools [data-a=zoom]{display:none}" +
+        "#bs-portal .modal-bg .modal.m-sheet .sv-tools .chip,#bs-portal .modal-bg .modal.m-sheet .sv-tools .mk-add{min-height:36px}#bs-portal .modal-bg .modal.m-sheet .sv-tools [data-a=close]{width:36px;height:36px}" +
+        // rows of options wrap so every option is on screen
+
+        "#bs-portal .modal-bg .modal .mk-col{width:30px;height:30px}" +
+        "#bs-portal .ls-row{flex-wrap:wrap;gap:8px 10px}#bs-portal .ls-row>.ls-main{flex:1 1 100%;min-width:0}#bs-portal .ls-main small{display:block;width:100%;max-width:100%}#bs-portal .ls-main small select{width:auto;max-width:min(240px, calc(100vw - 110px))}" +
+        // the note bar, keyboard closed: one line that grows, Photo and Notify on one row, no empty space under it
+        "#bs-portal .modal-bg .modal .mk-panel textarea{min-height:40px}#bs-portal .modal-bg .modal .mk-panel .mk-pick{display:inline-flex;margin-top:6px}#bs-portal .modal-bg .modal .mk-panel .mk-moreb{display:inline-block;margin-left:10px;padding-top:0}" +
+        "#bs-portal .modal-bg .modal .mk-panel{padding-bottom:calc(6px + env(safe-area-inset-bottom) * .5)}#bs-portal .modal-bg .modal .mk-panel .mk-h b{font-size:15px}" +
+        // floating buttons smaller on a phone, and room under the page so nothing stays hidden behind them
+        "#bs-portal .dk-bubble{width:46px;height:46px}#bs-portal .dk-bubble .ico{width:22px;height:22px}#bs-portal .ak-bubble{width:44px;height:44px;font-size:19px}#bsp-ask{bottom:66px!important}#bs-portal .main{padding-bottom:120px}" +
+        // the «?» (report a problem) joins the floating buttons on the right instead of covering text on the left
+        "#bs-portal #bsp-help{left:auto;right:19px;top:auto;bottom:122px}#bs-portal #bsp-help .hp-btn{border-radius:999px;border-left:1px solid var(--line);padding:8px;width:40px;height:40px;justify-content:center}" +
+        "#bs-portal .modal-bg .modal .mk-tools{flex-wrap:wrap;overflow:visible}" +
+      "}" +
+      // tap targets the size of a finger on any phone, standing or sideways: icon buttons, the bell's ✕, checklist boxes, 👍, links, menus
+      "@media (max-width:620px),(pointer:coarse){" +
+        "#bs-portal button[aria-label]:not(.mk-pin):not(.mk-col):not(.mk-grip){min-width:32px;min-height:32px}#bs-portal .n-x{width:32px;height:32px;top:6px;right:6px}" +
+        "#bs-portal .ck .box{width:30px;height:30px}#bs-portal .rx{min-height:32px;padding:3px 11px}" +
+        "#bs-portal button.link,#bs-portal a.link{min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center}" +
+        // Safari on the iPhone ignores the size of native menus: the owner pickers get their own look (same pill as on the computer)
+        "#bs-portal .td-own select,#bs-portal select.lsd-own{-webkit-appearance:none;appearance:none;min-height:34px;padding:4px 28px 4px 12px;border:1px solid var(--line,#ddd);border-radius:99px;background:#fff url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2710%27%20height=%276%27%3E%3Cpath%20d=%27M1%201l4%204%204-4%27%20fill=%27none%27%20stroke=%27%23666%27%20stroke-width=%271.5%27/%3E%3C/svg%3E) no-repeat right 11px center;font-size:15px}#bs-portal select,#bs-portal .wrap .main select,#bs-portal .modal-bg .modal select{min-height:34px}#bs-portal input[type=checkbox]{width:22px;height:22px}" +
+      "}" +
+      // rows of options wrap on phones, also sideways (landscape is wider than 620 px)
+      "@media (max-width:940px){" +
+        "#bs-portal .tabs{flex-wrap:wrap;overflow:visible;gap:0 6px;margin:16px 0}#bs-portal .tabs button{flex:none;padding-left:8px;padding-right:8px}" +
+        "#bs-portal .home-chips,#bs-portal .td-bar .chips,#bs-portal .ox-wrap .chips{flex-wrap:wrap;overflow:visible;border-radius:18px;max-width:100%}#bs-portal .home-chips{display:flex}" +
+      "}";
+    document.head.appendChild(st);
+  })();
   (function () {
     var st = document.createElement("style");
     st.textContent = "#bs-portal .mk-row1{display:flex;gap:8px;align-items:flex-end}#bs-portal .mk-row1 textarea{flex:1;margin-top:6px}#bs-portal .mk-send{flex:none}" +
@@ -5676,6 +5734,7 @@
   /* ================= Today: the office's work queue + "Ready to operate" ================= */
   var TD_PRI = { 1: ["Now", "bad"], 2: ["Soon", "warn"], 3: ["", ""] }, TD_AREA = { projects: "Project", maintenance: "Maintenance", growth: "Growth", money: "Money" };
   function tdLoad(force) {
+    if (S.booting) { if (!S.td && !S.tdShowSn) swrFill("td", function (c) { S.td = c; }); return; }
     if (S.tdBusy) return; S.tdBusy = 1; var at = Date.now(); S.tdAt = at;
     if (!S.td && !S.tdShowSn) swrFill("td", function (c) { S.td = c; });
     call("todayQueue", { show_snoozed: !!S.tdShowSn }).then(function (r) { if (S.tdAt === at) { S.td = r; if (!S.tdShowSn) cacheSet("td", r); } }).catch(function (e) { if (S.tdAt === at) S.td = { err: e.message }; }).then(function () { S.tdBusy = 0; keepScroll(render); });
@@ -5864,6 +5923,7 @@
   function ttCacheName() { return ttCrewUI() ? "ttc" : "tt"; }
   function ttSaveState() { if (S.tt && !S.viewAs) cacheSet(ttCacheName(), S.tt); }   // after each tap, so the next opening starts from the right button
   function ttLoad() {
+    if (S.booting && !S.viewAs) { if (!S.tt) { var cb = cacheGet(ttCacheName()); if (cb && (cb.reviewer != null || cb.enabled != null)) { S.tt = cb; S.ttStale = 1; } } return; }
     if (S.ttBusy || !S.token) return; S.ttBusy = 1;
     if (!S.viewAs) ttPerm().then(function (st) { if (st === "granted") ttWarm(120000); });
     if (!S.tt && !S.viewAs) { var ct = cacheGet(ttCacheName()); if (ct && (ct.reviewer != null || ct.enabled != null)) { S.tt = ct; S.ttStale = 1; setTimeout(function () { keepScroll(render); }, 0); } }   // the last copy right away (the crew too), fresh a moment later
