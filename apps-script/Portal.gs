@@ -3458,3 +3458,50 @@ keepWarm = function () {
   try { CacheService.getScriptCache().put("tdwarm:last", new Date().toISOString() + " " + warmToday(), 21600); } catch (e) {}
   return r;
 };
+
+/* ====================================== The Synology copy (28-nov, #226 «Las dos», #164 A) ======================================
+   The Synology keeps a read-only copy of the portal sheet and answers the reading screens with this same code (~0.1 s instead
+   of 2–13 s). Google hands it the copy: the Synology asks every 30 s with its key (only the key's sha256 lives here, the key never
+   leaves the Synology). "syncCompare" lets the Synology check, person by person, that its answers are the same as Google's.
+   Nothing here saves anything, and neither request makes Today's ready copy go stale. */
+var SYNC_KEY_SHA_DEFAULT = "3b46fb5e8d931c3186538b035ea7793dc27eedb545f205fea09a9e50fc6afac8";
+var SYNC_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1 };
+var SYNC_PROPS_OK = /^(TT_[A-Z0-9_]+|LS_DEFAULT_RATE|LS_TARGET|LS_YARD|GR_RATES|WARM_ON|OX_CITY_LAST)$/;
+var SYNC_PROPS_NO = /KEY|SECRET|TOKEN|PASS|CREDS|SIG|CLIENT|REALM|URL|HASH/i;
+var SYNC_COMPARING = false;
+function syncSameText(a, b) { if (a.length !== b.length) return false; var d = 0; for (var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+function syncKeyCheck(b) {
+  var c = CacheService.getScriptCache(), fails = Number(c.get("syncfail") || 0);
+  if (fails >= 20) throw new Error("No.");                                              // many wrong keys: 15 minutes off
+  var want = String(cfgProps().getProperty("SYNC_KEY_SHA") || SYNC_KEY_SHA_DEFAULT).toLowerCase(), key = b && b.key;
+  var ok = typeof key === "string" && key.length >= 32 && key.length <= 200 && syncSameText(sha(key), want);
+  if (!ok) { try { c.put("syncfail", String(fails + 1), 900); } catch (e) {} throw new Error("No."); }
+}
+function syncVer() { return dataVer() + "|" + (typeof ttVer === "function" ? ttVer() : "0"); }
+PUBLIC.syncPull = function (b) {
+  syncKeyCheck(b);
+  var ver = syncVer();
+  if (b.since && String(b.since) === ver) return { ver: ver, same: true };
+  var id = PropertiesService.getScriptProperties().getProperty("PORTAL_SHEET_ID"); if (!id) throw new Error("No sheet.");
+  var book = SpreadsheetApp.openById(id), names = Object.keys(TABLES).filter(function (t) { return !!book.getSheetByName(t); }), tabs = {};
+  if (names.length) {
+    var res = Sheets.Spreadsheets.Values.batchGet(id, { ranges: names.map(function (t) { return "'" + t + "'!A1:AZ"; }), valueRenderOption: "FORMATTED_VALUE" });
+    (res.valueRanges || []).forEach(function (vr, i) { tabs[names[i]] = vr.values || []; });
+  }
+  var props = {}, all = PropertiesService.getScriptProperties().getProperties() || {};
+  Object.keys(all).forEach(function (k) { if (SYNC_PROPS_OK.test(k) && !SYNC_PROPS_NO.test(k)) props[k] = all[k]; });
+  return { ver: ver, tabs: tabs, props: props };
+};
+PUBLIC.syncCompare = function (b) {
+  syncKeyCheck(b);
+  var read = String(b.read || ""); if (!SYNC_READS[read]) throw new Error("Only the reading screens.");
+  var me = findPerson(normEmail(b.as)); if (!me || !isTrue(me.active)) throw new Error("No such person.");
+  me.projects = splitIds(me.project_ids); me.tokenHash = "";
+  prefetch(["People"].concat(PREFETCH[read] || []));
+  SYNC_COMPARING = true;
+  try { return { as: normEmail(b.as), read: read, answer: ACTIONS[read](me, b.args || {}) }; } finally { SYNC_COMPARING = false; }
+};
+PUBLIC_NO_LOCK.syncPull = 1; PUBLIC_NO_LOCK.syncCompare = 1;
+NO_BUMP.syncPull = 1; NO_BUMP.syncCompare = 1;                                            // reading the copy never makes Today stale
+var tdWarmNote0 = tdWarmNote;
+tdWarmNote = function (me) { if (!SYNC_COMPARING) tdWarmNote0(me); };                     // comparing someone doesn't keep their Today warm
