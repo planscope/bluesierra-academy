@@ -54,7 +54,7 @@ var TT_RULES = { v: "CA-2026.1", note: "Estimate. Accounting must validate these
 function ttCfg() { return cfgMemo("tt", ttCfg0); }
 function ttCfg0() {
   var pr = cfgProps(), n = function (k, d) { var v = Number(pr.getProperty(k)); return isFinite(v) && pr.getProperty(k) !== null ? v : d; };
-  return { week_start: n("TT_WEEK_START", 1), radius: n("TT_RADIUS_M", 150), acc_ok: n("TT_ACC_OK_M", 100), open_long_h: n("TT_OPEN_LONG_H", 12), long_shift_h: n("TT_LONG_SHIFT_H", 16), retention: pr.getProperty("TT_RETENTION") || "4 years", auto_lunch: String(pr.getProperty("TT_AUTO_LUNCH") || "1") !== "0" };
+  return { week_start: n("TT_WEEK_START", 1), radius: n("TT_RADIUS_M", 150), acc_ok: n("TT_ACC_OK_M", 100), acc_bad: n("TT_ACC_BAD_M", 200), open_long_h: n("TT_OPEN_LONG_H", 12), long_shift_h: n("TT_LONG_SHIFT_H", 16), retention: pr.getProperty("TT_RETENTION") || "4 years", auto_lunch: String(pr.getProperty("TT_AUTO_LUNCH") || "1") !== "0" };
 }
 /* ---- time helpers (UTC in storage, company time zone on screen) ---- */
 function ttMs(iso) { var t = Date.parse(String(iso || "")); return isNaN(t) ? null : t; }
@@ -214,6 +214,7 @@ function ttLocate(loc, job, refMs) {
   if (!o.lat) { o.zone = "unknown"; o.presence_reason = st; return o; }                    // denied, timeout, unavailable, unsupported, none
   var d = ttKm({ lat: lat, lon: lon }, tg); o.zone_m = String(Math.round(d));
   if (o.loc_status === "stale") { o.zone = "unknown"; o.presence_reason = "stale"; return o; }   // an old position says nothing about now, near or far
+  if (acc > (cfg.acc_bad || 200)) { o.zone = "unknown"; o.presence_reason = "gps_imprecise"; return o; }   // #222: a fix this rough (cell towers) can't say "away"
   if (d - acc > tg.r) { o.zone = "outside"; o.presence = "outside"; o.presence_reason = "outside"; return o; }   // away even counting the phone's error
   if (o.loc_status === "imprecise") { o.zone = "unknown"; o.presence_reason = "imprecise"; return o; }
   if (d + acc <= tg.r) { o.zone = "inside"; o.presence = "verified"; return o; }               // inside even counting the phone's error
@@ -392,12 +393,13 @@ function ttCaseTrack(ev, c) {
     device_flag: ev.device_flag || "", device_owner: ev.device_owner ? personName(ev.device_owner) : "", device: ev.device_hash || "", ip: ev.ip || "" };
   if (!c) {
     if (ev.presence === "verified") return null;
-    var row = { id: ev.case_id, emp: ev.emp, shift_id: ev.shift_id, status: "pending", place: ev.ref_name, ref_type: ev.ref_type, ref_id: ev.ref_id, first_at: ev.at, first_reason: ev.presence_reason || ev.presence,
+    var row = { id: ev.case_id, emp: ev.emp, shift_id: ev.shift_id, status: ev.presence_reason === "gps_imprecise" ? "gps_review" : "pending", place: ev.ref_name, ref_type: ev.ref_type, ref_id: ev.ref_id, first_at: ev.at, first_reason: ev.presence_reason || ev.presence,
       attempts: JSON.stringify([att]), explain: "[]", verified_at: "", decided_by: "", decided_at: "", decision: "", decision_note: "", created_at: ttIso(ttNow()), updated_at: ttIso(ttNow()) };
     insert("TtPresence", row); return row;
   }
   var atts = parseJson(c.attempts, []); atts.push(att); var patch = { attempts: JSON.stringify(atts), updated_at: ttIso(ttNow()) };
-  if (ev.presence === "verified") { if (c.status === "pending") { patch.status = "verified_later"; patch.verified_at = ev.at; } }   // confirmed from THIS moment; the time before stays to review
+  if (ev.presence === "verified") { if (c.status === "pending") { patch.status = "verified_later"; patch.verified_at = ev.at; } else if (c.status === "gps_review") { patch.status = "gps_ok"; patch.verified_at = ev.at; } }   // confirmed from THIS moment; the time before stays to review
+  else if (c.status === "gps_review" && ev.presence_reason === "gps_imprecise") {}             // #222: still a rough fix: stays "check GPS"
   else if (!TT_OPEN_CASE[c.status]) { atts[atts.length - 1].reopened_after = c.decision; patch.attempts = JSON.stringify(atts); patch.status = "pending"; }   // a new failure in the same shift reopens it
   else if (c.status === "verified_later" && ev.kind === "switch") patch.status = "pending";
   update("TtPresence", "id", c.id, patch); return findBy("TtPresence", "id", c.id);
@@ -635,7 +637,7 @@ ACTIONS.ttPunch = function (me, b) {
   if (kind === "out" && status === "ok") { var s = ttShifts(ttEvents(emp)).filter(function (x) { return x.id === sid; })[0]; if (s) { out.summary = ttShiftOut(s, false); out.summary.ask_meal = !ttLunchOn() && s.paid > 300 * 6e4 && !s.meals.length; } }   // with automatic lunch the crew is never asked (Sareli, 24-nov)
   if (crewTap) {                                                                          // crew get "recorded"; the verdict, distance and phone check stay with the office
     if (out.summary) out.summary.events = [];
-    if (out.presence) out.presence = { result: "recorded", loc_off: /^(denied|unsupported)$/.test(ev.loc_status || ""), retry: !!(placeEv && ev.presence !== "verified" && /^(timeout|unavailable|imprecise|stale|uncertain|none)$/.test(ev.presence_reason || "")) };
+    if (out.presence) out.presence = { result: "recorded", loc_off: /^(denied|unsupported)$/.test(ev.loc_status || ""), retry: !!(placeEv && ev.presence !== "verified" && /^(timeout|unavailable|imprecise|gps_imprecise|stale|uncertain|none)$/.test(ev.presence_reason || "")) };
     out.event = { id: ev.id, kind: ev.kind, at: ev.at, recv_at: ev.recv_at, ref_name: ev.ref_name, act_note: ev.act_note };
   }
   return out;
@@ -664,7 +666,7 @@ ACTIONS.ttPresenceExplain = function (me, b) {
    if the hours shouldn't count, that is a separate office correction with its own history. */
 ACTIONS.ttPresenceDecide = function (me, b, quiet) {
   var c = findBy("TtPresence", "id", String(b.id || "")); if (!c) throw new Error("Case not found.");
-  if (!TT_OPEN_CASE[c.status]) throw new Error("This case was already decided.");
+  if (!TT_OPEN_CASE[c.status] && c.status !== "gps_review") throw new Error("This case was already decided.");
   if (normEmail(me.email) === c.emp) throw new Error("Nobody decides their own case. Another reviewer has to.");
   if (!ttCanReview(me, c.emp)) throw new Error("You can't review this person's hours.");
   var dec = String(b.decision || ""), note = clean(b.note, 600);
@@ -950,6 +952,13 @@ function ttExc(emp, shifts, from, to, evs) {
   // check-ins that couldn't be verified: one item per shift, whatever the number of retries
   var RS = { denied: "location permission was off", timeout: "the phone took too long to locate", unavailable: "the phone couldn't get a location", unsupported: "the device doesn't share location", none: "no location was sent", stale: "the location was old", imprecise: "the location wasn't precise enough", uncertain: "too close to the edge to tell", outside: "the phone was away from the jobsite", other_device: "made from another person's phone", new_device: "from a phone not approved yet", no_device: "the phone didn't identify itself", blocked_device: "from a blocked phone", no_geocode: "the jobsite has no map point", no_place: "no jobsite was picked" };
   rows("TtPresence").forEach(function (c) {
+    if (c.emp === emp && c.status === "gps_review") {                                       // #222: saved at the tap; the office just glances at it
+      var d2 = ttDayOf(ttMs(c.first_at)); if (d2 < from || d2 > to) return; var a2 = parseJson(c.attempts, []), l2 = a2[a2.length - 1] || {};
+      add({ key: "gps:" + c.id, kind: "presence", day: d2, shift_id: c.shift_id, priority: 3, case_id: c.id, title: "Check GPS: imprecise location",
+        why: (c.place || "No jobsite") + " · " + ttHm(ttMs(c.first_at)) + " · the phone's location was off by ±" + (l2.acc != null ? l2.acc : "?") + " m" + (l2.dist != null ? " (read " + l2.dist + " m away)" : ""),
+        next: "The check-in counts at the time of the tap. Glance at it; accept or reject only if something looks wrong" });
+      return;
+    }
     if (c.emp !== emp || !TT_OPEN_CASE[c.status]) return; var d = ttDayOf(ttMs(c.first_at)); if (d < from || d > to) return;
     var atts = parseJson(c.attempts, []), last = atts[atts.length - 1] || {};
     add({ key: "pres:" + c.id, kind: "presence", day: d, shift_id: c.shift_id, priority: 1, case_id: c.id,
