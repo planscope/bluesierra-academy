@@ -172,6 +172,23 @@
       timers.push(setTimeout(function () { finish(false, new Error("The portal didn't answer. Try again.")); }, cap));
     });
   }
+  var SYN = (function () { var u = SET.syn || ""; try { u = u || localStorage.getItem("bsp-syn") || ""; } catch (e) {} if (u === "off") return ""; u = u || "https://synology.tail4d0c6d.ts.net"; return /^https:\/\//.test(u) ? u.replace(/\/+$/, "") : ""; })();
+  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
+  function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
+  async function synFirst(action, payload) {
+    var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
+    if (off > Date.now()) return null;
+    if (!SYN || !SYN_READS[action] || payload.viewAs || Date.now() - (S.synWrote || 0) < 60000 || !/^(admin|crew)$/.test(synRole())) return null;
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 2000);
+    try {
+      var r = await fetch(SYN + "/", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctl.signal });
+      var age = r.headers.get("X-Copia-Edad"); if (!r.ok || age == null || !(Number(age) >= 0 && Number(age) <= 180)) return null;
+      var j = await r.json(); if (!j || j.ok !== true || j.google) return null;
+      var m = j.me || (j.list && j.list.me), g = S.gMe || (((cacheGet("list") || {}).me) || null);       // calls and the instant doorbell only Google knows
+      if (m && g) { m.rt = g.rt; m.calls = g.calls; }
+      S.synLast = Date.now(); j.fromSyn = 1; return j;
+    } catch (e) { try { localStorage.setItem("bsp-syn-off", String(Date.now() + 600000)); } catch (e2) {} return null; } finally { clearTimeout(t); }   // can't reach it from here: Google for 10 min
+  }
   async function call(action, body) {
     var payload = Object.assign({ action: action, token: S.token }, body || {}), res;
     if (S.viewAs) {
@@ -179,13 +196,15 @@
       else if (action === "markRead") return { ok: true };
       else if (action !== "logout") throw new Error("You're previewing as #" + S.viewAs + ". Exit the preview to change things.");
     }
-    if (API) res = await send(action, payload);
-    else if (window.BSP_MOCK) res = await window.BSP_MOCK(payload);
+    if (API) res = (await synFirst(action, payload)) || await send(action, payload);
+    else if (window.BSP_MOCK) res = (await synFirst(action, payload)) || await window.BSP_MOCK(payload);
     else throw new Error("The portal isn't connected yet.");
     if (!res.ok) {
       if (/log in again|doesn't have access/i.test(res.error || "") && action !== "verifyCode") { store("del"); resetState(); render(); }
       throw new Error(res.error || "Something went wrong.");
     }
+    if (!SYN_READS[action] && !SYN_QUIET[action]) S.synWrote = Date.now();            // just saved: read from Google for a minute
+    if (!res.fromSyn) { var gm = res.me || (res.list && res.list.me); if (gm) S.gMe = { rt: gm.rt, calls: gm.calls }; }
     if (res.notice) toast(res.notice);
     if (res.ver && action !== "presence") S.ver = Math.max(S.ver || 0, res.ver);
     return res;
@@ -3095,7 +3114,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261130104622";
+  var BUILD = "20261130111156";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
