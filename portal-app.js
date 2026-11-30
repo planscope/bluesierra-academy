@@ -3128,7 +3128,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261130114944";
+  var BUILD = "20261130122041";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6013,8 +6013,9 @@
     var ev = Object.assign({ kind: kind, client_key: ttKey(), device_at: new Date().toISOString(), seq: Date.now(), device: (navigator.userAgent || "").slice(0, 200) }, job || {});
     if (declared) ev.declare_at = declared;
     var needLoc = kind === "in" || (kind === "switch" && !!(job && job.ref_id)), locStop = function (denied) { S.ttWorking = 0; S.ttSync = prevSync; S.modal = { type: "lsxTtLoc", denied: denied ? 1 : 0, kind: kind, job: job, declared: declared }; keepScroll(render); if (denied) locVideoShow(); };
-    if (needLoc && !noLoc && !skipPre && !(S.tt && S.tt.preview)) { var perm = await ttPerm(); if (perm === "prompt" && !ttLocIntroSeen()) return locStop(0); }
+    if (needLoc && !noLoc && !skipPre && !(S.tt && S.tt.preview)) { var perm = await ttPerm(); S.ttPermNow = perm; if (perm === "prompt" && !ttLocIntroSeen()) return locStop(0); }
     if (S.tt && S.tt.preview) { await new Promise(function (r) { setTimeout(r, 600); }); ttPreviewPunch(kind, job || {}, ev); S.ttWorking = 0; keepScroll(render); return; }   // practice clock: nothing is sent
+    if (!declared && TT_FAST[kind] && ttCrewUI() && !(needLoc && !noLoc && S.ttPermNow === "denied")) return ttFast(kind, job, ev, needLoc, noLoc);
     var both = await Promise.all([ttLoc(), ttIp()]); ev.loc = both[0];
     if (needLoc && !noLoc && /^(denied|unsupported)$/.test(ev.loc.status || "")) return locStop(1);   // said "no" when the phone asked
     if (noLoc) ev.no_loc_reason = noLoc;
@@ -6029,13 +6030,43 @@
     } catch (e) {
       if (e instanceof TypeError || /fetch|network|offline/i.test(e.message)) {
         ev.offline = true; var q = ttQ(); q.push(ev); ttQ(q); S.ttSync = { st: "pending", n: q.length };
-        var keepJob = (S.tt && S.tt.shift && S.tt.shift.job) || {};
-        S.tt = Object.assign(S.tt || {}, { mode: kind === "presence" ? (S.tt && S.tt.mode) || "work" : TT_NEXT[kind], shift: kind === "out" ? null : Object.assign({}, (S.tt && S.tt.shift) || { start: ev.device_at }, kind === "in" || kind === "switch" ? { job: Object.assign({}, kind === "switch" && !job.ref_id ? keepJob : {}, job, kind === "switch" && !job.ref_id ? { ref_type: keepJob.ref_type, ref_id: keepJob.ref_id, ref_name: keepJob.ref_name } : {}) } : {}) });
-        if (kind === "in" || kind === "presence" || (kind === "switch" && job && job.ref_id)) S.tt.presence = { status: "queued" };
+        ttLocalApply(kind, job, ev, "queued");
         ttSaveState();                                                                     // saved without signal: the next opening shows it too
       } else { S.ttSync = { st: "err", msg: e.message }; }
     }
     S.ttWorking = 0; keepScroll(render);
+  }
+  function ttLocalApply(kind, job, ev, pres) {
+    job = job || {}; var keepJob = (S.tt && S.tt.shift && S.tt.shift.job) || {};
+    if (kind === "in" && job.ref_id && !job.ref_name) { var sg = (S.tt && S.tt.suggest) || {}; Object.keys(sg).forEach(function (k) { (Array.isArray(sg[k]) ? sg[k] : []).forEach(function (x) { if (x && x.ref_id === job.ref_id) job = Object.assign({}, job, { ref_name: x.name || x.ref_name || "" }); }); }); }
+    S.tt = Object.assign(S.tt || {}, { mode: kind === "presence" ? (S.tt && S.tt.mode) || "work" : TT_NEXT[kind], shift: kind === "out" ? null : Object.assign({}, kind === "in" ? { start: ev.device_at } : (S.tt && S.tt.shift) || { start: ev.device_at }, kind === "in" || kind === "switch" ? { job: Object.assign({}, kind === "switch" && !job.ref_id ? keepJob : {}, job, kind === "switch" && !job.ref_id ? { ref_type: keepJob.ref_type, ref_id: keepJob.ref_id, ref_name: keepJob.ref_name } : {}) } : {}) });
+    if (kind === "in" || kind === "presence" || (kind === "switch" && job && job.ref_id)) S.tt.presence = { status: pres };
+  }
+  /* The crew's tap (30-nov): the screen changes now; location + save go behind, in order (S.ttChain). */
+  var TT_FAST = { "in": 1, out: 1, "switch": 1, meal_start: 1, meal_end: 1, rest_start: 1, rest_end: 1 };
+  function ttFast(kind, job, ev, needLoc, noLoc) {
+    var before = S.tt ? JSON.parse(JSON.stringify(S.tt)) : null, prevLast = S.ttLast;
+    ttLocalApply(kind, job, ev, "sending"); if (kind === "out") S.ttLast = { at: ev.device_at, min: ((before && before.today_min) || 0) + (before && before.shift ? Math.max(0, Math.round((Date.now() - new Date(before.shift.start)) / 60000)) : 0), shift: "", ask: false };
+    S.ttPres = null; S.ttSync = { st: "sending" }; S.ttWorking = 0; S.ttSending = (S.ttSending || 0) + 1; ttSaveState(); keepScroll(render);
+    var run = async function () {
+      try {
+        var both = await Promise.all([ttLoc(), ttIp()]); ev.loc = both[0]; if (both[1]) ev.ip = both[1]; ev.device_id = devId(); if (noLoc) ev.no_loc_reason = noLoc;
+        if (needLoc && !noLoc && /^(denied|unsupported)$/.test(ev.loc.status || "")) {          // location off: back, and the usual "turn it on / write why"
+          S.tt = before; S.ttLast = prevLast; ttSaveState(); S.ttSync = null; S.modal = { type: "lsxTtLoc", denied: 1, kind: kind, job: job, declared: "" }; locVideoShow(); return;
+        }
+        if (!navigator.onLine || ttQ().length) throw new TypeError("offline");
+        var r = await call("ttPunch", ev); S.tt = Object.assign(S.tt || {}, r.state); ttSaveState(); S.ttSync = { st: "ok", at: r.event.recv_at }; S.ttPres = r.presence || null; S.ttExplained = 0;
+        if (r.presence && r.presence.retry) ttQuietRetry(r.state && r.state.shift && r.state.shift.id);
+        if (r.summary) { if (ttSimple()) S.ttLast = { at: r.event.at, min: r.state.today_min, shift: r.summary.id, ask: !!r.summary.ask_meal }; else S.modal = { type: "lsxTtSum", s: r.summary }; }
+        if (job && job.ref_id) try { localStorage.setItem("bsp_tt_last_" + S.me.key, job.ref_type + "|" + job.ref_id); } catch (x) {}
+      } catch (e) {
+        if (e instanceof TypeError || /fetch|network|offline|didn't answer|can't reach/i.test(e.message)) {   // no signal or Google not answering: kept on the phone, sent later
+          ev.offline = true; var q = ttQ(); q.push(ev); ttQ(q); S.ttSync = { st: "pending", n: q.length };
+          if (S.tt && S.tt.presence && S.tt.presence.status === "sending") S.tt.presence = { status: "queued" }; ttSaveState();
+        } else { S.tt = before; S.ttLast = prevLast; ttSaveState(); S.ttSync = { st: "err", msg: e.message }; }   // the server said no: back, with the reason
+      } finally { S.ttSending--; keepScroll(render); }
+    };
+    S.ttChain = (S.ttChain || Promise.resolve()).then(run, run);
   }
   /* Preview (Jesús viewing as #labor, #pm or #crew): the clock works on screen, the way a worker sees it, but nothing is saved. */
   function ttPreviewPunch(kind, job, ev) {
@@ -6087,7 +6118,7 @@
   function ttSyncLine() {
     var s = S.ttSync, q = ttQ().length;
     if (q) return '<span class="tt-sync pend">● ' + tx("pending") + " (" + q + ') <button class="link small" data-a="ttFlush">' + tx("retry") + "</button></span>";
-    if (!s) return ""; if (s.st === "locating") return '<span class="tt-sync">' + tx(ttSimple() ? "saving" : "locating") + "</span>"; if (s.st === "saving") return '<span class="tt-sync">' + tx("saving") + "</span>";
+    if (!s) return ""; if (s.st === "locating") return '<span class="tt-sync">' + tx(ttSimple() ? "saving" : "locating") + "</span>"; if (s.st === "saving") return '<span class="tt-sync">' + tx("saving") + "</span>"; if (s.st === "sending") return '<span class="tt-sync">' + (ttL() === "es" ? "Enviando…" : "Sending…") + "</span>";
     if (s.st === "err") return '<span class="tt-sync bad">✕ ' + tx("err") + ": " + esc(s.msg) + "</span>";
     if (s.st === "warn") return '<span class="tt-sync bad">⚠ ' + esc(s.msg) + "</span>";
     var pendNow = S.tt && S.tt.mode !== "off" && S.tt.presence && S.tt.presence.status !== "verified" && !ttCrewUI();
@@ -6129,6 +6160,7 @@
   function ttPresBox() {
     var t = S.tt, p = t.presence || {}, last = p.last || {}, es = ttL() === "es", now = S.ttPres || null, reason = (now && now.reason) || last.reason || "";
     if (ttCrewUI()) {                                                                    // crew: it was recorded. Whether the place and phone matched is for the office only.
+      if (p.status === "sending") return '<div class="tts-pres ok"><b>✓ ' + (es ? "Entrada registrada" : "Check-in recorded") + "</b><small>" + esc((t.shift && t.shift.job && t.shift.job.ref_name) || "") + " · " + ttHm(t.shift && t.shift.start) + "</small></div>";
       if (p.status === "queued") return '<div class="tts-pres ok"><b>✓ ' + (es ? "Entrada guardada en tu teléfono" : "Check-in saved on your phone") + "</b><small>" + (es ? "Se enviará cuando vuelva la señal." : "It will be sent when the signal is back.") + "</small></div>";
       var off = (now && now.loc_off) || p.loc_off;
       return '<div class="tts-pres ok"><b>✓ ' + (es ? "Entrada registrada" : "Check-in recorded") + "</b><small>" + esc((t.shift && t.shift.job && t.shift.job.ref_name) || "") + " · " + ttHm(t.shift && t.shift.start) + "</small></div>" +
@@ -6506,6 +6538,9 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-11-30b", fecha: "Nov 30", puntos: [
+      "<b>Faster portal:</b> the screens now open from Blue Sierra's own server (under a second instead of 4-7 s). Saving still goes to Google, as always.",
+      "<b>Instant clock for the crew:</b> CHECK IN / CHECK OUT shows right at the tap; the location and the save happen behind, in order. Without signal it stays on the phone and is sent later, as before."] },
     { id: "2026-11-30a", fecha: "Nov 30", puntos: [
       "<b>Clock-ins with a rough GPS:</b> when a phone's location comes in very imprecise (worse than ±200 m), the check-in is saved at the time of the tap and marked «Check GPS» in Today. It isn't an open case and doesn't block closing the week; just glance at it. If the phone later gets a precise location at the jobsite, it changes to «GPS confirmed». A precise location far from the jobsite still opens a case, as before."] },
     { id: "2026-11-26e", fecha: "Nov 26", puntos: [
