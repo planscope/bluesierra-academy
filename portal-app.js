@@ -174,9 +174,9 @@
   }
   var SYN = (function () { var u = SET.syn || ""; try { u = u || localStorage.getItem("bsp-syn") || ""; } catch (e) {} if (u === "off") return ""; u = u || "https://synology.tail4d0c6d.ts.net"; return /^https:\/\//.test(u) ? u.replace(/\/+$/, "") : ""; })();
   var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
-  var SYN_NOSAVE = { acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
+  var SYN_NOSAVE = { acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
-  async function synFirst(action, payload) {
+  async function synFirst(action, payload, wantRetry) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
     if (off > Date.now()) return null;
     if (!SYN || !SYN_READS[action] || payload.viewAs || Date.now() - (S.synWrote || 0) < 60000 || (synRole() ? !/^(admin|crew)$/.test(synRole()) : action !== "boot")) return null;
@@ -184,12 +184,24 @@
     try {
       var r = await fetch(SYN + "/", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctl.signal });
       var age = r.headers.get("X-Copia-Edad"); if (!r.ok || age == null || !(Number(age) >= 0 && Number(age) <= 180)) return null;
-      var j = await r.json(); if (!j || j.ok !== true || j.google) return null;
+      var j = await r.json(); if (j && j.google && wantRetry && /not in the copy/i.test(j.error || "")) return "retry"; if (!j || j.ok !== true || j.google) return null;
       var m = j.me || (j.list && j.list.me); if (m && m.role && !/^(admin|crew)$/.test(m.role)) return null;   // not compared yet: Google
       var g = S.gMe || (((cacheGet("list") || {}).me) || null);       // calls and the instant doorbell only Google knows
       if (m && g) { m.rt = g.rt; m.calls = g.calls; }
       S.synLast = Date.now(); j.fromSyn = 1; return j;
     } catch (e) { try { localStorage.setItem("bsp-syn-off", String(Date.now() + 600000)); } catch (e2) {} return null; } finally { clearTimeout(t); }   // can't reach it from here: Google for 10 min
+  }
+  async function synRace(payload, goog) {                                   // the opening read: Synology (retrying) and Google, first one wins
+    var first = await synFirst("boot", payload, 1);
+    if (first && first !== "retry") return first;
+    if (first !== "retry") return goog();
+    var done = false, g = goog().then(function (r) { done = true; return r; }, function (e) { done = true; throw e; });
+    var sy = (async function () { for (var i = 0; i < 12 && !done; i++) { await nap(3000); if (done) return null; var j = await synFirst("boot", payload, 1); if (j && j !== "retry") return j; if (!j) return null; } return null; })();
+    return new Promise(function (resolve, reject) {
+      var gErr = null, gDone = false, sDone = false;
+      sy.then(function (j) { sDone = true; if (j) resolve(j); else if (gDone && gErr) reject(gErr); });
+      g.then(resolve, function (e) { gDone = true; gErr = e; if (sDone) reject(e); });
+    });
   }
   async function call(action, body) {
     var payload = Object.assign({ action: action, token: S.token }, body || {}), res;
@@ -198,8 +210,8 @@
       else if (action === "markRead") return { ok: true };
       else if (action !== "logout") throw new Error("You're previewing as #" + S.viewAs + ". Exit the preview to change things.");
     }
-    if (API) res = (await synFirst(action, payload)) || await send(action, payload);
-    else if (window.BSP_MOCK) res = (await synFirst(action, payload)) || await window.BSP_MOCK(payload);
+    if (API) res = action === "boot" && !payload.viewAs ? await synRace(payload, function () { return send(action, payload); }) : (await synFirst(action, payload)) || await send(action, payload);
+    else if (window.BSP_MOCK) res = action === "boot" && !payload.viewAs ? await synRace(payload, function () { return window.BSP_MOCK(payload); }) : (await synFirst(action, payload)) || await window.BSP_MOCK(payload);
     else throw new Error("The portal isn't connected yet.");
     if (!res.ok) {
       if (/log in again|doesn't have access/i.test(res.error || "") && action !== "verifyCode") { store("del"); resetState(); render(); }
@@ -3116,7 +3128,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261130114137";
+  var BUILD = "20261130114944";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
