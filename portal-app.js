@@ -178,18 +178,36 @@
   function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
-    if (off > Date.now()) return null;
-    if (!SYN || !SYN_READS[action] || payload.viewAs || Date.now() - (S.synWrote || 0) < 60000 || (synRole() ? !/^(admin|crew)$/.test(synRole()) : action !== "boot")) return null;
+    if (!SYN || !SYN_READS[action]) return null;
+    if (off > Date.now()) return synWhy(action, "unreachable (paused)");
+    if (payload.viewAs) return synWhy(action, "preview as someone else");
+    if (Date.now() - (S.synWrote || 0) < 60000) return synWhy(action, "just saved");
+    if (synRole() ? !/^(admin|crew)$/.test(synRole()) : action !== "boot") return synWhy(action, "role " + (synRole() || "unknown"));
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 2000);
     try {
       var r = await fetch(SYN + "/", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctl.signal });
-      var age = r.headers.get("X-Copia-Edad"); if (!r.ok || age == null || !(Number(age) >= 0 && Number(age) <= 180)) return null;
-      var j = await r.json(); if (j && j.google && wantRetry && /not in the copy/i.test(j.error || "")) return "retry"; if (!j || j.ok !== true || j.google) return null;
+      try { localStorage.removeItem("bsp-syn-fails"); } catch (e) {}
+      var age = r.headers.get("X-Copia-Edad"); if (!r.ok) return synWhy(action, "http " + r.status); if (age == null || !(Number(age) >= 0 && Number(age) <= 180)) return synWhy(action, "copy " + age + " s old");
+      var j = await r.json(); if (j && j.google && wantRetry && /not in the copy/i.test(j.error || "")) return "retry"; if (!j || j.ok !== true || j.google) return synWhy(action, "synology: " + ((j && j.error) || "ask google"));
       var m = j.me || (j.list && j.list.me); if (m && m.role && !/^(admin|crew)$/.test(m.role)) return null;   // not compared yet: Google
       var g = S.gMe || (((cacheGet("list") || {}).me) || null);       // calls and the instant doorbell only Google knows
       if (m && g) { m.rt = g.rt; m.calls = g.calls; }
       S.synLast = Date.now(); j.fromSyn = 1; return j;
-    } catch (e) { try { localStorage.setItem("bsp-syn-off", String(Date.now() + 600000)); } catch (e2) {} return null; } finally { clearTimeout(t); }   // can't reach it from here: Google for 10 min
+    } catch (e) {
+      if (e && e.name === "AbortError") return synWhy(action, "slow (>2 s)");                 // slow once: Google answers this one, next one tries again
+      try { var nf = Number(localStorage.getItem("bsp-syn-fails") || 0) + 1; localStorage.setItem("bsp-syn-fails", String(nf)); if (nf >= 2) { localStorage.setItem("bsp-syn-off", String(Date.now() + 120000)); localStorage.removeItem("bsp-syn-fails"); } } catch (e2) {}
+      return synWhy(action, "can't reach it");                                                  // twice in a row: Google for 2 minutes
+    } finally { clearTimeout(t); }
+  }
+  function synWhy(action, why) { S.synWhy = { at: new Date().toISOString(), action: action, why: why }; try { localStorage.setItem("bsp-syn-why", JSON.stringify(S.synWhy)); } catch (e) {} return null; }
+  function synHedge(action, payload, goog) {                         // reading screens: Synology first; Google joins after 1.2 s; first answer wins
+    if (!SYN || !SYN_READS[action]) return goog();
+    return new Promise(function (resolve, reject) {
+      var done = 0, gOn = 0, gErr = null, sDone = 0, t = null;
+      var startG = function () { if (gOn || done) return; gOn = 1; goog().then(function (r) { if (!done) { done = 1; resolve(r); } }, function (e) { gErr = e; if (sDone && !done) { done = 1; reject(e); } }); };
+      t = setTimeout(startG, 1200);
+      synFirst(action, payload).then(function (j) { sDone = 1; if (j && !done) { done = 1; clearTimeout(t); resolve(j); return; } clearTimeout(t); if (!gOn) startG(); else if (gErr && !done) { done = 1; reject(gErr); } });
+    });
   }
   async function synRace(payload, goog) {                                   // the opening read: Synology (retrying) and Google, first one wins
     var first = await synFirst("boot", payload, 1);
@@ -210,8 +228,8 @@
       else if (action === "markRead") return { ok: true };
       else if (action !== "logout") throw new Error("You're previewing as #" + S.viewAs + ". Exit the preview to change things.");
     }
-    if (API) res = action === "boot" && !payload.viewAs ? await synRace(payload, function () { return send(action, payload); }) : (await synFirst(action, payload)) || await send(action, payload);
-    else if (window.BSP_MOCK) res = action === "boot" && !payload.viewAs ? await synRace(payload, function () { return window.BSP_MOCK(payload); }) : (await synFirst(action, payload)) || await window.BSP_MOCK(payload);
+    if (API) res = action === "boot" && !payload.viewAs ? await synRace(payload, function () { return send(action, payload); }) : await synHedge(action, payload, function () { return send(action, payload); });
+    else if (window.BSP_MOCK) res = action === "boot" && !payload.viewAs ? await synRace(payload, function () { return window.BSP_MOCK(payload); }) : await synHedge(action, payload, function () { return window.BSP_MOCK(payload); });
     else throw new Error("The portal isn't connected yet.");
     if (!res.ok) {
       if (/log in again|doesn't have access/i.test(res.error || "") && action !== "verifyCode") { store("del"); resetState(); render(); }
@@ -3128,7 +3146,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261130122041";
+  var BUILD = "20261130132030";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3721,7 +3739,7 @@
     w.querySelector(".hp-send").onclick = function () {
       var btn = this, note = w.querySelector(".hp-text").value.trim(); if (!note && !cv) return toast("Write what happened, or add a screenshot.");
       btn.disabled = true; btn.textContent = "Sending…";
-      var meta = { pid: S.pid || "", tab: S.pid ? S.tab : "", view: S.pid ? "" : S.home || "home", hash: location.hash, ua: navigator.userAgent, screen: window.innerWidth + "×" + window.innerHeight, errors: ERRLOG.slice(-5), version: "beta 1.1", kind: kind };
+      var meta = { pid: S.pid || "", tab: S.pid ? S.tab : "", view: S.pid ? "" : S.home || "home", hash: location.hash, ua: navigator.userAgent, screen: window.innerWidth + "×" + window.innerHeight, errors: ERRLOG.slice(-5), version: "beta 1.1", kind: kind, syn: S.synWhy || (function () { try { return JSON.parse(localStorage.getItem("bsp-syn-why") || "null"); } catch (e) { return null; } })(), synOn: !!SYN };
       call("feedback", { text: (kind ? "[" + kind + "] " : "") + note, image: cv ? cv.toDataURL("image/jpeg", 0.82) : "", meta: meta })
         .then(function () { w.querySelector(".hp-card").innerHTML = '<div class="hp-done"><b>Thank you! 🙌</b><p class="muted">Jesús got it with the screenshot. We\'ll fix it fast.</p><button class="btn" type="button">Close</button></div>'; w.querySelector(".hp-done .btn").onclick = close; })
         .catch(function (e) { btn.disabled = false; btn.textContent = "Send"; toast(e.message); });

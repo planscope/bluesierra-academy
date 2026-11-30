@@ -3505,3 +3505,58 @@ PUBLIC_NO_LOCK.syncPull = 1; PUBLIC_NO_LOCK.syncCompare = 1;
 NO_BUMP.syncPull = 1; NO_BUMP.syncCompare = 1;                                            // reading the copy never makes Today stale
 var tdWarmNote0 = tdWarmNote;
 tdWarmNote = function (me) { if (!SYNC_COMPARING) tdWarmNote0(me); };                     // comparing someone doesn't keep their Today warm
+
+/* ====================================== New sessions reach the Synology at once (30-nov) ======================================
+   After a PIN or a code, the new session used to reach the Synology's copy 5-35 s later, so the first screens came from Google.
+   Now Google tells the Synology right away: one signed message per new session (token hash, email, expiry), sent after the save
+   lock is released, like the emails. The signing secret is made here once (never typed or copied by anyone) and handed to the
+   Synology inside syncPull, which only answers with the Synology's key. If the Synology doesn't answer, logging in is the same as
+   before and the pushes pause 5 minutes. */
+var SESS_PUSH_URL = "https://synology.tail4d0c6d.ts.net/sesion";
+var SESS_PUSH_Q = [];
+function sessPushSecret() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty("SESSION_PUSH_SECRET");
+  if (!s) { s = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, ""); p.setProperty("SESSION_PUSH_SECRET", s); }
+  return s;
+}
+function sessHex(bytes) { return bytes.map(function (b) { var v = (b < 0 ? b + 256 : b).toString(16); return v.length < 2 ? "0" + v : v; }).join(""); }
+var newSession0 = newSession;
+newSession = function (email) {
+  var token = newSession0(email);
+  try { SESS_PUSH_Q.push({ th: sha(token), em: email, ex: new Date(Date.now() + CONFIG.SESSION_DAYS * 864e5).toISOString() }); } catch (e) {}
+  return token;
+};
+function sessPushFlush() {
+  var list = SESS_PUSH_Q; SESS_PUSH_Q = []; if (!list.length) return;
+  var c = CacheService.getScriptCache(); if (c.get("sesspush:off")) return;
+  var url = cfgProps().getProperty("SESSION_PUSH_URL") || SESS_PUSH_URL, secret = sessPushSecret();
+  var reqs = list.map(function (x) {
+    var ts = Date.now(), sig = sessHex(Utilities.computeHmacSha256Signature(ts + "." + x.th + "." + x.em + "." + x.ex, secret));
+    return { url: url, method: "post", contentType: "text/plain", payload: JSON.stringify({ th: x.th, em: x.em, ex: x.ex, ts: ts, sig: sig }), muteHttpExceptions: true, followRedirects: false };
+  });
+  try { var res = UrlFetchApp.fetchAll(reqs); if (res.some(function (r) { return r.getResponseCode() >= 500; })) c.put("sesspush:off", "1", 300); }
+  catch (e) { try { c.put("sesspush:off", "1", 300); } catch (e2) {} }
+}
+var rtFlush1 = rtFlush;
+rtFlush = function () { rtFlush1(); try { sessPushFlush(); } catch (e) {} };
+var syncPull1 = PUBLIC.syncPull;
+PUBLIC.syncPull = function (b) { var r = syncPull1(b); r.push = sessPushSecret(); return r; };   // only reached with the Synology's key
+
+/* 30-nov («maximiza»): more reading screens can be compared against the Synology (Hours review, lunches, team, maintenance,
+   outreach, growth, job costs, chat). Comparing only reads; the page uses the Synology for a screen only once it came out equal. */
+["ttReview", "ttLunchList", "ttMyWeek", "listTeam", "chatFeed", "lsHome", "oxHome", "grHome", "jcProject", "jcSummary"].forEach(function (a) { if (ACTIONS[a]) SYNC_READS[a] = 1; });
+/* Comparing the preview too: an admin seeing the portal as crew / client / architect (viewAs), built the same way doPost builds it. */
+PUBLIC.syncCompare = function (b) {
+  syncKeyCheck(b);
+  var read = String(b.read || ""); if (!SYNC_READS[read]) throw new Error("Only the reading screens.");
+  var me = findPerson(normEmail(b.as)); if (!me || !isTrue(me.active)) throw new Error("No such person.");
+  me.projects = splitIds(me.project_ids); me.tokenHash = "";
+  prefetch(["People"].concat(PREFETCH[read] || []));
+  if (b.viewAs) {
+    if (me.role !== "admin") throw new Error("Only Jesús can preview the portal.");
+    if (!READ_ONLY[read]) throw new Error("You're in preview. Exit the preview to change things.");
+    me = previewMe(b.viewAs); if (b.viewAsLs) me.preview_ls = String(b.viewAsLs).slice(0, 40);
+  }
+  SYNC_COMPARING = true;
+  try { return { as: normEmail(b.as), viewAs: b.viewAs || "", read: read, answer: ACTIONS[read](me, b.args || {}) }; } finally { SYNC_COMPARING = false; }
+};
