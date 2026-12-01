@@ -173,14 +173,15 @@
     });
   }
   var SYN = (function () { var u = SET.syn || ""; try { u = u || localStorage.getItem("bsp-syn") || ""; } catch (e) {} if (u === "off") return ""; u = u || "https://synology.tail4d0c6d.ts.net"; return /^https:\/\//.test(u) ? u.replace(/\/+$/, "") : ""; })();
-  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
+  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
   var SYN_NOSAVE = { acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
     if (!SYN || !SYN_READS[action]) return null;
     if (off > Date.now()) return synWhy(action, "unreachable (paused)");
-    if (payload.viewAs) return synWhy(action, "preview as someone else");
+    if (payload.viewAs && !SYN_VIEW[action]) return synWhy(action, "preview as someone else");
+    var qbc = null; if (action === "jcProject") { try { qbc = localStorage.getItem("bsp-qbc"); } catch (e) {} if (qbc == null) return synWhy(action, "QuickBooks status unknown yet"); }
     if (Date.now() - (S.synWrote || 0) < 60000) return synWhy(action, "just saved");
     if (synRole() ? !/^(admin|crew)$/.test(synRole()) : action !== "boot") return synWhy(action, "role " + (synRole() || "unknown"));
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 2000);
@@ -189,14 +190,14 @@
       try { localStorage.removeItem("bsp-syn-fails"); } catch (e) {}
       var age = r.headers.get("X-Copia-Edad"); if (!r.ok) return synWhy(action, "http " + r.status); if (age == null || !(Number(age) >= 0 && Number(age) <= 180)) return synWhy(action, "copy " + age + " s old");
       var j = await r.json(); if (j && j.google && wantRetry && /not in the copy/i.test(j.error || "")) return "retry"; if (!j || j.ok !== true || j.google) return synWhy(action, "synology: " + ((j && j.error) || "ask google"));
-      var m = j.me || (j.list && j.list.me); if (m && m.role && !/^(admin|crew)$/.test(m.role)) return null;   // not compared yet: Google
+      var m = j.me || (j.list && j.list.me); if (m && m.role && !payload.viewAs && !/^(admin|crew)$/.test(m.role)) return null;   // not compared yet: Google
+      if (action === "jcProject") j.qb_connected = qbc === "1";
       var g = S.gMe || (((cacheGet("list") || {}).me) || null);       // calls and the instant doorbell only Google knows
       if (m && g) { m.rt = g.rt; m.calls = g.calls; }
       S.synLast = Date.now(); j.fromSyn = 1; return j;
     } catch (e) {
-      if (e && e.name === "AbortError") return synWhy(action, "slow (>2 s)");                 // slow once: Google answers this one, next one tries again
-      try { var nf = Number(localStorage.getItem("bsp-syn-fails") || 0) + 1; localStorage.setItem("bsp-syn-fails", String(nf)); if (nf >= 2) { localStorage.setItem("bsp-syn-off", String(Date.now() + 120000)); localStorage.removeItem("bsp-syn-fails"); } } catch (e2) {}
-      return synWhy(action, "can't reach it");                                                  // twice in a row: Google for 2 minutes
+      try { var nf = Number(localStorage.getItem("bsp-syn-fails") || 0) + 1; localStorage.setItem("bsp-syn-fails", String(nf)); if (nf >= 2) { localStorage.setItem("bsp-syn-off", String(Date.now() + 600000)); localStorage.removeItem("bsp-syn-fails"); } } catch (e2) {}
+      return synWhy(action, e && e.name === "AbortError" ? "no answer in 2 s" : "can't reach it");   // twice in a row: Google for 10 minutes on this device
     } finally { clearTimeout(t); }
   }
   function synWhy(action, why) { S.synWhy = { at: new Date().toISOString(), action: action, why: why }; try { localStorage.setItem("bsp-syn-why", JSON.stringify(S.synWhy)); } catch (e) {} return null; }
@@ -236,7 +237,7 @@
       throw new Error(res.error || "Something went wrong.");
     }
     if (!SYN_READS[action] && !SYN_QUIET[action] && !SYN_NOSAVE[action]) S.synWrote = Date.now();            // just saved: read from Google for a minute
-    if (!res.fromSyn) { var gm = res.me || (res.list && res.list.me); if (gm) S.gMe = { rt: gm.rt, calls: gm.calls }; }
+    if (!res.fromSyn) { var gm = res.me || (res.list && res.list.me); if (gm) S.gMe = { rt: gm.rt, calls: gm.calls }; if (action === "jcProject" && "qb_connected" in res) try { localStorage.setItem("bsp-qbc", res.qb_connected ? "1" : "0"); } catch (e) {} }
     if (res.notice) toast(res.notice);
     if (res.ver && action !== "presence") S.ver = Math.max(S.ver || 0, res.ver);
     return res;
@@ -3146,7 +3147,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261130132030";
+  var BUILD = "20261130202930";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
