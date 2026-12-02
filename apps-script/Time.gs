@@ -377,11 +377,12 @@ function ttJob(me, emp, b) {
   }
   if (t || id) {
     var a = ttAuthorized(emp, t, id); if (!a) throw ttErr(me, "No encontré ese jobsite.", "Jobsite not found.");
-    if (!a.ok) throw ttErr(me, "Ese jobsite no está asignado a ti. Elige uno de tu lista o avisa a la oficina.", "That jobsite isn't assigned to you. Pick one from your list or tell the office.");
+    var office = me && me.role === "admin" && normEmail(me.email) !== normEmail(emp);       // Sareli, 30-nov: the office puts any valid place
+    if (!a.ok && !office) throw ttErr(me, "Ese jobsite no está asignado a ti. Elige uno de tu lista o avisa a la oficina.", "That jobsite isn't assigned to you. Pick one from your list or tell the office.");
     name = a.name;
     if (t === "maint") {                                                                 // "Maintenance": the property is the nearest one to the phone; none near = the office places it
       var near = ttNearestProp(b.loc);
-      if (near) { t = "property"; id = near.p.id; name = near.p.name; } else id = "";
+      if (near) { t = "property"; id = near.p.id; name = near.p.name; } else if (office) { id = "all"; name = name || "Maintenance"; } else id = "";
     }
   }
   return { act: act, act_note: note, scope_id: scopeId, ref_type: t, ref_id: id, ref_name: name };
@@ -411,6 +412,18 @@ function ttCaseOut(c, withEvidence) {
   if (withEvidence) {
     var ids = {}; o.attempts.forEach(function (a) { ids[a.ev] = 1; });
     o.evidence = ttFillAddr(rows("TtEvents").filter(function (e) { return ids[e.id]; }).map(function (e) { return ttEvOut(e, true); }));   // the original records, never rewritten
+    var outE = rows("TtEvents").filter(function (e) { return e.emp === c.emp && e.shift_id === c.shift_id && e.kind === "out" && !ids[e.id]; }).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }).pop();
+    if (outE) {                                                                          // #273: where the check-out happened, judged against the same jobsite
+      var inE0 = rows("TtEvents").filter(function (e) { return e.emp === c.emp && e.shift_id === c.shift_id && e.kind === "in"; })[0] || {};
+      var hasLoc = outE.lat !== "" && outE.lat != null;
+      var lz = ttLocate({ status: hasLoc ? "ok" : (outE.loc_status || "none"), lat: outE.lat, lon: outE.lon, acc: outE.acc, at: outE.loc_at || outE.at }, { ref_type: inE0.ref_type, ref_id: inE0.ref_id, ref_name: inE0.ref_name }, ttMs(outE.loc_at || outE.at));
+      var xo = ttEvOut(outE, true); xo.presence = lz.presence; xo.zone_m = lz.zone_m !== "" ? num(lz.zone_m) : null;
+      if (lz.tgt_lat !== "") { xo.tgt_lat = num(lz.tgt_lat); xo.tgt_lon = num(lz.tgt_lon); xo.radius_m = num(lz.radius_m); }
+      ttFillAddr([xo]); o.evidence.push(xo);
+      o.attempts.push({ ev: outE.id, kind: "out", at: outE.at, presence: lz.presence, reason: !hasLoc && outE.actor && outE.actor !== outE.emp ? "added_by_office" : lz.presence_reason || (lz.presence === "verified" ? "" : lz.loc_status),
+        dist: xo.zone_m, acc: hasLoc && outE.acc !== "" ? num(outE.acc) : null, loc_at: outE.loc_at, place: inE0.ref_name || "", offline: isTrue(outE.offline), device_flag: outE.device_flag || "",
+        device_owner: outE.device_owner ? personName(outE.device_owner) : "", device: outE.device_hash || "", ip: outE.ip || "", addr: xo.addr || "" });
+    }
     var byEv = {}; o.evidence.forEach(function (e) { byEv[e.id] = e; }); o.attempts.forEach(function (a) { a.addr = (byEv[a.ev] || {}).addr || ""; });
     o.place_addr = ttPlaceAddr(c.ref_type, c.ref_id);
     var devs = rows("TtDevices"); o.attempts.forEach(function (a) { var d = devs.filter(function (x) { return x.dev === a.device && x.emp === c.emp; })[0]; a.device_label = d ? d.label : ""; a.device_status = d ? d.status : ""; });
@@ -1079,7 +1092,12 @@ ACTIONS.ttPurgeShift = function (me, b) {
   if (me.role !== "admin" || me.preview) throw new Error("Only the admin permanently deletes hours.");
   var emp = normEmail(b.emp), sid = String(b.shift_id || ""), why = clean(b.explain, 500);
   if (why.length < 5) throw new Error("Write the reason for deleting it permanently.");
-  var sh = ttShifts(ttEvents(emp)).filter(function (s) { return s.id === sid; })[0]; if (!sh) throw new Error("That shift wasn't found.");
+  var sh = ttShifts(ttEvents(emp)).filter(function (s) { return s.id === sid; })[0];
+  if (!sh) {                                                                            // Sareli, 30-nov: tapped again while the list was still updating
+    var done = rows("TtAudit").filter(function (a) { return a.kind === "shift_purged" && String(a.ref) === sid && a.emp === emp; })[0];
+    if (done) return { purged: null, already: true };
+    throw new Error("That shift wasn't found.");
+  }
   var per = findBy("TtPeriods", "id", ttWeekStart(sh.day)); if (per && per.status === "closed") throw new Error("That week is closed for payroll. Use Delete (it stays on file) instead.");
   var evIds = {}; rows("TtEvents").forEach(function (e) { if (e.emp === emp && e.shift_id === sid) evIds[e.id] = 1; });
   var summary = { day: sh.day, start: ttIso(sh.start), end: sh.end != null ? ttIso(sh.end) : "", paid_min: ttMin(sh.paid || 0), places: sh.segs.map(function (g) { return g.ref_name || ""; }).filter(Boolean), events: Object.keys(evIds).length };
@@ -1489,7 +1507,9 @@ function ttCoveredByOffice(c) {
 ACTIONS.ttPlaceOptions = function (me, b) {
   if (me.role !== "admin" || me.preview) throw new Error("Only an admin changes the place.");
   var e = normEmail(b.emp), p = findPerson(e); if (!p || !isTeam(p)) throw new Error("Pick someone on the team.");
-  var g = ttSuggest(e), opts = [].concat(g.projects || [], g.properties || [], g.zones || []).filter(function (o) { return o.ref_type !== "maint"; }).map(function (o) { return { key: o.ref_type + "|" + o.ref_id, name: o.name }; });
+  var g = ttSuggest(e), seen = {}, opts = [];
+  var extra = [ttMaintTile(p), ttLogTile(p)].concat(ttZones().map(function (z) { return { ref_type: "zone", ref_id: z.id, name: z.name }; }));   // the office may put any place
+  [].concat(g.projects || [], g.properties || [], g.zones || [], extra).forEach(function (o) { var k = o.ref_type + "|" + o.ref_id; if (o.ref_type === "visit" || seen[k]) return; seen[k] = 1; opts.push({ key: k, name: o.ref_type === "maint" ? "Maintenance" : o.ref_type === "logistics" ? "Transport & logistics" : o.name }); });
   return { options: opts, assigned: p.tt_home || "", crew: p.role === "crew" };
 };
 NO_LOCK.ttPlaceOptions = 1; READ_ONLY.ttPlaceOptions = 1;
@@ -1500,7 +1520,8 @@ ACTIONS.ttFixPlace = function (me, b) {
   var pr = String(b.place || "").split("|"); if (pr.length !== 2) throw new Error("Pick the right place.");
   var sh = ttShifts(ttEvents(c.emp)).filter(function (x) { return x.id === c.shift_id; })[0]; if (!sh) throw new Error("That shift no longer exists.");
   var inE = sh.events.filter(function (e) { return e.kind === "in"; })[0]; if (!inE) throw new Error("That shift has no check-in.");
-  var a = ttAuthorized(c.emp, pr[0], pr[1]); if (!a) throw new Error("Couldn't find that place."); if (!a.ok) throw new Error("That place isn't for their type of work.");
+  var a = ttAuthorized(c.emp, pr[0], pr[1]); if (!a) throw new Error("Couldn't find that place.");                    // the office decides: any valid place
+  if (!a.name && pr[0] === "maint") a.name = ttMaintTile(findPerson(c.emp) || {}).name;
   var from = inE.ref_name || c.place || "no place", act = inE.act && inE.act !== "unassigned" ? inE.act : "general";
   if (pr[0] === "logistics") act = "logistics";
   var ok = ACTIONS.ttAdminEdit(me, { emp: c.emp, shift_id: c.shift_id, explain: "Place fixed: " + from + " → " + a.name + " · " + reason,
@@ -1511,6 +1532,50 @@ ACTIONS.ttFixPlace = function (me, b) {
   if (b.assign) { var who = findPerson(c.emp); if (who && who.role === "crew" && String(who.tt_home || "") !== b.place) { ACTIONS.ttAssignSet(me, { email: c.emp, place: b.place, reason: reason }); assigned = true; } }
   return { ok: true, from: from, to: a.name, delta_min: ok.delta_min, assigned: assigned };
 };
+/* Sareli, 30-nov: change the place of any shift (also days already approved or in a closed week: it is kept as an office edit
+   with its history, like any admin edit). If the shift has a validation card, it is validated too. */
+ACTIONS.ttFixShiftPlace = function (me, b) {
+  if (me.role !== "admin" || me.preview) throw new Error("Only an admin changes the place.");
+  var emp = normEmail(b.emp), who = findPerson(emp); if (!who || !isTeam(who)) throw new Error("Pick someone on the team.");
+  var reason = clean(b.reason, 300); if (reason.length < 3) throw new Error("Write a short reason (e.g. «Confirmed with the foreman»).");
+  var pr = String(b.place || "").split("|"); if (pr.length !== 2) throw new Error("Pick the right place.");
+  var sh = ttShifts(ttEvents(emp)).filter(function (x) { return x.id === String(b.shift_id || ""); })[0]; if (!sh) throw new Error("That shift no longer exists.");
+  var inE = sh.events.filter(function (e) { return e.kind === "in"; })[0]; if (!inE) throw new Error("That shift has no check-in.");
+  var a = ttAuthorized(emp, pr[0], pr[1]); if (!a) throw new Error("Couldn't find that place.");
+  if (!a.name && pr[0] === "maint") a.name = ttMaintTile(who).name;
+  var from = inE.ref_name || "no place", act = inE.act && inE.act !== "unassigned" ? inE.act : "general"; if (pr[0] === "logistics") act = "logistics";
+  if (String(inE.ref_type) + "|" + String(inE.ref_id) === b.place) return { ok: true, same: true, from: from, to: a.name };
+  var ok = ACTIONS.ttAdminEdit(me, { emp: emp, shift_id: sh.id, explain: "Place fixed: " + from + " → " + a.name + " · " + reason,
+    changes: [{ op: "retag", target: inE.id, ref_type: pr[0], ref_id: pr[1], act: act === "scope" || act === "other" ? "general" : act }] });
+  var c = rows("TtPresence").filter(function (x) { return x.emp === emp && x.shift_id === sh.id; })[0];
+  if (c) { update("TtPresence", "id", c.id, { place: a.name, updated_at: ttIso(ttNow()) });
+    if (TT_OPEN_CASE[c.status] && normEmail(me.email) !== emp) ACTIONS.ttPresenceDecide(me, { id: c.id, decision: "accept", note: "Place fixed to " + a.name + ": " + reason }, true); }
+  var assigned = false;
+  if (b.assign && who.role === "crew" && String(who.tt_home || "") !== b.place) { ACTIONS.ttAssignSet(me, { email: emp, place: b.place, reason: reason }); assigned = true; }
+  return { ok: true, from: from, to: a.name, delta_min: ok.delta_min, assigned: assigned };
+};
+/* Sareli, 30-nov: hours by job for one week — the paid time at each place (a shift split between places counts at each one), and who. */
+ACTIONS.ttPlaceHours = function (me, b) {
+  var pm = ttPerms(me); if (!pm.time_review) throw new Error("Only reviewers see the team's hours.");
+  var ws = ttWeekStart(/^\d{4}-\d\d-\d\d$/.test(String(b.week || "")) ? b.week : ttDayOf(ttNow())), places = {};
+  prefetch(TT_READ);
+  ttTeam().forEach(function (who) {
+    var emp = normEmail(who.email), evs = ttEvents(emp); if (!evs.length) return;
+    ttShifts(evs).forEach(function (sh) {
+      if (!ttCounts(sh) || ttWeekStart(sh.day) !== ws) return;
+      sh.segs.forEach(function (g) {
+        var k = g.ref_id ? g.ref_type + "|" + g.ref_id : "none", pl = places[k] = places[k] || { key: k, name: g.ref_name || (g.ref_id ? "?" : "No place"), min: 0, people: {} };
+        var m = (g.to - g.from) / 60000; pl.min += m; var pp = pl.people[emp] = pl.people[emp] || { emp: emp, name: who.name || emp, min: 0, days: {} }; pp.min += m; pp.days[sh.day] = (pp.days[sh.day] || 0) + m;
+      });
+    });
+  });
+  var list = Object.keys(places).map(function (k) { var pl = places[k];
+    return { key: k, name: pl.name, min: Math.round(pl.min), people: Object.keys(pl.people).map(function (e) { var pp = pl.people[e]; return { emp: e, name: pp.name, min: Math.round(pp.min), days: Object.keys(pp.days).sort().map(function (d) { return { day: d, min: Math.round(pp.days[d]) }; }) }; }).sort(function (x, y) { return y.min - x.min; }) };
+  }).sort(function (x, y) { return y.min - x.min; });
+  var we = new Date(ws + "T12:00:00"); we.setDate(we.getDate() + 6);
+  return { week: { start: ws, end: we.getFullYear() + "-" + String(we.getMonth() + 1).padStart(2, "0") + "-" + String(we.getDate()).padStart(2, "0") }, total_min: list.reduce(function (a, x) { return a + x.min; }, 0), places: list };
+};
+NO_LOCK.ttPlaceHours = 1; READ_ONLY.ttPlaceHours = 1;
 /* Sareli, 23-nov (fb92223fce13): change a person's name (e.g. «Alfredo» → «Alfredo Ramírez» once the last name is known).
    Admin only. The person keeps the same id (their email / phone login), so every past hour, check-in and message stays theirs and
    simply shows the new name. Each change is kept in the audit (before → after, who, when). */

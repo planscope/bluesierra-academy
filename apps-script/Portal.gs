@@ -3560,3 +3560,6 @@ PUBLIC.syncCompare = function (b) {
   SYNC_COMPARING = true;
   try { return { as: normEmail(b.as), viewAs: b.viewAs || "", read: read, answer: ACTIONS[read](me, b.args || {}) }; } finally { SYNC_COMPARING = false; }
 };
+
+/* 30-nov: more reading screens for the Synology comparison (Sareli: Where?, Change place, hours by job, names). */
+["ttCaseDetail", "ttPlaceOptions", "ttPlaceHours", "ttRenameInfo", "ttAssignInfo"].forEach(function (a) { if (ACTIONS[a]) SYNC_READS[a] = 1; });

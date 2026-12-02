@@ -173,7 +173,7 @@
     });
   }
   var SYN = (function () { var u = SET.syn || ""; try { u = u || localStorage.getItem("bsp-syn") || ""; } catch (e) {} if (u === "off") return ""; u = u || "https://synology.tail4d0c6d.ts.net"; return /^https:\/\//.test(u) ? u.replace(/\/+$/, "") : ""; })();
-  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
+  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttPlaceHours: 1, ttRenameInfo: 1, ttAssignInfo: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
   var SYN_NOSAVE = { acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
@@ -3147,7 +3147,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261130202930";
+  var BUILD = "20261201211311";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6557,6 +6557,12 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-11-30c", fecha: "Nov 30 (evening)", puntos: [
+      "<b>Faster «Where?» and «Change place»:</b> they open at once in the Hours dashboard; saving a place happens behind.",
+      "<b>«📍 Place» on every shift</b> in the Hours dashboard, also on days already approved (like Nov 23-24). <b>Maintenance</b> is now among the places.",
+      "<b>«✏️ Name»</b> right on each person in the Hours dashboard (e.g. «Jose Aguilar» → «Jose Fernando Aguilar»).",
+      "<b>«📊 Hours by job»:</b> how many hours went to each job this week, and who; use ‹ › to change the week.",
+      "<b>Check-out in «Where?»:</b> besides the check-in, you now see where they checked out (time, distance to the jobsite, accuracy, address and its dot on the map)."] },
     { id: "2026-11-30b", fecha: "Nov 30", puntos: [
       "<b>Faster portal:</b> the screens now open from Blue Sierra's own server (under a second instead of 4-7 s). Saving still goes to Google, as always.",
       "<b>Instant clock for the crew:</b> CHECK IN / CHECK OUT shows right at the tap; the location and the save happen behind, in order. Without signal it stays on the phone and is sent later, as before."] },
@@ -6790,12 +6796,34 @@
       return '<div class="tt-h">' + av(h.by, h.avatar, h.role, "xs", h.key) + '<div class="tt-h-t"><span><b>' + esc(first(h.by)) + "</b> " + esc(h.what) + (wide && h.emp_name ? " · " + esc(h.emp_name) : "") + (h.delta ? ' <span class="muted">(' + (h.delta > 0 ? "+" : "−") + ttHmShort(Math.abs(h.delta)) + ")</span>" : "") + "</span>" +
         '<small>' + when(h.at) + (h.note ? " · “" + esc(h.note) + "”" : "") + "</small></div></div>"; }).join("") + "</div>";
   }
+  function ttPrefetch(r) {                                              // «Where?» and «Change place» ready before the click
+    var jobs = [], emps = {};
+    (r.cases || []).forEach(function (c) { if (c.open && !c.evidence && jobs.length < 15) jobs.push(function () { return call("ttCaseDetail", { id: c.id }).then(function (x) { if (x && x.case) Object.assign(c, x.case); }); }); if (c.emp) emps[c.emp] = 1; });
+    (S.tt && S.tt.admin ? (r.people || []) : []).forEach(function (p) { emps[p.emp] = 1; });
+    S.placeOpts = S.placeOpts || {};
+    Object.keys(emps).slice(0, 25).forEach(function (e) { if (S.tt && S.tt.admin && !S.placeOpts[e]) jobs.push(function () { return call("ttPlaceOptions", { emp: e }).then(function (x) { S.placeOpts[e] = x; }); }); });
+    var run1 = function () { var j = jobs.shift(); if (!j) return; j().catch(function () {}).then(run1); };
+    run1(); run1(); run1();
+  }
   function ttReviewLoad(keep) {
     var wk = S.ttRWeek || "", ck = "ttR:" + wk, gen = S.ttRGen = (S.ttRGen || 0) + 1, have = S.ttR && S.ttR.week && (!wk || S.ttR.week.start === wk);
     if (keep && have) S.ttR.stale = 1;
     else { var old = !S.viewAs && cacheGet(ck); S.ttR = old && old.week ? Object.assign(old, { stale: 1 }) : { loading: 1 }; }
-    call("ttReview", { week: wk }).then(function (r) { if (gen !== S.ttRGen) return; S.ttR = r; if (!S.viewAs) cacheSet(ck, r); })
+    call("ttReview", { week: wk }).then(function (r) { if (gen !== S.ttRGen) return; S.ttR = r; if (!S.viewAs) cacheSet(ck, r); if (r && r.fromSyn && !S.viewAs) setTimeout(function () { ttPrefetch(r); }, 50); })
       .catch(function (e) { if (gen !== S.ttRGen) return; if (S.ttR && S.ttR.week) { S.ttR.stale = 0; toast(e.message); } else S.ttR = { err: e.message }; }).then(function () { keepScroll(render); });
+  }
+  function ttPHView(ws) {                                            // Sareli, 30-nov: how many hours went to each job this week
+    S.ttPHd = S.ttPHd || {}; var d = S.ttPHd[ws];
+    if (!d) { S.ttPHd[ws] = { loading: 1 }; call("ttPlaceHours", { week: ws }).then(function (r) { S.ttPHd[ws] = r; }).catch(function (e) { S.ttPHd[ws] = { err: e.message }; }).then(function () { keepScroll(render); }); d = S.ttPHd[ws]; }
+    if (d.loading) return '<div class="card tt-ph"><p class="muted">Adding up the hours by job…</p></div>';
+    if (d.err) return '<div class="card tt-ph"><p class="bad-t">' + esc(d.err) + "</p></div>";
+    if (!d.places.length) return '<div class="card tt-ph"><p class="muted">No hours this week.</p></div>';
+    var op = S.ttPHOpen || {};
+    return '<div class="card tt-ph"><h3>Hours by job <span class="muted">· week total ' + ttDur(d.total_min) + "</span></h3>" + d.places.map(function (pl) {
+      var o = !!op[pl.key];
+      return '<div class="tt-ph-r"><button class="tt-ph-h" style="display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line,#e5e1d8);padding:10px 2px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px" data-a="ttPHPlace" data-k="' + esc(pl.key) + '"><b>' + esc(pl.name) + "</b><span>" + ttDur(pl.min) + " · " + pl.people.length + (pl.people.length === 1 ? " person" : " people") + (o ? " ▾" : " ▸") + "</span></button>" +
+        (o ? '<div class="tt-ph-p">' + pl.people.map(function (pp) { return '<div class="tt-ph-pp" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 2px 6px 14px"><span>' + esc(pp.name) + "</span><span>" + ttDur(pp.min) + '</span><small class="muted" style="flex:1 1 100%">' + pp.days.map(function (x) { return ttDayName(x.day) + " " + ttDur(x.min); }).join(" · ") + "</small></div>"; }).join("") + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
   }
   function ttReviewView() {
     var r = S.ttR; if (!r) { ttReviewLoad(); r = S.ttR; } if (r.loading) return '<div class="loading">Loading the team\'s hours…</div>';
@@ -6820,9 +6848,9 @@
             '<div class="tt-es-c">' + gpsTxt(sh.gps) + phTxt(sh.phone) + (sh.gps.addr ? '<small class="muted">Near ' + esc(sh.gps.addr) + "</small>" : "") + (sh.corrected ? '<span class="pill gold">edited</span>' : "") + (sh.case === "pending" || sh.case === "verified_later" ? '<span class="pill bad">to validate</span>' : sh.case === "gps_review" ? '<span class="pill gold">check GPS</span>' : sh.case === "gps_ok" ? '<span class="pill">GPS confirmed</span>' : sh.case ? '<span class="pill">' + esc(sh.case) + "</span>" : "") + "</div>" +
             (sh.hist ? ttHistHtml(sh.hist) : "") +
             (adminR ? '<div class="tt-es-x">' + (sh.voided ? '<span class="pill">Deleted</span><button class="link small" data-a="ttRestore" data-pi="' + pi + '" data-d="' + esc(d.date) + '" data-si="' + si + '">Restore</button>'
-              : '<button class="link small" data-a="ttEdit" data-pi="' + pi + '" data-d="' + esc(d.date) + '" data-si="' + si + '">Edit</button><button class="link small bad-t" data-a="ttDel" data-pi="' + pi + '" data-d="' + esc(d.date) + '" data-si="' + si + '">Delete</button>') + "</div>" : "") + "</div>";
+              : '<button class="link small" data-a="ttShPlace" data-shift="' + esc(sh.id) + '" data-emp="' + esc(p.emp) + '" data-name="' + esc(p.name || "") + '" data-place="' + esc((sh.places || [])[0] || "") + '">📍 Place</button><button class="link small" data-a="ttEdit" data-pi="' + pi + '" data-d="' + esc(d.date) + '" data-si="' + si + '">Edit</button><button class="link small bad-t" data-a="ttDel" data-pi="' + pi + '" data-d="' + esc(d.date) + '" data-si="' + si + '">Delete</button>') + "</div>" : "") + "</div>";
         }).join("") + "</div>";
-      }).join("") : '<p class="muted small">No check-ins this week.</p>') + '<div class="tt-emp-a">' + appr + ' <button class="link small" data-a="ttPerson" data-emp="' + esc(p.emp) + '">Week detail and map</button>' + (adminR ? ' <button class="link small" data-a="ttEdit" data-pi="' + pi + '" data-new="1">＋ Add a shift</button>' : "") + "</div></div>";
+      }).join("") : '<p class="muted small">No check-ins this week.</p>') + '<div class="tt-emp-a">' + appr + ' <button class="link small" data-a="ttPerson" data-emp="' + esc(p.emp) + '">Week detail and map</button>' + (adminR ? ' <button class="link small" data-a="ttEdit" data-pi="' + pi + '" data-new="1">＋ Add a shift</button> <button class="link small" data-a="ttsRenameOpen" data-emp="' + esc(p.emp) + '" data-name="' + esc(p.name || "") + '">✏️ Name</button>' : "") + "</div></div>";
       return ttSheetRow(p, pi, open, DAYS7, flags, appr) + (open ? '<tr class="tt-sheet-d"><td colspan="' + (DAYS7.length + 5) + '">' + body + "</td></tr>" : "");
     }).join("") + ttSheetFoot(r.people, DAYS7) + "</tbody></table></div></div>" + ttByJob(r.people) : '<div class="empty">Nobody on the team yet.</div>';
     var ttDevCell = function (a, c, i) {
@@ -6833,15 +6861,15 @@
       if (a.device_flag === "blocked") return '<b class="bad-t">Blocked phone</b>' + ip;
       return a.device_flag === "ok" ? "Their usual phone (" + lab + ")" + ip : "—";
     };
-    var RSN = { other_device: "another person's phone", new_device: "phone not approved yet", no_device: "phone didn't identify itself", blocked_device: "blocked phone", denied: "location permission off", timeout: "phone too slow to locate", unavailable: "no location from the phone", unsupported: "device doesn't share location", none: "no location sent", stale: "old location", imprecise: "not precise enough", gps_imprecise: "GPS not precise (over ±200 m)", uncertain: "too close to the edge to tell", outside: "away from the jobsite", no_geocode: "jobsite has no map point", no_place: "no jobsite picked" };
+    var RSN = { added_by_office: "added by the office (no phone location)", other_device: "another person's phone", new_device: "phone not approved yet", no_device: "phone didn't identify itself", blocked_device: "blocked phone", denied: "location permission off", timeout: "phone too slow to locate", unavailable: "no location from the phone", unsupported: "device doesn't share location", none: "no location sent", stale: "old location", imprecise: "not precise enough", gps_imprecise: "GPS not precise (over ±200 m)", uncertain: "too close to the edge to tell", outside: "away from the jobsite", no_geocode: "jobsite has no map point", no_place: "no jobsite picked" };
     var ST = { pending: ["Pending validation", "bad"], verified_later: ["Verified late", "gold"], accepted: ["Accepted", ""], rejected: ["Rejected", ""], gps_review: ["Check GPS", "gold"], gps_ok: ["GPS confirmed", ""] };
     var caseCard = function (c, i, compact) {
-      var att = c.attempts.map(function (a) { return "<tr><td>" + esc(a.kind === "presence" ? "Retry" : a.kind === "in" ? "Check-in" : "Moved jobsite") + "</td><td>" + ttHm(a.at) + (a.offline ? " (offline)" : "") + "</td><td>" + esc(a.presence === "verified" ? "✓ verified" : a.presence === "outside" ? "✕ away" : "? " + (RSN[a.reason] || a.reason || "")) + "</td><td>" + (a.dist != null ? (a.dist >= 1000 ? Math.round(a.dist / 100) / 10 + " km" : a.dist + " m") : "—") + "</td><td>" + (a.acc != null ? "±" + a.acc + " m" : "—") + "</td><td>" + (a.loc_at ? ttHm(a.loc_at) : "—") + '</td><td class="tt-addr">' + (a.addr ? "Near " + esc(a.addr) : a.dist != null ? '<span class="muted">no address found</span>' : "—") + '</td><td class="tt-addr">' + ttDevCell(a, c, i) + "</td></tr>"; }).join("");
+      var att = c.attempts.map(function (a) { return "<tr><td>" + esc(a.kind === "presence" ? "Retry" : a.kind === "in" ? "Check-in" : a.kind === "out" ? "Check-out" : "Moved jobsite") + "</td><td>" + ttHm(a.at) + (a.offline ? " (offline)" : "") + "</td><td>" + esc(a.presence === "verified" ? (a.kind === "out" ? "✓ at the jobsite" : "✓ verified") : a.presence === "outside" ? "✕ away" : a.reason === "added_by_office" ? RSN[a.reason] : "? " + (RSN[a.reason] || a.reason || "")) + "</td><td>" + (a.dist != null ? (a.dist >= 1000 ? Math.round(a.dist / 100) / 10 + " km" : a.dist + " m") : "—") + "</td><td>" + (a.acc != null ? "±" + a.acc + " m" : "—") + "</td><td>" + (a.loc_at ? ttHm(a.loc_at) : "—") + '</td><td class="tt-addr">' + (a.addr ? "Near " + esc(a.addr) : a.dist != null ? '<span class="muted">no address found</span>' : "—") + '</td><td class="tt-addr">' + ttDevCell(a, c, i) + "</td></tr>"; }).join("");
       return (compact ? '<div class="tt-case-d">' : '<div class="card tt-case' + (c.open ? "" : " closed") + '"><div class="tt-dec-h"><b>' + esc(c.name) + "</b> · " + esc(c.place || "No jobsite") + (c.place_addr ? ' <small class="muted">(' + esc(c.place_addr) + ")</small>" : "") + " · " + ttDayName(c.first_at.slice(0, 10)) + " " + ttHm(c.first_at) + ' <span class="pill ' + ST[c.status][1] + '">' + ST[c.status][0] + "</span>" + (c.status === "verified_later" ? ' <small class="muted">verified from ' + ttHm(c.verified_at) + "; the time before is what you decide</small>" : "") + "</div>") +
         '<div class="tt-side"><div><table class="tt-att"><thead><tr><th></th><th>Time (server)</th><th>Result</th><th>Distance</th><th>Accuracy</th><th>Captured</th><th>Phone was near (approx. address)</th><th>Which phone</th></tr></thead><tbody>' + att + "</tbody></table>" +
         (c.explain.length ? c.explain.map(function (x) { return '<p class="small">“' + esc(x.text) + '” <span class="muted">' + ttHm(x.at) + "</span></p>"; }).join("") : '<p class="muted small">No explanation yet.</p>') +
         (c.decision ? '<p class="small"><b>' + esc(c.decision === "accept" ? "Accepted" : "Rejected") + "</b> by " + esc(c.decided_by) + ": “" + esc(c.decision_note) + "”</p>" : "") + "</div>" +
-        '<div><div class="tt-cmap" data-case="' + i + '"></div><small class="muted">Jobsite (dashed = allowed radius) and the last location recorded by the phone at each try, with its accuracy. Not a live position.</small></div></div>' +
+        '<div><div class="tt-cmap" data-case="' + i + '"></div><small class="muted">Jobsite (dashed = allowed radius) and the location the phone recorded at each try and at the check-out, with its accuracy. Not a live position.</small></div></div>' +
         (compact ? "" : c.can_decide ? '<div class="tt-dec-a"><input class="tt-cnote" data-i="' + i + '" placeholder="Reason for the decision (required)"><button class="btn" data-a="ttCase" data-i="' + i + '" data-d="accept">Accept the time</button><button class="btn ghost" data-a="ttCase" data-i="' + i + '" data-d="reject">Reject</button></div><p class="muted small">Rejecting doesn\'t delete hours; if they shouldn\'t count, record an office correction.</p>' : c.open ? '<p class="muted small">Another reviewer has to decide this one.</p>' : "") + "</div>";
     };
     var openCases = (r.cases || []).filter(function (c) { return c.open; }), doneCases = (r.cases || []).filter(function (c) { return !c.open; });
@@ -6894,6 +6922,7 @@
     var close = w.status === "closed" ? (w.history.filter(function (h) { return h.what === "adjustment after close"; }).length ? '<div class="card"><div class="eyebrow">Adjustments after close</div>' + w.history.filter(function (h) { return h.what === "adjustment after close"; }).map(function (h) { return '<p class="small">v' + h.version + ": " + esc(h.emp) + " " + (h.delta_min >= 0 ? "+" : "−") + ttDur(Math.abs(h.delta_min)) + " (correction " + esc(h.corr) + ") · treat in the next payroll</p>"; }).join("") + "</div>" : "")
       : r.can_close ? '<div class="card"><div class="eyebrow">Close the week for payroll</div>' + (r.blockers.length ? '<ul class="small">' + r.blockers.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : '<p class="small">Every week is approved. Closing keeps a snapshot; later changes become numbered adjustments.</p>') + '<button class="btn" data-a="ttClose"' + (r.blockers.length ? " disabled" : "") + ">Close week</button></div>" : "";
     var logH = (r.log || []).length ? '<details class="card tt-log"' + (S.ttLogOpen ? " open" : "") + '><summary data-a="ttLogTog"><b>Changes to hours</b> <span class="muted small">' + r.log.length + " · who did what, when and why</span></summary>" + ttHistHtml(r.log, true) + "</details>" : "";
+    head += '<div class="tt-ph-bar" style="margin:6px 0 10px"><button class="btn ghost sm" data-a="ttPHOpen">' + (S.ttPH ? "Hide hours by job" : "📊 Hours by job") + "</button></div>" + (S.ttPH ? ttPHView(w.start) : "");
     return head + (S.ttKpis || "") + casesHtml + cors + tbl + logH + close + '<p class="muted small">Overtime is an estimate with rules ' + esc(r.rules.v) + ". " + esc(r.rules.note) + " Hours worked count even when overtime wasn't pre-approved.</p>";
   }
   function ttLocSum(l) {
@@ -7048,12 +7077,19 @@
       var edt = new Date(esh.start), eday = isNaN(edt) ? String(esh.start || "").slice(0, 10) : edt.getFullYear() + "-" + String(edt.getMonth() + 1).padStart(2, "0") + "-" + String(edt.getDate()).padStart(2, "0");
       S.modal = { type: "lsxTtEdit", emp: ec.emp, name: ec.name, sh: esh, del: a === "ttVDel", day: eday }; return keepScroll(render); }
     if (a === "ttVDec") { var vids = b.dataset.ids.split(","), vcs = (S.ttCases || []).filter(function (c) { return vids.indexOf(c.id) > -1; }); S.modal = { type: "lsxTtVDec", ids: vids, cases: vcs, decision: b.dataset.d }; return keepScroll(render); }
-    if (a === "ttVPlace") { S.modal = { type: "lsxTtPlace", case_id: b.dataset.case, emp: b.dataset.emp, name: b.dataset.name, place: b.dataset.place }; keepScroll(render);
-      call("ttPlaceOptions", { emp: b.dataset.emp }).then(function (r) { if (S.modal && S.modal.type === "lsxTtPlace") { S.modal.opts = r; keepScroll(render); } }).catch(function (er) { toast(er.message); }); return; }
+    if (a === "ttVPlace" || a === "ttShPlace") { S.modal = { type: "lsxTtPlace", case_id: b.dataset.case || "", shift_id: b.dataset.shift || "", emp: b.dataset.emp, name: b.dataset.name, place: b.dataset.place, opts: (S.placeOpts || {})[b.dataset.emp] || null }; keepScroll(render);
+      call("ttPlaceOptions", { emp: b.dataset.emp }).then(function (r) { S.placeOpts = S.placeOpts || {}; S.placeOpts[b.dataset.emp] = r; if (S.modal && S.modal.type === "lsxTtPlace" && !S.modal.pick) { S.modal.opts = r; keepScroll(render); } }).catch(function (er) { if (!(S.modal && S.modal.opts)) toast(er.message); }); return; }
     if (a === "ttVPlaceWhy") { var fr = root.querySelector("[data-fix-reason]"); if (fr) { fr.value = b.dataset.t; S.modal.reason = b.dataset.t; } return; }
     if (a === "ttVPlaceSave") { var fm = S.modal, fpl = (root.querySelector("[data-fix-place]") || {}).value || "", frs = (root.querySelector("[data-fix-reason]") || {}).value || "", fas = !!(root.querySelector("[data-fix-assign]") || {}).checked;
       fm.pick = fpl; fm.reason = frs;
-      return run(b, async function () { var r = await call("ttFixPlace", { case_id: fm.case_id, place: fpl, reason: frs, assign: fas }); S.modal = null; S.td = null; ttReviewLoad(true); toast("Place fixed: " + r.from + " → " + r.to + " · validated ✓" + (r.assigned ? " · now their assigned place" : "")); keepScroll(render); }); }
+      if (frs.trim().length < 3) return toast("Write a short reason (e.g. «Confirmed with the foreman»).");
+      var pname = ((fm.opts && fm.opts.options || []).filter(function (o) { return o.key === fpl; })[0] || {}).name || "";
+      if (fm.case_id) (S.ttR && S.ttR.cases || []).forEach(function (c) { if (c.id === fm.case_id) { c.open = false; c.status = "accepted"; c.place = pname || c.place; } });
+      S.modal = null; keepScroll(render); toast("Place → " + pname + " · saving…");
+      (fm.shift_id && !fm.case_id ? call("ttFixShiftPlace", { emp: fm.emp, shift_id: fm.shift_id, place: fpl, reason: frs, assign: fas }) : call("ttFixPlace", { case_id: fm.case_id, place: fpl, reason: frs, assign: fas }))
+        .then(function (r) { S.td = null; S.ttPHd = {}; ttReviewLoad(true); toast(r.same ? "It was already there." : "Place fixed: " + r.from + " → " + r.to + (fm.case_id ? " · validated ✓" : " ✓") + (r.assigned ? " · now their assigned place" : "")); })
+        .catch(function (er) { ttReviewLoad(true); toast("The place wasn't saved: " + er.message); });
+      return; }
     if (a === "ttVWhy") { var inp = root.querySelector("form[data-form=ttVDec] input[name=why]"); if (inp) { inp.value = b.dataset.t; inp.focus(); } return; }
     if (a === "ttCase") { var cn = (root.querySelector('.tt-cnote[data-i="' + i + '"]') || {}).value || "", cs = S.ttCases[i];
       return run(b, async function () { await call("ttPresenceDecide", { id: cs.id, decision: b.dataset.d, note: cn }); ttReviewLoad(true); ttLoad(); toast(b.dataset.d === "accept" ? "Accepted. The decision and reason are on record." : "Rejected. No hours were deleted; record a correction if needed."); keepScroll(render); }); }
@@ -7131,6 +7167,8 @@
     if (a === "ttWeekReload") { S.ttW = null; return keepScroll(render); }
     if (a === "ttRGo") { S.ttRWeek = ttWeekShift(S.ttR && S.ttR.week ? S.ttR.week.start : "", +b.dataset.d); S.ttR = null; return keepScroll(render); }
     if (a === "ttRReload") { ttReviewLoad(true); return keepScroll(render); }
+    if (a === "ttPHOpen") { S.ttPH = !S.ttPH; return keepScroll(render); }
+    if (a === "ttPHPlace") { S.ttPHOpen = S.ttPHOpen || {}; S.ttPHOpen[b.dataset.k] = !S.ttPHOpen[b.dataset.k]; return keepScroll(render); }
     if (a === "ttPerson") { S.ttWeekQ = { emp: b.dataset.emp, week: S.ttR.week.start }; S.ttW = null; S.ttMapOn = 0; window.scrollTo(0, 0); return keepScroll(render); }
     if (a === "ttBackTeam") { S.ttWeekQ = {}; S.ttW = null; ttReviewLoad(true); return keepScroll(render); }
     if (a === "ttMap") { S.ttMapOn = !S.ttMapOn; return keepScroll(render); }
@@ -7169,7 +7207,10 @@
     var m = S.modal, fd = new FormData(f), g = function (k) { return String(fd.get(k) || "").trim(); }, btn = f.querySelector("[type=submit]");
     if (f.dataset.form === "ttEdit") return run(btn, async function () {
       var sh1 = m.sh || {}, ch2 = [], tin = ttLocalVal(g("tin")), tout = ttLocalVal(g("tout"));
-      if (m.del && fd.get("purge")) { await call("ttPurgeShift", { emp: m.emp, shift_id: sh1.id, explain: g("why") }); S.modal = null; ttReviewLoad(true); toast("Deleted permanently. The history keeps the record of who and why."); return keepScroll(render); }
+      if (m.del && fd.get("purge")) { var pr0 = await call("ttPurgeShift", { emp: m.emp, shift_id: sh1.id, explain: g("why") }); S.modal = null;
+        (S.ttR && S.ttR.people || []).forEach(function (p) { if (p.emp === m.emp) p.days.forEach(function (d) { d.shifts = d.shifts.filter(function (x) { return x.id !== sh1.id; }); }); });
+        if (S.ttR && S.ttR.cases) S.ttR.cases = S.ttR.cases.filter(function (c) { return c.shift_id !== sh1.id; });
+        S.ttPHd = {}; ttReviewLoad(true); toast(pr0 && pr0.already ? "It was already deleted." : "Deleted permanently. The history keeps the record of who and why."); return keepScroll(render); }
       if (m.del || fd.get("void")) ch2.push({ op: "void", shift_id: sh1.id });
       else if (m.restore) ch2.push({ op: "restore", shift_id: sh1.id });
       else if (m.isNew) { var jb = g("job").split("|"); ch2.push({ op: "add", kind: "in", at: tin, act: "general", ref_type: jb[0], ref_id: jb[1] }); if (tout) ch2.push({ op: "add", kind: "out", at: tout }); }
