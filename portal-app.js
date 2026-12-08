@@ -3147,7 +3147,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261201211311";
+  var BUILD = "20261207170131";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6441,8 +6441,11 @@
     var and = "<li><b>Android:</b> " + (es ? "toca el candado 🔒 junto a la dirección › Permisos › Ubicación › Permitir. Revisa que la ubicación del teléfono esté prendida." : "tap the lock 🔒 next to the address › Permissions › Location › Allow. Check the phone's location is on.") + "</li>";
     return "<ul>" + (os === "ios" ? ios : os === "android" ? and : ios + and) + "</ul>";
   }
+  /* 7-dic (Jesús): location is only asked of people who check in. Architects, clients and the admin never get the pop-up.
+     The server says who uses the clock (me.clock); an older copy without it falls back to crew + team minus the admin. */
+  function usesClock() { if (!S.me) return false; if (S.me.clock != null) return !!S.me.clock; return !!(S.me.crew || (staff() && !S.me.admin)); }
   async function locGate() {
-    if (S.locGateDone || !S.me || S.viewAs || !ttOn() || !window.isSecureContext || !navigator.geolocation) return; S.locGateDone = 1;
+    if (S.locGateDone || !S.me || S.viewAs || !usesClock() || !window.isSecureContext || !navigator.geolocation) return; S.locGateDone = 1;
     locVideo(true); (function () { var os = phoneOS() === "android" ? "android" : "ios"; mediaUrl(LOC_MEDIA + "ubicacion-" + (os === "ios" ? "iphone" : "android") + ".mp4", true); for (var i = 1; i <= 5; i++) mediaUrl(LOC_MEDIA + "ubicacion-" + (os === "ios" ? "iphone" : "android") + "-" + i + ".jpg", true); })();   // keep the video and pictures on the phone while there's signal
     var st = await ttPerm();
     if (st !== "granted") st = await locProbe(9000);                                      // the real answer: try to get a position (shows the phone's pop-up if it can)
@@ -6557,6 +6560,9 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-07a", fecha: "Dec 7", puntos: [
+      "<b>Location only for the clock:</b> the portal asks for your phone's location only if you clock in (crew and team on the clock). Architects, clients and Jesús are no longer asked."
+    ] },
     { id: "2026-11-30c", fecha: "Nov 30 (evening)", puntos: [
       "<b>Faster «Where?» and «Change place»:</b> they open at once in the Hours dashboard; saving a place happens behind.",
       "<b>«📍 Place» on every shift</b> in the Hours dashboard, also on days already approved (like Nov 23-24). <b>Maintenance</b> is now among the places.",
