@@ -793,7 +793,34 @@
     return (staff() ? '<form class="card composer" data-form="photos"><h3>Upload photos</h3>' + photoPicker("Choose photos") + '<input type="text" name="caption" placeholder="Caption (optional), e.g. Retaining wall pour"><p class="muted small" style="margin:8px 0 0">New photos are seen only by the team until Jesús approves them for the client.</p><div class="actions"><button class="btn" type="submit">Upload</button></div></form>' : "") +
       (wait && staff() ? '<div class="card ph-waitbar"><div><b>' + wait + (wait === 1 ? " photo is" : " photos are") + " waiting for " + (adm ? "your" : "Jesús's") + ' OK</b><div class="muted small">The client and the architect don\'t see ' + (wait === 1 ? "it" : "them") + " yet. Open a photo to approve it one by one.</div></div>" + (adm ? '<button class="btn sm" data-a="phApproveAll">✓ Approve all for the client</button>' : "") + "</div>" : "") +
       '<div class="section-title"><h2>Photos</h2><span class="muted small">' + d.photos.length + "</span></div>" +
-      (d.photos.length ? '<div class="photo-grid big">' + d.photos.map(function (ph, i) { return '<button class="ph' + (ph.review ? " ph-review" : "") + '" style="' + bg(ph.thumb) + '" data-a="lb" data-i="' + i + '">' + (ph.review ? '<span class="ph-wait">Waiting for OK</span>' : "") + (ph.caption ? '<span class="cap">' + esc(ph.caption) + "</span>" : "") + "</button>"; }).join("") + "</div>" : '<div class="empty">No photos yet.</div>');
+      (d.photos.length ? phDays(d.photos) : '<div class="empty">No photos yet.</div>');
+  }
+  /* Photos grouped by the day they were taken/uploaded, newest day open; older days fold into a row you tap to open. */
+  function phCss() { if (document.getElementById("ph-days-css")) return; var st = document.createElement("style"); st.id = "ph-days-css";
+    st.textContent = "#bs-portal .ph-days{display:flex;flex-direction:column;gap:10px}" +
+      "#bs-portal .ph-day{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden}" +
+      "#bs-portal .ph-day-h{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}" +
+      "#bs-portal .ph-day-h:focus-visible{outline:2px solid #111;outline-offset:-2px}" +
+      "#bs-portal .ph-day-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}" +
+      "#bs-portal .ph-peek{display:flex;gap:4px}#bs-portal .ph-peek i{width:34px;height:34px;border-radius:6px;background-size:cover;background-position:center;display:block}" +
+      "#bs-portal .ph-day-c{font-size:14px;color:#777;width:14px;text-align:center}" +
+      "#bs-portal .ph-day.open .photo-grid{padding:0 12px 12px}" +
+      "@media (max-width:480px){#bs-portal .ph-peek i:nth-child(n+3){display:none}#bs-portal .ph-day .photo-grid.big{grid-template-columns:repeat(2,1fr);gap:6px}}";
+    document.head.appendChild(st); }
+  function phTile(ph, i) { return '<button class="ph' + (ph.review ? " ph-review" : "") + '" style="' + bg(ph.thumb) + '" data-a="lb" data-i="' + i + '">' + (ph.review ? '<span class="ph-wait">Waiting for OK</span>' : "") + (ph.caption ? '<span class="cap">' + esc(ph.caption) + "</span>" : "") + "</button>"; }
+  function phDays(list) {
+    var days = [], idx = {};
+    list.forEach(function (ph, i) { var k = String(ph.at || "").slice(0, 10) || "?"; if (!(k in idx)) { idx[k] = days.length; days.push({ k: k, items: [] }); } days[idx[k]].items.push(i); });
+    days.sort(function (a, b) { return a.k < b.k ? 1 : a.k > b.k ? -1 : 0; });
+    if (days.length < 2) return '<div class="photo-grid big">' + list.map(phTile).join("") + "</div>";
+    S.phOpen = S.phOpen || {}; phCss();
+    return '<div class="ph-days">' + days.map(function (g, n) {
+      var open = g.k in S.phOpen ? S.phOpen[g.k] : n === 0, m = g.k.match(/^(\d{4})-(\d{2})-(\d{2})$/), dt = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+      var label = dt ? dt.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: dt.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) : "Earlier";
+      var wait = g.items.filter(function (i) { return list[i].review; }).length, peek = open ? "" : '<span class="ph-peek">' + g.items.slice(0, 4).map(function (i) { return '<i style="' + bg(list[i].thumb) + '"></i>'; }).join("") + "</span>";
+      return '<section class="ph-day' + (open ? " open" : "") + '"><button type="button" class="ph-day-h" data-a="phDay" data-k="' + esc(g.k) + '" aria-expanded="' + open + '"><span class="ph-day-t"><b>' + esc(label) + '</b><span class="muted small">' + g.items.length + " photo" + (g.items.length > 1 ? "s" : "") + (wait ? " · " + wait + " waiting for OK" : "") + "</span></span>" + peek + '<span class="ph-day-c" aria-hidden="true">' + (open ? "▾" : "▸") + "</span></button>" +
+        (open ? '<div class="photo-grid big">' + g.items.map(function (i) { return phTile(list[i], i); }).join("") + "</div>" : "") + "</section>";
+    }).join("") + "</div>";
   }
 
   function answerBox(q) {
@@ -2758,6 +2785,7 @@
       case "markDel": sure("Delete this mark?", function () { run(b, async function () { var r = await call("markDelete", { markId: b.dataset.id }); S.data.marks = r.marks; S.markSel = null; keepScroll(render); toast("Mark deleted"); }); }); return;
       case "close": S.modal = null; S.scDraft = null; S.markPlace = false; S.markDraft = null; S.markSel = null; S.markFiles = []; keepScroll(render); if (S.verLater) { S.verLater = false; liveReload(); } return;
       case "unpick": S.pending.splice(+b.dataset.i, 1); return keepScroll(render);
+      case "phDay": S.phOpen = S.phOpen || {}; (function (k) { var el = b.closest(".ph-day"); S.phOpen[k] = !(el && el.classList.contains("open")); })(b.dataset.k); return keepScroll(render);
       case "lb": S.lb = { i: +b.dataset.i }; return keepScroll(render);
       case "lbClose": S.lb = null; return keepScroll(render);
       case "phApprove": run(b, async function () { await call("photoApprove", { projectId: S.pid, photoIds: [b.dataset.id] }); await refresh(true); toast("Shared with the client ✓"); }); return;
@@ -3147,7 +3175,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261207170131";
+  var BUILD = "20261209184113";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6560,6 +6588,9 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-09a", fecha: "Dec 9", puntos: [
+      "<b>Photos by day:</b> in Photos, the newest day is open and earlier days fold into a row with the date, how many photos and a peek. Tap a day to open it, so the page stays short as photos pile up."
+    ] },
     { id: "2026-12-07a", fecha: "Dec 7", puntos: [
       "<b>Location only for the clock:</b> the portal asks for your phone's location only if you clock in (crew and team on the clock). Architects, clients and Jesús are no longer asked."
     ] },
