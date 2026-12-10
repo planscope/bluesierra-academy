@@ -118,6 +118,7 @@
   }
   loadCrew();
   function roleName(r) { return { client: "Client", architect: "Architect", admin: "Admin", staff: "Project manager", crew: "Field crew" }[r] || "Team"; }
+  function archWrite() { return !!(S.me && S.me.role === "architect" && !S.me.viewOnly && S.me.archPost); }   // archPost comes from the server once it accepts architect updates   // Jesús, 9-dic: an architect who can write posts updates
   function asClient() { return !!(S.me && S.me.role === "client"); }   // the architect sees the project like the client, but the client's to-dos aren't theirs
   function resetState() { S.viewAs = null; S.realMe = null; cacheClear(); S.dis = null; S.presence = null; S.peopleOpen = false; S.token = ""; S.me = null; S.projects = null; S.data = null; S.notif = null; S.bell = false; if (S.tour) { S.tour = null; var tw = document.getElementById("bsp-tour"); if (tw) tw.remove(); } S.pid = null; S.lb = null; S.modal = null; S.pending = []; S.loadErr = ""; S.seq++; }
   function isDone(v) { return /^(yes|true|y|1)$/i.test(String(v)); }
@@ -673,7 +674,11 @@
 
   /* ---------------- project ---------------- */
   function openQuestions() { return S.data.messages.filter(function (m) { return m.kind === "question" && m.status === "open"; }); }
-  function clientTodo() { if (!asClient() && !staff()) return []; return S.data.checklist.filter(function (c) { return c.owner === "client" && !isDone(c.done); }); }
+  function clientTodo() {
+    if (staff()) return S.data.checklist.filter(function (c) { return c.owner === "client" && !isDone(c.done); });
+    if (crew()) return [];
+    return S.data.checklist.filter(function (c) { return !isDone(c.done) && (c.mine || (asClient() && c.owner === "client" && !(c.assignees || []).length)); });   // to-dos assigned to me, and the client's own
+  }
   function visibleInvoices() { return S.data.invoices.filter(function (i) { return staff() || (i.status !== "draft" && i.status !== "void"); }); }
 
   function renderProject() {
@@ -730,23 +735,31 @@
   root.addEventListener("input", function (e) { var t = e.target; if (!t.matches || !t.matches("[data-ct-q]")) return; S.ctQ = t.value; var pos = t.selectionStart; keepScroll(render); var n = root.querySelector("[data-ct-q]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } });
   function stat(label, big, small) { return '<div class="card stat"><div class="eyebrow">' + label + "</div><b>" + big + "</b><span>" + small + "</span></div>"; }
 
+  /* «What we need from you»: the client's / architect's open to-dos with ✓ and a Comment button that opens their chat with the item quoted. */
+  function needRow(c) { return '<div class="need-row">' + checkRow(c) + '<button class="btn ghost sm need-cmt" data-a="ckComment" data-id="' + esc(c.id) + '">💬 Comment</button></div>'; }
+  function needCss() { if (document.getElementById("need-css")) return; var st = document.createElement("style"); st.id = "need-css";
+    st.textContent = "#bs-portal .need-list{display:flex;flex-direction:column;gap:8px}#bs-portal .need-row{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:2px 0 12px}" +
+      "#bs-portal .need-row .ck{border:0;background:none;margin:0}#bs-portal .need-cmt{margin-left:56px}";
+    document.head.appendChild(st); }
   function tabOverview() {
     var d = S.data, p = d.project, inv = visibleInvoices().filter(function (i) { return i.status !== "draft" && i.status !== "void"; });
     var due = inv.filter(function (i) { return i.status !== "paid"; }).reduce(function (a, i) { return a + i.amount - (i.retainage || 0); }, 0), cm = contractMath();
     var overdue = inv.filter(function (i) { return i.status === "overdue"; }).length;
-    var oq = openQuestions(), todo = clientTodo(), last = d.timeline[0];
+    var oq = staff() || asClient() ? openQuestions() : [], todo = clientTodo(), last = d.timeline[0];
     var waiting = oq.map(function (q) { return '<div class="msg"><div class="avatar gold">?</div><div class="bubble question"><div class="who-line"><b>' + esc(q.author) + "</b> asked · " + day(q.at) + '</div><div class="text">' + esc(q.text) + "</div>" + (!asClient() ? "" : answerBox(q)) + "</div></div>"; }).join("") +
-      todo.map(function (c) { return checkRow(c); }).join("");
+      todo.map(function (c) { return staff() ? checkRow(c) : needRow(c); }).join("");
+    var needTop = !staff() ? '<div class="section-title"><h2>What we need from you</h2>' + (todo.length + oq.length ? '<span class="muted small">' + (todo.length + oq.length) + "</span>" : "") + "</div>" +
+      (waiting ? '<div class="thread need-list">' + waiting + "</div>" : '<div class="empty">You\'re all caught up. Nothing needs you right now.</div>') : "";
+    needCss();
     return (!staff() ? '<div class="hello"><h2>' + esc(hello()) + '</h2><p class="muted">' + (oq.length + todo.length ? "There " + (oq.length + todo.length === 1 ? "is 1 thing" : "are " + (oq.length + todo.length) + " things") + " waiting on you below." : "Nothing needs you right now. Here's how your project is going.") + "</p></div>" : "") +
-      '<div class="grid g4">' +
+      needTop + '<div class="grid g4">' +
       stat("Progress", Number(p.progress || 0) + "%", '<div class="bar" style="margin-top:10px"><i style="width:' + Number(p.progress || 0) + '%"></i></div>') +
-      stat(!asClient() ? "Waiting on the client" : "Waiting on you", String(oq.length + todo.length), oq.length + " question" + (oq.length === 1 ? "" : "s") + " · " + todo.length + " checklist") +
+      stat(staff() ? "Waiting on the client" : "Waiting on you", String(oq.length + todo.length), oq.length + " question" + (oq.length === 1 ? "" : "s") + " · " + todo.length + " checklist") +
       ((crew() && !d.billing) || d.billing === false ? stat("Plans", String(planSets().length), planSets().length ? "Latest: " + esc(planSets()[0].latest.set + " " + planSets()[0].latest.rev) : "None yet") : stat("Balance due", money(due), overdue ? '<span style="color:var(--bad)">' + overdue + " overdue</span>" : "Nothing overdue")) +
       stat("Target completion", p.target_date ? day(p.target_date) : "—", p.start_date ? "Started " + day(p.start_date) : "") + "</div>" +
       (cm.has ? '<div class="section-title"><h2>Contract</h2><button class="link" data-a="tab" data-t="invoices">Contract & billing</button></div><div class="card contract">' +
         '<div class="c-top"><div><div class="eyebrow">Contract total</div><div class="c-mid">' + money(cm.total) + '</div></div><div class="c-side"><div class="eyebrow">Paid so far</div><div class="c-mid">' + pctOf(cm.paid, cm.total) + "%</div></div></div>" + contractBar(cm, true) + "</div>" : "") +
-      '<div class="section-title"><h2>' + (!asClient() ? "Waiting on the client" : "Waiting on you") + "</h2></div>" +
-      (waiting ? '<div class="thread">' + waiting + "</div>" : '<div class="empty">' + (staff() ? "Nothing pending from the client." : "You're all caught up. Nothing needs your answer right now.") + "</div>") +
+      (staff() ? '<div class="section-title"><h2>Waiting on the client</h2></div>' + (waiting ? '<div class="thread">' + waiting + "</div>" : '<div class="empty">Nothing pending from the client.</div>') : "") +
       pinnedHtml(d.timeline.filter(isPinned).concat(d.messages.filter(function (m) { return isPinned(m) && !isDm(m.channel); })), "") +
       (upcoming(30).length ? '<div class="section-title"><h2>Coming up</h2><button class="link" data-a="tab" data-t="schedule">Full schedule</button></div><div class="sch-list">' + upcoming(30).slice(0, 4).map(itemRow).join("") + "</div>" : "") +
       '<div class="section-title"><h2>Latest update</h2>' + (d.timeline.length ? '<button class="link" data-a="tab" data-t="updates">All updates</button>' : "") + "</div>" +
@@ -782,7 +795,10 @@
     var d = S.data;
     return (staff() ? '<form class="card composer" data-form="update"><h3>Post an update</h3><textarea name="text" placeholder="What happened on site? What\'s next?  Tip: type #team, #client, #crew or #private"></textarea>' +
       '<div class="who-sees"><span class="muted small">Who sees it</span>' + tagPicker("aud", [], ["client", "architect", "team", "crew", "private"]) + '<span class="muted small hint">None picked = everyone on the project</span></div>' +
-      photoPicker("Add photos") + '<label class="check-line"><input type="checkbox" name="notify" checked> Email the client about this update (only when the client can see it)</label><div class="actions"><button class="btn" type="submit">Post update</button></div></form>' : "") +
+      photoPicker("Add photos") + '<label class="check-line"><input type="checkbox" name="notify" checked> Email the client about this update (only when the client can see it)</label><div class="actions"><button class="btn" type="submit">Post update</button></div></form>' :
+      archWrite() && !S.viewAs ? '<form class="card composer" data-form="update"><h3>Post an update</h3><textarea name="text" placeholder="Share an update or a note with Blue Sierra…"></textarea>' +
+        '<div class="who-sees"><span class="muted small">Who sees it</span>' + tagPicker("aud", ["architect"], ["architect", "client"]) + '<span class="muted small hint">#architect = you and Blue Sierra · add #client so the client sees it too</span></div>' +
+        photoPicker("Add photos") + '<div class="actions"><button class="btn" type="submit">Post update</button></div></form>' : "") +
       '<div class="section-title"><h2>Updates</h2><span class="muted small">' + d.timeline.length + "</span></div>" +
       (d.timeline.length ? '<div class="feed">' + d.timeline.filter(isPinned).concat(d.timeline.filter(function (t) { return !isPinned(t); })).map(post).join("") + "</div>" : '<div class="empty">No updates yet.</div>');
   }
@@ -938,7 +954,7 @@
   function composer(ch, root) {
     if (S.me && S.me.viewOnly && !S.viewAs) return '<div class="card muted small" style="padding:12px 14px">👁 You have view-only access to this project. Blue Sierra will keep you posted here.</div>';
     var key = root ? "thread" : "main", pend = (S.att && S.att[key]) || [];
-    var ph = root ? "Reply in thread…" : isDm(ch) ? "Private message to " + dmWith(ch).name + " (only the two of you see this)" : ch === "team" ? "Message the team (only Blue Sierra sees this)" : ch === "architect" ? "Message the architect" : staff() ? "Message the client and architect" : "Message Blue Sierra";
+    var ph = root ? "Reply in thread…" : isDm(ch) ? "Private message to " + dmWith(ch).name + " (only the two of you see this)" : !staff() ? (ch === "architect" ? "Message Blue Sierra (the client doesn't see this)" : "Message Blue Sierra") : ch === "team" ? "Message the team (only Blue Sierra sees this)" : ch === "crew" ? "Message the crew (the client and architect don't see this)" : ch === "architect" ? "Message the architect" : "Message the client and architect";
     return '<form class="card composer" data-form="chat" data-ch="' + ch + '"' + (root ? ' data-root="' + esc(root) + '"' : "") + '><div class="mention-wrap"><textarea name="text" data-chat placeholder="' + esc(ph) + '"></textarea></div>' +
       (pend.length ? '<div class="att-list">' + pend.map(function (f, i) { return '<span class="att">' + (f.mime === "application/pdf" ? "PDF · " : "") + esc(f.name) + '<button type="button" data-a="unatt" data-k="' + key + '" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join("") + "</div>" : "") +
       '<div class="actions" style="justify-content:space-between;align-items:center"><div class="c-left"><label class="btn ghost sm attach">Attach<input type="file" data-att="' + key + '" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden></label>' +
@@ -2786,6 +2802,7 @@
       case "close": S.modal = null; S.scDraft = null; S.markPlace = false; S.markDraft = null; S.markSel = null; S.markFiles = []; keepScroll(render); if (S.verLater) { S.verLater = false; liveReload(); } return;
       case "unpick": S.pending.splice(+b.dataset.i, 1); return keepScroll(render);
       case "phDay": S.phOpen = S.phOpen || {}; (function (k) { var el = b.closest(".ph-day"); S.phOpen[k] = !(el && el.classList.contains("open")); })(b.dataset.k); return keepScroll(render);
+      case "ckComment": (function (c) { if (!c) return; S.chan = asClient() ? "client" : "architect"; S.ckQuote = "Re: «" + c.item + "» — "; go(S.pid, "messages"); setTimeout(function () { var ta = root.querySelector('form[data-form="chat"] textarea'); if (ta && S.ckQuote) { ta.value = S.ckQuote; S.ckQuote = null; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 80); })(S.data.checklist.filter(function (x) { return x.id === b.dataset.id; })[0]); return;
       case "lb": S.lb = { i: +b.dataset.i }; return keepScroll(render);
       case "lbClose": S.lb = null; return keepScroll(render);
       case "phApprove": run(b, async function () { await call("photoApprove", { projectId: S.pid, photoIds: [b.dataset.id] }); await refresh(true); toast("Shared with the client ✓"); }); return;
@@ -3061,7 +3078,7 @@
         var audU = fd.getAll("aud");
         await call("postUpdate", { projectId: S.pid, text: v("text"), photos: sentU, notify: !!fd.get("notify"), aud: audU });
         S.pending = S.pending.filter(function (x) { return sentU.indexOf(x) < 0; }); f.reset();
-        await refresh(true); toast(fd.get("notify") ? "Posted and emailed to the client" : "Posted"); return;
+        await refresh(true); toast(!staff() ? "Posted ✓ Blue Sierra will see it" : fd.get("notify") ? "Posted and emailed to the client" : "Posted"); return;
       }
       if (kind === "contact") {
         await call("saveContact", { projectId: S.pid, contact: { id: S.modal && S.modal.id || undefined, name: v("name"), company: v("company"), role: v("role"), grp: v("grp"), email: v("email"), phone: v("phone"), notes: v("notes"), share: !!fd.get("share") } });
@@ -3175,7 +3192,7 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261209184113";
+  var BUILD = "20261209190220";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6588,6 +6605,10 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-09b", fecha: "Dec 9 (evening)", puntos: [
+      "<b>What we need from you:</b> clients and architects now see their open to-dos at the top of the project, with ✓ to check them off and 💬 Comment to answer in their chat.",
+      "<b>Chat hint fixed:</b> in #crew the message box now says it's for the crew (the client and architect don't see it)."
+    ] },
     { id: "2026-12-09a", fecha: "Dec 9", puntos: [
       "<b>Photos by day:</b> in Photos, the newest day is open and earlier days fold into a row with the date, how many photos and a peek. Tap a day to open it, so the page stays short as photos pile up."
     ] },
