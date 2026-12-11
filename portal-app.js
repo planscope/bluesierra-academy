@@ -6605,6 +6605,11 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-10a", fecha: "Dec 10", puntos: [
+      "<b>Outreach on autopilot:</b> Outreach → Today shows only what’s yours. The agent writes the day’s emails and the LinkedIn notes Grok sends; you read, untick or edit, and approve with one tap. Nothing goes out before that.",
+      "<b>Pipeline and Caller:</b> every property from the first call to the win, and the caller’s day. The other tabs moved under More.",
+      "<b>The caller’s screen:</b> one list for today, then one firm at a time: a big call button, the script step by step, six buttons, and the next call set by itself."
+    ] },
     { id: "2026-12-09b", fecha: "Dec 9 (evening)", puntos: [
       "<b>What we need from you:</b> clients and architects now see their open to-dos at the top of the project, with ✓ to check them off and 💬 Comment to answer in their chat.",
       "<b>Chat hint fixed:</b> in #crew the message box now says it's for the crew (the client and architect don't see it)."
@@ -7603,9 +7608,15 @@
       '<div class="ox-kpis">' + [["Projects tracked", d.projects.length.toLocaleString()], ["With someone to reach", ((d.tracked || {}).reachable || 0) + "<small> projects</small>"], ["Follow-ups due", d.queue.due.length], ["Bid invitations", k.invites], ["Won", k.won + (k.won ? " 🏆" : "")]].map(function (x) { return '<div class="ox-kpi"><span>' + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("") + "</div>";
     var wk = d.week || {};
     hero += '<div class="ox-week"><span class="ox-week-l">This week</span>' + [["✉️", wk.email, "emails"], ["💼", wk.linkedin, "LinkedIn"], ["📞", wk.call, "calls"], ["💬", wk.reply, "replies"], ["🏗️", wk.invites, "invites"]].map(function (x) { return '<span class="ox-wk' + (x[1] ? " on" : "") + '">' + x[0] + " <b>" + (x[1] || 0) + "</b> " + x[2] + "</span>"; }).join("") + "</div>";
-    var tabs = '<div class="chips ox-tabs">' + [["find", "Find projects", 0], ["today", "My follow-ups", dueN + readyN + (d.drafts || []).length], ["firms", "Firms", d.firms.length], ["bids", "Bids", d.opps.length], ["calls", "Calls", d.calls ? d.calls.meetings.filter(function (m) { return m.status === "booked"; }).length : 0], ["network", "Network", 0], ["import", "Import & tools", 0]].map(function (o) {
-      return '<button class="chip' + (tab === o[0] ? " on" : "") + '" data-a="oxTab" data-v="' + o[0] + '">' + o[1] + (o[2] ? ' <span class="count">' + o[2] + "</span>" : "") + "</button>"; }).join("") + "</div>";
-    return hero + tabs + (tab === "find" ? oxFind() : tab === "firms" ? oxFirms() : tab === "bids" ? oxBids() : tab === "calls" ? (S.clAdminAc ? '<p><button class="link small" data-a="clAcClose">← Back to the call list</button></p>' + acView() : clView()) : tab === "network" ? oxNetwork() : tab === "import" ? oxImportView() : oxToday());
+    var al = d.alerts || [], turnN = al.filter(function (a) { return a.kind === "reply" || /^win_/.test(a.kind); }).length + (S.oxAuto && S.oxAuto.open ? 1 : 0);
+    if (tab === "calls") tab = "caller"; if (!S.oxTab && d.projects.length) tab = "turn";
+    var MORE = [["find", "Find projects", 0], ["today", "Follow-ups by hand", dueN + readyN + (d.drafts || []).length], ["firms", "Firms", d.firms.length], ["bids", "Bids", d.opps.length], ["network", "Network", 0], ["import", "Import & tools", 0]];
+    var inMore = MORE.some(function (o) { return o[0] === tab; }), chip = function (o) { return '<button class="chip' + (tab === o[0] ? " on" : "") + '" data-a="oxTab" data-v="' + o[0] + '">' + o[1] + (o[2] ? ' <span class="count">' + o[2] + "</span>" : "") + "</button>"; };
+    var tabs = '<div class="chips ox-tabs">' + [["turn", "Today", turnN], ["pipe", "Pipeline", 0], ["caller", "Caller", d.calls ? d.calls.meetings.filter(function (m) { return m.status === "booked"; }).length : 0]].map(chip).join("") +
+      '<button class="chip' + (inMore ? " on" : "") + '" data-a="obMoreT">More ' + (S.oxMore || inMore ? "▴" : "▾") + "</button></div>" + (S.oxMore || inMore ? '<div class="ob-more">' + MORE.map(chip).join("") + "</div>" : "");
+    obCss();
+    if (!inMore) hero = "";
+    return hero + tabs + (tab === "turn" ? obTurn() : tab === "pipe" ? obPipe() : tab === "find" ? oxFind() : tab === "firms" ? oxFirms() : tab === "bids" ? oxBids() : tab === "caller" ? (S.clAdminAc ? '<p><button class="link small" data-a="clAcClose">← Back to the call list</button></p>' + acView() : clView()) : tab === "network" ? oxNetwork() : tab === "import" ? oxImportView() : oxToday());
   }
   /* ---------- Today: what to do, in order ---------- */
   /* How good a project is for us right now: early stage, the kind of work we do, recent, priority, and someone we can reach. */
@@ -8184,6 +8195,7 @@
     if (!ended) return;
     if (c && !RC.call.session) RC.call.session = rcSessionOf(c);
     RC.call.secs = Math.round((Date.now() - RC.call.t0) / 1000); RC.last = RC.call; RC.call = null;
+    if (S.clF && S.clF.id === RC.last.firm_id && !S.modal) { toast("📞 Call ended. How did it go? Tap below."); return keepScroll(render); }   // the call screen already has the buttons
     var x = clItem(RC.last.firm_id) || (S.modal && S.modal.x), m = S.modal;
     if (m && m.type === "lsxClCall" && m.firm_id === RC.last.firm_id) { toast("📞 Call ended. How did it go?"); return keepScroll(render); }
     if (x) { S.modal = { type: "lsxClCall", firm_id: RC.last.firm_id, x: x, f: {} }; toast("📞 Call ended. How did it go?"); keepScroll(render); }
@@ -8275,7 +8287,8 @@
           f.items.map(function (i) { return '<div class="small cl-reach-i"><span>' + i.icon + " " + esc(clDay(i.date)) + "</span> " + esc(i.what) + (i.street ? ' <span class="muted">· ' + esc(i.street) + "</span>" : "") + "</div>"; }).join("") + "</div></div>"; }).join("")
         : '<p class="muted">Nothing matches.</p>');
   }
-  function clView() {
+  function clView() { return obCaller(); }                                          // 9-dic: the new caller screen (obCaller); the old one stays below for reference
+  function clViewOld() {
     var d = S.cl; if (!d) { clLoad(); return '<div class="loading">Getting your call list…</div>'; }
     if (d.rc && d.rc.on) setTimeout(rcEnsure, 0);
     if (d.err) return '<div class="card ls-incomplete">' + esc(d.err) + ' <button class="link" data-a="clReload">Try again</button></div>';
@@ -8397,6 +8410,242 @@
   }
   var _lsModalCl = lsModal;
   lsModal = function (m) { if (m.type === "lsxClCall") return clCard(m); if (m.type === "lsxClBook") return clBookCard(m); if (m.type === "lsxClMail") return clMailCard(m); return _lsModalCl(m); };
+  /* ====================== Outreach overhaul (9-dic) ======================
+     Jesús: «el portal tiene toda la info pero está muy cluster… no me gusta lo manual que tengo que hacer yo todo».
+     The caller: one list for today in three blocks, then one firm at a time with a big call button, the script step by step
+     and six buttons; the portal sets the next call by itself. The office: Today shows only what's Jesús's turn (approve the
+     agent's package with one tap, hot replies, the caller's wins), plus Pipeline and Caller. The rest moves under More. */
+  var _lsModalOb = lsModal;
+  lsModal = function (m) { if (m.type === "lsxAuto") return obAutoCard(m); return _lsModalOb(m); };
+  function obCss() { if (document.getElementById("ob-css")) return; var st = document.createElement("style"); st.id = "ob-css";
+    st.textContent = "#bs-portal .ob-hero{display:flex;flex-direction:column;gap:6px}#bs-portal .ob-big{font-size:28px;font-weight:700;line-height:1.1}" +
+      "#bs-portal .ob-bar{height:8px;background:#e8e2d7;border-radius:9px;overflow:hidden}#bs-portal .ob-bar i{display:block;height:100%;background:#111;border-radius:9px}" +
+      "#bs-portal .ob-start{width:100%;justify-content:center;padding:14px;font-size:16px;margin-top:6px}" +
+      "#bs-portal .ob-sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:18px 0 6px}" +
+      "#bs-portal .ob-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:6px 0;cursor:pointer}" +
+      "#bs-portal .ob-row:focus-visible{outline:2px solid #111}#bs-portal .ob-row-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}" +
+      "#bs-portal .ob-row-t b{font-size:15.5px}#bs-portal .ob-row-t span{font-size:13px;color:var(--muted);line-height:1.35}#bs-portal .ob-row-t em{font-style:normal;font-size:13px;color:#7a5a24}" +
+      "#bs-portal .ob-pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--gold-soft);color:#7a5a24;white-space:nowrap}#bs-portal .ob-pill.g{background:var(--ok-soft);color:var(--ok)}" +
+      "#bs-portal .ob-focus{max-width:620px;margin:0 auto;padding-bottom:230px}#bs-portal .ob-ftop{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}" +
+      "#bs-portal .ob-firm{font-size:28px;margin:0;line-height:1.15}#bs-portal .ob-call{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;background:var(--ok);border-color:var(--ok);color:#fff;font-size:17px;padding:15px;border-radius:16px;margin:12px 0 4px;box-sizing:border-box}" +
+      "#bs-portal .ob-prop{background:var(--gold-soft);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14px;line-height:1.45}" +
+      "#bs-portal .ob-say{all:unset;box-sizing:border-box;display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;margin:6px 0;cursor:pointer;opacity:.6}" +
+      "#bs-portal .ob-say small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}" +
+      "#bs-portal .ob-say.on{opacity:1;border:2px solid #111;padding:12px 14px}#bs-portal .ob-say.on p{margin:4px 0 0;font-size:16.5px;line-height:1.45}#bs-portal .ob-say.on .ob-tap{display:block;font-size:12px;color:var(--muted);margin-top:6px}#bs-portal .ob-tap{display:none}" +
+      "#bs-portal .ob-objs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#bs-portal .ob-obj{all:unset;cursor:pointer;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px}#bs-portal .ob-obj.on{background:#111;color:#fff;border-color:#111}" +
+      "#bs-portal .ob-ans{background:#fff;border-left:3px solid var(--gold);padding:8px 12px;border-radius:8px;margin:4px 0 10px;font-size:15px}" +
+      "#bs-portal .ob-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.08);padding:12px 14px calc(14px + env(safe-area-inset-bottom))}" +
+      "#bs-portal .ob-dock-in{max-width:620px;margin:0 auto;max-height:70vh;overflow:auto}#bs-portal .ob-outs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}" +
+      "#bs-portal .ob-out{all:unset;box-sizing:border-box;text-align:center;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:12px 4px;cursor:pointer;background:#fff}" +
+      "#bs-portal .ob-out.win{background:var(--ok-soft);border-color:#b9d3c1;color:var(--ok)}#bs-portal .ob-out.no{color:var(--bad)}#bs-portal .ob-out.on{border:2px solid #111}" +
+      "#bs-portal .ob-subs{display:flex;flex-direction:column;gap:6px;margin:8px 0}#bs-portal .ob-sub{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-weight:600;background:#fff}#bs-portal .ob-sub.on{border:2px solid #111;background:var(--ok-soft)}" +
+      "#bs-portal .ob-next{background:var(--gold-soft);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:14px}" +
+      "#bs-portal .ob-save{display:flex;gap:8px;margin-top:8px}#bs-portal .ob-save .btn{flex:1;justify-content:center}" +
+      "#bs-portal .ob-turn{border:2px solid #111}#bs-portal .ob-line{display:flex;align-items:center;gap:10px}#bs-portal .ob-line .ox-row-t{flex:1}" +
+      "#bs-portal .ob-ai{border-top:1px solid var(--line);padding:10px 0}#bs-portal .ob-ai label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}#bs-portal .ob-ai pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--paper);border-radius:8px;padding:8px 10px;margin:6px 0}" +
+      "#bs-portal .ob-pipe{display:grid;align-items:start;grid-template-columns:repeat(7,minmax(150px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px}#bs-portal .ob-col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:80px}" +
+      "#bs-portal .ob-col h4{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}#bs-portal .ob-chip{display:block;background:var(--paper);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px;line-height:1.3}#bs-portal .ob-chip small{display:block;color:var(--muted)}" +
+      "#bs-portal .ob-more{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}" +
+      "#bs-portal:has(.ob-dock) #bsp-dock,#bs-portal:has(.ob-dock) #bsp-help{display:none}#bs-portal:has(.ob-dock) .toast{bottom:190px}" +
+      "@media(max-width:700px){#bs-portal .ob-pipe{grid-template-columns:1fr}#bs-portal .ob-big{font-size:24px}#bs-portal .ob-firm{font-size:24px}}";
+    document.head.appendChild(st); }
+  var OB_OUTS = [["no_answer", "No answer"], ["voicemail", "Voicemail"], ["gatekeeper", "Front desk"], ["conversation", "Talked"], ["win", "✅ Win"], ["notforus", "Not for us"]];
+  var OB_NO = [["not_interested", "Not interested"], ["wrong_number", "Wrong number"], ["do_not_call", "Do not call (never again)"]];
+  var OB_BLOCKS = [["callback", "⏰ Call backs at their time"], ["followup", "🔁 Follow-ups due"], ["new", "🆕 First calls"]];
+  function obOrder() { var q = (S.cl && S.cl.queue) || [], sk = S.obSkipped || {}, out = [];
+    OB_BLOCKS.forEach(function (b) { var l = q.filter(function (x) { return (x.block || "new") === b[0]; }); if (b[0] === "callback") l.sort(function (a, c) { return String(a.cb_time || "99") < String(c.cb_time || "99") ? -1 : 1; }); out = out.concat(l); });
+    return out.filter(function (x) { return !sk[x.firm_id]; }).concat(out.filter(function (x) { return sk[x.firm_id]; })); }
+  function obWins(d) { return (d.called_today || []).filter(function (c) { return c.win; }).length; }
+  function obPill(x) {
+    if (x.block === "callback") return '<span class="ob-pill">' + (x.cb_time ? esc(clTime(x.cb_time)) : "today") + "</span>";
+    if (x.block === "followup") return '<span class="ob-pill">' + (x.kind === "cadence" ? "day 7" : x.tries ? (x.tries + 1) + (x.tries === 1 ? "nd" : x.tries === 2 ? "rd" : "th") + " try" : "follow-up") + "</span>";
+    return '<span class="ob-pill g">' + (x.segment === "warm" ? "we know them" : "new") + "</span>";
+  }
+  function obRow(x) {
+    var who = x.contact || x.ask_for, p = x.projects[0] || {};
+    return '<button class="ob-row" data-a="obGo" data-f="' + esc(x.firm_id) + '"><span class="ob-row-t"><b>' + esc(x.firm) + "</b><span>" + (who ? (x.contact ? "" : "Ask for ") + esc(first(who.name)) + (who.title ? " · " + esc(who.title) : "") + " · " : "") + esc(p.street ? p.street + ", " + p.town : "") + "</span><em>" + esc(x.reason) + "</em></span>" + obPill(x) + "</button>";
+  }
+  /* The caller's list: how far today, three blocks, one big button. */
+  function obCaller() {
+    obCss(); var d = S.cl; if (!d) { clLoad(); return '<div class="loading">Getting your call list…</div>'; }
+    if (d.rc && d.rc.on) setTimeout(rcEnsure, 0);
+    if (d.err) return '<div class="card ls-incomplete">' + esc(d.err) + ' <button class="link" data-a="clReload">Try again</button></div>';
+    if (!S.clAt || Date.now() - S.clAt > 90000) { S.clAt = Date.now(); setTimeout(clLoad, 0); }
+    if (S.clF) return obFocus();
+    var t = (d.stats || {}).today || {}, w = (d.stats || {}).week || {}, goal = d.goal || 30, done = t.calls || 0, q = obOrder(), setter = clIsSetter();
+    var hero = '<div class="card ob-hero"><div class="eyebrow">Today · ' + esc(clDay(d.today)) + (setter ? "" : " · the caller’s list") + '</div><div class="ob-big">' + done + " of " + goal + " calls</div>" +
+      '<div class="ob-bar"><i style="width:' + Math.min(100, Math.round(done / goal * 100)) + '%"></i></div><div class="muted small">' + (t.talked || 0) + " talked · " + obWins(d) + " win" + (obWins(d) === 1 ? "" : "s") + " · " + q.length + " to call" +
+      " · this week " + (w.calls || 0) + " calls" + (S.me && S.me.role === "admin" && !S.viewAs ? ' · <button class="link small" data-a="obGoal">Goal: ' + goal + "</button>" : "") + "</div>" +
+      (q.length ? '<button class="btn ob-start" data-a="obStart">▶ Start calling</button>' : '<p class="small"><b>🎉 Nobody left to call right now.</b> The portal brings each firm back on its day.</p>') + "</div>";
+    var lim = S.obLim || {};
+    var blocks = OB_BLOCKS.map(function (b) { var l = q.filter(function (x) { return (x.block || "new") === b[0]; }), n = lim[b[0]] || (b[0] === "new" ? 10 : 25); if (!l.length) return "";
+      return '<div class="ob-sec">' + b[1] + " · " + l.length + "</div>" + l.slice(0, n).map(obRow).join("") + (l.length > n ? '<button class="btn ghost sm" data-a="obMore" data-v="' + b[0] + '">Show ' + Math.min(25, l.length - n) + " more</button>" : ""); }).join("");
+    var meets = d.meetings.length ? '<div class="ob-sec">📅 Booked with Jesús</div>' + d.meetings.map(clMeetRow).join("") : "";
+    var ct = d.called_today || [], called = ct.length ? '<details class="card cl-called"' + (S.clCalledOpen ? " open" : "") + '><summary data-a="clCalledT"><b>✓ Called today · ' + ct.length + "</b></summary>" +
+      ct.map(function (c) { return '<div class="small cl-called-r"><span class="cl-ck">✓</span> <b>' + esc(c.firm) + "</b> · " + (c.win ? '<span class="ok-t">' + esc(c.outcome) + "</span>" : esc(c.outcome)) + ' <span class="muted">· ' + esc(String(c.at).slice(11, 16)) + (S.me && S.me.role === "admin" ? " · " + esc(first(c.by)) : "") + "</span>" + (c.rec ? ' <button class="link small cl-play" data-a="clRec" data-id="' + esc(c.id) + '">▶ Listen</button>' : "") + "</div>"; }).join("") + "</details>" : "";
+    var foot = [d.later ? d.later + " come back on their own day" : "", d.no_phone ? d.no_phone + " firms still need a phone number" + (setter ? " (the agent is getting them)" : "") : ""].filter(Boolean);
+    var acNote = d.academy && !d.academy.certified ? '<div class="card ac-nudge"><b>🎓 Finish the Academy before your first call.</b><button class="btn sm" data-a="clTab" data-v="academy">Open the Academy</button></div>' : "";
+    return acNote + (d.shift ? clClock(d.shift) : "") + hero + blocks + meets + called + (foot.length ? '<p class="muted small cl-foot">' + esc(foot.join(" · ")) + "</p>" : "") + (S.me && S.me.role === "admin" && !S.viewAs ? '<div class="ob-sec">Hours and training</div>' + clHoursCard() + acTeamCard() : "");
+  }
+  /* One firm at a time: who, the big button, the property, the script by steps, six buttons. */
+  function obFocus() {
+    var d = S.cl, F = S.clF, x = clItem(F.id);
+    if (!x) { var nx = obOrder()[0]; if (!nx) { S.clF = null; return obCaller(); } F = S.clF = { id: nx.firm_id, f: {} }; x = nx; }
+    var s = x.script, who = x.contact || x.ask_for, direct = x.contact && x.contact.phone, ph = direct || x.main_phone, t = (d.stats || {}).today || {}, p = x.projects[0] || {};
+    var steps = [["☎ If the front desk answers", s.front], ["1 · Hi", s.opener], ["2 · Why you’re calling", s.why], ["3 · Who we are", s.pitch], ["4 · The ask: the bid list", s.ask], ["5 · Get the plans", s.plans], ["Only if they want to talk", s.meet]].filter(function (z) { return z[1]; });
+    if (F.step == null) F.step = direct ? 1 : 0;
+    var cur = Math.min(F.step, steps.length - 1);
+    var script = steps.map(function (st, i) { return '<button class="ob-say' + (i === cur ? " on" : "") + '" data-a="obStep" data-v="' + (i === cur ? i + 1 : i) + '"><small>' + esc(st[0]) + "</small>" + (i === cur ? "<p>" + esc(st[1]) + '</p><span class="ob-tap">Tap for the next step ›</span>' : "") + "</button>"; }).join("");
+    var objs = (s.objections || []).length ? '<div class="eyebrow" style="margin-top:12px">If they say…</div><div class="ob-objs">' + s.objections.map(function (o, i) { return '<button class="ob-obj' + (F.obj === i ? " on" : "") + '" data-a="obObj" data-v="' + i + '">' + esc(o[0]) + "</button>"; }).join("") + "</div>" + (F.obj != null && s.objections[F.obj] ? '<div class="ob-ans">' + esc(s.objections[F.obj][1]) + "</div>" : "") : "";
+    var others = (direct && x.main_phone ? '<p class="muted small" style="text-align:center;margin:0">Main line <a class="cl-dial" data-f="' + esc(x.firm_id) + '" href="' + clTel(x.main_phone) + '">' + esc(x.main_phone) + "</a></p>" : "") +
+      (x.others || []).filter(function (o) { return o && o.phone; }).map(function (o) { return '<p class="muted small" style="text-align:center;margin:2px 0">' + esc(first(o.name)) + (o.title ? " · " + esc(o.title) : "") + ' <a class="cl-dial" data-f="' + esc(x.firm_id) + '" href="' + clTel(o.phone) + '">' + esc(o.phone) + "</a></p>"; }).join("");
+    var n = obOrder().findIndex(function (q) { return q.firm_id === x.firm_id; });
+    return '<div class="ob-focus"><div class="ob-ftop"><button class="link" data-a="obList">‹ Today’s list</button><span class="eyebrow">Call ' + ((t.calls || 0) + 1) + " · " + (n + 1) + " of " + d.queue.length + ' left</span><button class="link" data-a="obSkip">Skip ›</button></div>' +
+      '<h2 class="ob-firm">' + esc(x.firm) + "</h2>" + (who ? '<p class="muted" style="margin:4px 0 0">' + (x.contact ? "" : "Ask for ") + "<b>" + esc(who.name) + "</b>" + (who.title ? " · " + esc(who.title) : "") + (who.dm ? ' <span class="pill ok">decision maker</span>' : "") + "</p>" : "") +
+      (ph ? '<a class="btn cl-dial ob-call" data-f="' + esc(x.firm_id) + '" href="' + clTel(ph) + '">📞 Call ' + esc(direct && who ? first(who.name) : "the office") + " · " + esc(ph) + "</a>" : "") + others +
+      '<div class="ob-prop">🏡 <b>' + esc(p.street ? p.street + ", " + p.town : "Their projects") + "</b>" + (p.type || p.stage ? " · " + esc([p.type, String(p.stage || "").replace(/^is /, "")].filter(Boolean).join(", ")) : "") +
+      (x.projects.length > 1 ? '<br><span class="muted small">Also: ' + esc(x.projects.slice(1).map(function (q) { return q.street; }).join(", ")) + "</span>" : "") + '<br><span class="muted small">' + esc(x.lastline || x.reason) + "</span></div>" +
+      '<div class="eyebrow">What to say</div>' + script + objs + '<details class="cl-vm"><summary class="small">🎙️ Voicemail</summary><p>' + esc(s.voicemail) + "</p></details>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" data-a="clBook" data-f="' + esc(x.firm_id) + '">📅 They asked to meet Jesús</button>' +
+      ([x.contact, x.ask_for].concat(x.others || []).some(function (q) { return q && q.email; }) ? '<button class="btn ghost sm" data-a="clMail" data-f="' + esc(x.firm_id) + '">✉️ Follow-up email (Jesús sends it)</button>' : "") + "</div>" +
+      obDock(F, x) + "</div>";
+  }
+  function obDock(F, x) {
+    var o = F.out || "", f = F.f || {}, fv = function (k, dv) { return esc(f[k] != null ? f[k] : dv || ""); }, today = S.cl.today;
+    if (!o) return '<div class="ob-dock"><div class="ob-dock-in"><div class="eyebrow" style="margin-bottom:6px">How did it go?</div><div class="ob-outs">' + OB_OUTS.map(function (q) { return '<button class="ob-out' + (q[0] === "win" ? " win" : q[0] === "notforus" ? " no" : "") + '" data-a="obOut" data-v="' + q[0] + '">' + q[1] + "</button>"; }).join("") + "</div></div></div>";
+    var label = (OB_OUTS.filter(function (q) { return q[0] === o; })[0] || ["", ""])[1], sub = F.sub || "", key = o === "win" || o === "notforus" ? sub : o === "conversation" && f.cb_on ? "callback" : o;
+    var who = x.contact || x.ask_for, p0 = x.projects[0] || {}, chk = clWorkdays(today, 3);
+    var projSel = x.projects.length > 1 ? '<label class="f">Which property<select name="project">' + x.projects.map(function (p) { return '<option value="' + esc(p.id) + '"' + (f.project === p.id ? " selected" : "") + ">" + esc(p.street + ", " + p.town) + "</option>"; }).join("") + "</select></label>" : "";
+    var body = "";
+    if (o === "win") body = '<div class="ob-subs">' + CL_WINS.map(function (q) { return '<button type="button" class="ob-sub' + (sub === q[0] ? " on" : "") + '" data-a="obSub" data-v="' + q[0] + '">' + q[1] + "</button>"; }).join("") + "</div>" +
+      (sub === "send_plans" ? projSel + '<div class="row2"><label class="f">Their email for the plans<input type="email" name="w_email" value="' + fv("w_email", who && who.email) + '"></label><label class="f">Check back on<input type="date" name="w_date" min="' + esc(today) + '" value="' + fv("w_date", chk) + '"></label></div>'
+        : sub === "invited" ? projSel + '<div class="row2"><label class="f">Bids due<input type="date" name="w_due" value="' + fv("w_due") + '"></label><label class="f">Plans link (if any)<input name="w_plans" placeholder="https://…" value="' + fv("w_plans") + '"></label></div>'
+        : sub === "referred" ? projSel + '<label class="f">Who collects the prices (firm)<input name="rf_firm" value="' + fv("rf_firm") + '" placeholder="e.g. Ridge Builders"></label><div class="row2"><label class="f">Person<input name="rf_name" value="' + fv("rf_name") + '"></label><label class="f">Phone<input name="rf_phone" inputmode="tel" value="' + fv("rf_phone") + '"></label></div><label class="f">Email<input type="email" name="rf_email" value="' + fv("rf_email") + '"></label>' : "");
+    if (o === "notforus") body = '<div class="ob-subs">' + OB_NO.map(function (q) { return '<button type="button" class="ob-sub' + (sub === q[0] ? " on" : "") + '" data-a="obSub" data-v="' + q[0] + '">' + q[1] + "</button>"; }).join("") + "</div>";
+    if (o === "gatekeeper") body = '<p class="muted small">Did they name the right person? Save them so next time you ask for them.</p><div class="row2"><label class="f">Name<input name="nc_name" value="' + fv("nc_name") + '"></label><label class="f">Direct line<input name="nc_phone" inputmode="tel" value="' + fv("nc_phone") + '"></label></div>';
+    if (o === "conversation") body = '<label class="check-line"><input type="checkbox" name="cb_on"' + (f.cb_on ? " checked" : "") + "> They told me when to call back</label>" +
+      (f.cb_on ? '<div class="row2"><label class="f">Day<input type="date" name="cb_date" min="' + esc(today) + '" value="' + fv("cb_date") + '"></label><label class="f">Time (optional)<input type="time" name="cb_time" step="900" value="' + fv("cb_time") + '"></label></div>' : "") +
+      '<label class="check-line"><input type="checkbox" name="want_email"' + (f.want_email ? " checked" : "") + "> They want the info by email (the agent writes it, Jesús approves)</label>";
+    var nx = key === "callback" ? { date: f.cb_date, label: f.cb_date ? "Back on your list " + clDay(f.cb_date) + (f.cb_time ? " at " + clTime(f.cb_time) : "") : "Pick the day they said" } : key === "send_plans" ? { date: f.w_date || chk, label: "If no plans by " + clDay(f.w_date || chk) + ", they come back to the top of your list. Jesús hears about it now." } : (x.next || {})[key];
+    var ready = key && (o !== "win" || sub) && (o !== "notforus" || sub);
+    return '<div class="ob-dock"><div class="ob-dock-in"><form class="form" data-form="obLog"><div class="ob-ftop" style="margin:0 0 4px"><button type="button" class="link" data-a="obOut" data-v="">‹ Back</button><b>' + esc(label) + "</b><span></span></div>" + body +
+      (ready && nx && nx.label ? '<div class="ob-next">🗓️ <b>Next, set for you:</b> ' + esc(nx.label) + (nx.date && key !== "callback" && key !== "send_plans" ? " · " + esc(clDay(nx.date)) : "") + "</div>" : "") +
+      (ready ? '<label class="f">Note <span class="muted small">(only the office sees it)</span><textarea name="note" rows="2" placeholder="What they said, who to ask for…">' + fv("note") + '</textarea></label><div class="ob-save"><button class="btn ghost" type="submit" data-stop="1">Save &amp; stop</button><button class="btn" type="submit">Save &amp; next call ›</button></div>' : "") + "</form></div></div>";
+  }
+  function obAfter(stop, r, msg) {
+    var id = S.clF && S.clF.id; if (S.cl) { S.cl.queue = S.cl.queue.filter(function (q) { return q.firm_id !== id; }); if (r && r.stats) S.cl.stats = r.stats; }
+    var nx = stop ? null : obOrder()[0]; S.clF = nx ? { id: nx.firm_id, f: {} } : null; toast(msg); S.clBusy = 0; clLoad(); if (S.ox) { S.oxBusy = 0; oxLoad(); } window.scrollTo(0, 0); render();
+  }
+  root.addEventListener("input", obKeep); root.addEventListener("change", function (e) { if (obKeep(e) && (e.target.name === "cb_on" || e.target.name === "cb_date" || e.target.name === "cb_time" || e.target.name === "w_date")) keepScroll(render); });
+  function obKeep(e) { var t = e.target; if (!S.clF || !t.name || !t.closest || !t.closest('[data-form="obLog"]')) return false; S.clF.f = S.clF.f || {}; S.clF.f[t.name] = t.type === "checkbox" ? t.checked : t.value; return true; }
+  root.addEventListener("submit", function (e) {
+    var fm = e.target; if (!fm.matches || fm.dataset.form !== "obLog") return; e.preventDefault(); e.stopImmediatePropagation();
+    var F = S.clF, x = clItem(F.id); if (!x) return; var f = F.f || {}, g = function (k) { return String(f[k] == null ? "" : f[k]).trim(); }, stop = !!(e.submitter && e.submitter.dataset.stop), btn = e.submitter || fm.querySelector("[type=submit]");
+    var who = x.contact || x.ask_for, o = F.out, sub = F.sub, pid = g("project") || (x.projects[0] || {}).id || "", rc = rcFor(x.firm_id);
+    if (o === "win") {
+      var wb = { rc: rc, project_id: pid, firm_id: x.firm_id, channel: "call", outcome: sub, contact_id: who ? who.id : "", note: g("note"), scope: (x.projects[0] || {}).scope || "" };
+      if (sub === "send_plans") { wb.next_step = "Call back: did the plans come in?"; wb.next_date = g("w_date") || clWorkdays(S.cl.today, 3); if (g("w_email") && (!who || g("w_email").toLowerCase() !== String(who.email || "").toLowerCase())) wb.new_contact = { name: who && who.name ? who.name : "Plans contact", role: who ? who.title : "", email: g("w_email"), handles_bids: true }; else if (who) wb.bid_contact = true; }
+      if (sub === "invited") { wb.bid_due = g("w_due"); wb.plans_url = g("w_plans"); if (who) wb.bid_contact = true; }
+      if (sub === "referred") { if (!g("rf_firm")) return toast("Write the firm they sent you to."); wb.ref = { firm_id: "", firm_name: g("rf_firm"), person: { name: g("rf_name"), role: "", phone: g("rf_phone"), email: g("rf_email") }, scope: wb.scope, ask: "the current plans and the bid date", callback_date: S.cl.today, assignee: "" }; }
+      var WM = { send_plans: "📐 Plans coming. Jesús knows.", invited: "✅ On the bid list. Jesús knows!", referred: "↪️ " + g("rf_firm") + " is on your list now." };
+      return run(btn, function () { return call("oxProjLog", wb).then(function (r) { obAfter(stop, r, WM[sub]); }); });
+    }
+    var out = o === "notforus" ? sub : o === "conversation" && f.cb_on ? "callback" : o;
+    if (out === "callback" && !g("cb_date")) return toast("Pick the day they said.");
+    var body = { rc: rc, firm_id: x.firm_id, contact_id: who ? who.id : "", project_id: pid, outcome: out, note: g("note"), callback_date: g("cb_date"), callback_time: g("cb_time"), want_email: !!f.want_email };
+    if (g("nc_name")) body.new_contact = { name: g("nc_name"), role: "", phone: g("nc_phone"), email: "" };
+    var go = function () { return run(btn, function () { return call("oxCallLog", body).then(function (r) { obAfter(stop, r, "✓ Saved. Next: " + ((r.next && r.next.label) || "logged")); }); }); };
+    return out === "do_not_call" ? sure("Put " + x.firm + " on the do-not-call list? Nobody will call them again.", go, "Do not call") : go();
+  }, true);
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a]"); if (!b || !root.contains(b)) return; var a = b.dataset.a; if (!/^ob[A-Z]/.test(a)) return; e.preventDefault();
+    if (a === "obStart" || a === "obGo") { var id = a === "obGo" ? b.dataset.f : (obOrder()[0] || {}).firm_id; if (!id) return;
+      if (clIsSetter() && S.cl && S.cl.shift && !S.cl.shift.open && !S.viewAs && !S.clNudged) { S.clNudged = 1; toast("⏱ Remember to clock in (top of the screen)."); }
+      S.clF = { id: id, f: {} }; window.scrollTo(0, 0); return render(); }
+    if (a === "obList") { S.clF = null; return render(); }
+    if (a === "obSkip") { S.obSkipped = S.obSkipped || {}; S.obSkipped[S.clF.id] = 1; var nx = obOrder().filter(function (q) { return q.firm_id !== S.clF.id; })[0]; S.clF = nx ? { id: nx.firm_id, f: {} } : null; window.scrollTo(0, 0); return render(); }
+    if (a === "obStep") { S.clF.step = Number(b.dataset.v); return keepScroll(render); }
+    if (a === "obObj") { var v = Number(b.dataset.v); S.clF.obj = S.clF.obj === v ? null : v; return keepScroll(render); }
+    if (a === "obOut") { S.clF.out = b.dataset.v; S.clF.sub = ""; return keepScroll(render); }
+    if (a === "obSub") { S.clF.sub = b.dataset.v; return keepScroll(render); }
+    if (a === "obMore") { S.obLim = S.obLim || {}; S.obLim[b.dataset.v] = (S.obLim[b.dataset.v] || 25) + 25; return keepScroll(render); }
+    if (a === "obGoal") { var gv = window.prompt("Calls a day for the caller (for a 2-hour shift, about 30):", (S.cl && S.cl.goal) || 30); if (!gv) return; return call("oxCallGoal", { goal: gv }).then(function (r) { if (S.cl) S.cl.goal = r.goal; toast("Goal: " + r.goal + " calls a day"); keepScroll(render); }).catch(function (er) { toast(er.message); }); }
+    if (a === "obAuto") { S.modal = { type: "lsxAuto", skip: {}, open: "" }; return keepScroll(render); }
+    if (a === "obRead") { var m = S.modal; m.open = m.open === b.dataset.id ? "" : b.dataset.id; return keepScroll(render); }
+    if (a === "obEdit") { var m2 = S.modal, box = b.closest(".ob-ai"); return run(b, function () { return call("oxAutoAct", { act: "edit", id: b.dataset.id, subject: box.querySelector("[name=ob_subj]").value, body: box.querySelector("[name=ob_body]").value }).then(function (r) { S.oxAuto = r; m2.open = ""; toast("Saved."); keepScroll(render); }); }); }
+    if (a === "obApprove") { var m3 = S.modal, A = S.oxAuto, ids = A.items.filter(function (x) { return x.status === "proposed"; }).map(function (x) { return x.id; }), skip = ids.filter(function (i) { return m3.skip[i]; });
+      return run(b, function () { return call("oxAutoAct", { act: "approve", ids: ids, skip: skip }).then(function (r) { S.oxAuto = r; S.modal = null; var re = r.result || {};
+        toast("✅ " + [re.sent ? re.sent + " email" + (re.sent === 1 ? "" : "s") + " sent" : "", re.grok ? re.grok + " LinkedIn notes to Grok" : "", re.lookups ? re.lookups + " phone lookups" : "", re.failed ? re.failed + " didn’t go (see Today)" : ""].filter(Boolean).join(" · ") || "Done");
+        S.oxBusy = 0; oxLoad(); keepScroll(render); }); }); }
+    if (a === "obGrok") { var inp = root.querySelector("[data-ob-grok]"); return run(b, function () { return call("oxAutoAct", { act: "grok_folder", folder: inp ? inp.value : "" }).then(function (r) { S.oxAuto = r; toast(r.grok.folder ? "🤖 Grok’s folder connected." : "Grok’s folder removed."); keepScroll(render); }); }); }
+    if (a === "obGrokCopy") { var li = (S.oxAuto.items || []).filter(function (x) { return x.kind === "linkedin" && (x.status === "proposed" || x.status === "to_grok"); });
+      var txt = "Grok: send these LinkedIn connection requests from Jesús's LinkedIn, with the note as written. Then tell me which ones went (sent / already connected / not found).\n\n" + li.map(function (x) { return x.to + " · " + x.firm + "\nProfile: " + x.url + "\nNote: " + x.body; }).join("\n\n");
+      try { navigator.clipboard.writeText(txt); toast("📋 Copied. Paste it to Grok."); } catch (er) { toast("Couldn’t copy here."); } return; }
+    if (a === "obLiDone") return run(b, function () { return call("oxAutoAct", { act: "li_done", id: b.dataset.id }).then(function (r) { S.oxAuto = r; keepScroll(render); }); });
+    if (a === "obMoreT") { S.oxMore = !S.oxMore; return keepScroll(render); }
+  });
+  root.addEventListener("change", function (e) { var t = e.target; if (!t.matches || !t.matches("[data-ob-skip]") || !S.modal || S.modal.type !== "lsxAuto") return; S.modal.skip[t.dataset.obSkip] = !t.checked; keepScroll(render); });
+  /* ---------- the office: Today = only Jesús's turn ---------- */
+  function obAutoLoad(force) {
+    if (S.oxAutoBusy || (!force && S.oxAuto && Date.now() - (S.oxAutoAt || 0) < 60000)) return; S.oxAutoBusy = 1;
+    call("oxAuto", {}).then(function (r) { S.oxAuto = r; S.oxAutoAt = Date.now(); }).catch(function (e) { S.oxAuto = S.oxAuto || { err: e.message, items: [], counts: {} }; }).then(function () { S.oxAutoBusy = 0; keepScroll(render); });
+  }
+  function obTurn() {
+    obCss(); obAutoLoad(); var d = S.ox, A = S.oxAuto, al = d.alerts || [], fN = function (id) { var f = oxF(id); return f ? f.name.split(" (")[0] : "a firm"; }, html = "", n = 0;
+    if (!A) html += '<div class="card"><div class="loading" style="min-height:60px">The agent is getting today’s outreach ready…</div></div>';
+    else if (A.err) html += '<div class="card ls-incomplete">' + esc(A.err) + "</div>";
+    else if (A.open) { n++; var c = A.counts;
+      html += '<div class="card ox-row ob-turn"><div class="ox-row-t"><span class="ox-l1"><b>✅ Approve today’s outreach</b></span><span class="small">' + [c.email ? c.email + " email" + (c.email === 1 ? "" : "s") + " from your Gmail" : "", c.linkedin ? c.linkedin + " LinkedIn note" + (c.linkedin === 1 ? "" : "s") + " for Grok" : "", c.lookup ? c.lookup + " phone lookup" + (c.lookup === 1 ? "" : "s") + " (" + c.lookup + " credit" + (c.lookup === 1 ? "" : "s") + ")" : ""].filter(Boolean).join(" · ") +
+        '</span><span class="muted small">Written by the agent with your rules. Nothing goes out until you approve.</span></div><div class="ox-row-a"><button class="btn" data-a="obAuto">Review &amp; approve</button></div></div>'; }
+    else if (A.items && A.items.length) { var cc = A.counts, fail = A.items.filter(function (x) { return x.status === "failed"; });
+      html += '<div class="card ox-row"><div class="ox-row-t"><span class="ox-l1"><b>✓ Today’s outreach is out</b></span><span class="muted small">' + [cc.sent + " emails sent", cc.grok || cc.grok_done ? (cc.grok + cc.grok_done) + " LinkedIn notes with Grok (" + cc.grok_done + " done)" : ""].filter(Boolean).join(" · ") + "</span>" +
+        fail.map(function (x) { return '<span class="small bad-t">' + esc(x.firm + ": " + x.error) + "</span>"; }).join("") + "</div></div>"; }
+    else if (A && !A.workday) html += '<div class="card"><span class="muted small">' + (A.holiday ? "🎄 Holiday week: no outreach goes out." : "Weekend: the next package comes on the next workday.") + "</span></div>";
+    else html += '<div class="card"><span class="muted small">✨ Nothing to send today. The agent checks again every time you open this.</span></div>';
+    var reps = al.filter(function (a) { return a.kind === "reply"; });
+    reps.forEach(function (a) { n++; html += '<div class="card ox-row"><div class="ox-row-t"><span class="ox-l1"><b>💬 ' + (a.reply_kind === "hot" ? "Hot reply" : "Reply") + " · " + esc(fN(a.firm_id)) + '</b></span><span class="small">' + esc(String(a.text || "").replace(/^Replied:\s*/, "")) + '</span><span class="muted small">' + esc(clDay(a.date)) + " · the cadence stopped by itself</span></div>" +
+      '<div class="ox-row-a"><button class="btn ghost sm" data-a="oxAlertNo" data-id="' + esc(a.id) + '">Done</button><button class="btn sm" data-a="oxWrite" data-f="' + esc(a.firm_id) + '" data-step="reply" data-alert="' + esc(a.id) + '">Answer</button></div></div>'; });
+    var WL = { win_send_plans: "📐 Plans coming", win_invited: "🗂️ On the bid list", win_referred: "↪️ New lead" };
+    al.filter(function (a) { return WL[a.kind]; }).forEach(function (a) { n++; var p = (d.projects || []).filter(function (q) { return q.id === a.project_id; })[0];
+      html += '<div class="card ox-row"><div class="ox-row-t"><span class="ox-l1"><b>' + WL[a.kind] + " · " + esc(fN(a.firm_id)) + "</b></span><span class=\"small\">" + esc(p ? oxAddr(p) : "") + '</span><span class="muted small">' + esc((a.by ? "The caller (" + first(a.by) + ")" : "The caller") + " · " + clDay(a.date)) + (a.text ? " · " + esc(String(a.text).replace(/^[^:]+:\s*/, "")) : "") + "</span></div>" +
+        '<div class="ox-row-a"><button class="btn ghost sm" data-a="oxFirm" data-f="' + esc(a.firm_id) + '">Open</button><button class="btn sm" data-a="oxAlertNo" data-id="' + esc(a.id) + '">Got it</button></div></div>'; });
+    var cl = d.calls || { meetings: [], setters: [] }, up = cl.meetings.filter(function (m) { return m.status === "booked"; });
+    html += up.map(clMeetRow).join("");
+    var hd = '<div class="ob-sec">Your turn' + (n ? " · " + n : "") + "</div>";
+    var who = cl.setters.length ? '<div class="ob-sec">The caller today</div>' + cl.setters.map(function (s) { var t = s.stats.today, w = s.stats.week;
+      return '<div class="card ox-row"><div class="ox-row-t"><span class="ox-l1"><b>' + esc(s.name) + "</b></span><span class=\"small\">" + t.calls + " calls · " + t.talked + " talked · " + t.booked + ' booked today</span><span class="muted small">This week ' + w.calls + " calls, " + w.booked + ' meetings</span></div><div class="ox-row-a"><button class="btn ghost sm" data-a="oxTab" data-v="caller">See the calls</button></div></div>'; }).join("") : "";
+    return hd + html + (n || up.length ? "" : '<p class="muted small">Nothing else needs you right now.</p>') + who +
+      '<details class="card" style="margin-top:16px"' + (S.obOld ? " open" : "") + '><summary data-a="obOldT" class="small"><b>Everything else, by hand</b> <span class="muted">(the old follow-ups list, if you want to do one yourself)</span></summary>' + (S.obOld ? oxToday() : "") + "</details>";
+  }
+  root.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('[data-a="obOldT"]'); if (!b) return; e.preventDefault(); S.obOld = !S.obOld; keepScroll(render); });
+  function obAutoCard(m) {
+    var A = S.oxAuto; if (!A) return '<div class="loading">Loading…</div>';
+    var list = A.items.filter(function (x) { return x.status === "proposed"; }), on = list.filter(function (x) { return !m.skip[x.id]; });
+    var sec = function (kind, title, note) { var l = list.filter(function (x) { return x.kind === kind; }); if (!l.length) return "";
+      return '<div class="ob-sec">' + title + " · " + l.length + '</div><p class="muted small" style="margin:0 0 4px">' + note + "</p>" + l.map(function (x) {
+        var open = m.open === x.id;
+        return '<div class="ob-ai"><label><input type="checkbox" data-ob-skip="' + esc(x.id) + '"' + (m.skip[x.id] ? "" : " checked") + '><span><b>' + esc(x.firm) + "</b> <span class=\"muted small\">→ " + esc(x.to) + "</span><br>" +
+          (kind === "email" ? '<span class="small">' + esc(x.subject) + "</span><br>" : "") + '<span class="muted small">' + esc(x.why + (x.project ? " · " + x.project : "")) + "</span></span></label>" +
+          (kind === "email" ? (open ? '<label class="f">Subject<input name="ob_subj" value="' + esc(x.subject) + '"></label><label class="f">Message<textarea name="ob_body" rows="7">' + esc(x.body) + '</textarea></label><div class="actions"><button class="btn ghost sm" data-a="obRead" data-id="' + esc(x.id) + '">Cancel</button><button class="btn sm" data-a="obEdit" data-id="' + esc(x.id) + '">Save changes</button></div>'
+              : '<button class="link small" data-a="obRead" data-id="' + esc(x.id) + '">Read / edit</button>') : kind === "linkedin" ? "<pre>" + esc(x.body) + "</pre>" : "") + "</div>"; }).join(""); };
+    var g = A.grok || {}, li = list.some(function (x) { return x.kind === "linkedin"; });
+    var grok = li ? (g.folder ? '<p class="muted small">🤖 Grok reads its folder and writes back what it sent' + (g.last ? " (last check " + esc(g.last.slice(5)) + ")" : "") + ".</p>"
+      : '<div class="card" style="background:var(--gold-soft)"><b class="small">🤖 Connect Grok’s folder once</b><p class="small" style="margin:4px 0">Paste the link of the Drive folder Grok reads (share it with the portal’s Google account). Until then, copy the notes and paste them to Grok.</p><div style="display:flex;gap:6px"><input data-ob-grok placeholder="https://drive.google.com/drive/folders/…" style="flex:1"><button class="btn sm" data-a="obGrok">Save</button></div><button class="link small" data-a="obGrokCopy">📋 Copy the notes for Grok</button></div>') : "";
+    return '<h2>✅ Today’s outreach</h2><p class="muted small">The agent wrote these with your rules (10 new emails a day, warm firms first, never owners). Nothing goes out until you tap Approve. Untick anything you don’t want.</p>' +
+      sec("email", "✉️ Emails from your Gmail", "First emails and follow-ups, each about one property.") + sec("linkedin", "💼 LinkedIn notes for Grok", "Day 3 after the email. Grok sends them from your LinkedIn.") + grok +
+      sec("lookup", "📇 Phone numbers for the caller", "RocketReach, 1 credit each: the decision maker’s direct line.") +
+      '<div class="actions"><button class="btn ghost" data-a="close">Close</button><button class="btn" data-a="obApprove"' + (on.length ? "" : " disabled") + ">Approve" + (on.length ? " (" + on.length + ")" : "") + "</button></div>";
+  }
+  /* ---------- Pipeline: every property from the first call to the win ---------- */
+  function obPipe() {
+    obCss(); var P = S.oxPipe;
+    if (!P || Date.now() - (S.oxPipeAt || 0) > 120000) { if (!S.oxPipeBusy) { S.oxPipeBusy = 1; call("oxPipeline", {}).then(function (r) { S.oxPipe = r; S.oxPipeAt = Date.now(); }).catch(function (e) { S.oxPipe = { err: e.message }; }).then(function () { S.oxPipeBusy = 0; keepScroll(render); }); } if (!P) return '<div class="loading">Lining up the pipeline…</div>'; }
+    if (P.err) return '<div class="card ls-incomplete">' + esc(P.err) + "</div>";
+    var C = [["to_call", "To call"], ["talking", "Talking"], ["plans_coming", "Plans coming"], ["bid_list", "On bid list"], ["plans_in", "Plans in"], ["bid_sent", "Bid sent"], ["won", "Won 🏆"]];
+    return '<p class="muted small">Each property where it is now. The agent and the caller move them; you take it from <b>Plans in</b>.</p><div class="ob-pipe">' + C.map(function (c) { var l = P.columns[c[0]] || [], tot = c[0] === "to_call" ? P.to_call_total : l.length;
+      return '<div class="ob-col"><h4>' + c[1] + " · " + tot + "</h4>" + l.slice(0, 12).map(function (x) { return '<span class="ob-chip"><b>' + esc(x.firm) + "</b><small>" + esc(x.street ? x.street + ", " + x.town : "") + (x.due ? " · due " + esc(clDay(x.due)) : "") + "</small></span>"; }).join("") +
+        (tot > 12 ? '<span class="muted small">+' + (tot - 12) + " more</span>" : !l.length ? '<span class="muted small">—</span>' : "") + "</div>"; }).join("") + "</div>";
+  }
   var CL_WINS = [["send_plans", "📐 They’ll send the plans"], ["invited", "✅ We’re on the bid list"], ["referred", "↪️ Sent us to who’s collecting prices"]];
   function clWorkdays(d, n) { var dt = new Date(String(d || "") + "T12:00:00"); if (isNaN(dt)) return ""; while (n > 0) { dt.setDate(dt.getDate() + 1); if (dt.getDay() % 6) n--; } return dt.toISOString().slice(0, 10); }
   function clMailCard(m) {
