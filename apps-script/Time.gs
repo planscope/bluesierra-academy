@@ -88,7 +88,7 @@ function ttLang(me) { return "en"; }
 function ttErr(me, es, en) { return new Error(ttLang(me) === "es" ? es : en); }
 /* Rollout: nobody sees the clock until Jesús turns it on, per person (People.clock) or for everyone (TT_ALL). */
 function ttAll() { return cfgMemo("ttAll", function () { return PropertiesService.getScriptProperties().getProperty("TT_ALL") === "yes"; }); }
-function ttEnabled(p) { if (!p || !isTeam(p) || !isTrue(p.active) || p.clock === "no" || p.role === "admin") return false; /* the admin manages hours, he doesn't clock */ return p.role === "crew" || ttAll() || isTrue(p.clock); }   // crew: on unless turned off; team: when turned on
+function ttEnabled(p) { if (!p || !isTeam(p) || !isTrue(p.active) || p.clock === "no" || p.role === "admin" || isTrue(p.tt_inactive)) return false; /* the admin manages hours, he doesn't clock */ return p.role === "crew" || ttAll() || isTrue(p.clock); }   // crew: on unless turned off; team: when turned on
 function ttClocker(me) { if (!me || me.preview || !isTeam(me)) throw new Error("My hours is for the Blue Sierra team."); return me; }
 function ttCrewsOf(emp) { return rows("LsCrews").filter(function (c) { return splitIds(c.members).map(normEmail).indexOf(emp) > -1; }); }
 /* A reviewer sees: everyone (accounting / admin), or the people they supervise (People.supervisor) and the crews they lead. Never their own decisions. */
@@ -274,11 +274,13 @@ ACTIONS.ttDevice = function (me, b) {
 };
 
 /* ---- crew log in with their phone number + a 6-digit PIN the office gives them ---- */
+var TT_INACTIVE_MSG = "Your access is paused. Talk to the office.";
 function ttPhone(v) { var d = String(v || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d.length === 10 ? d : ""; }
 function ttByPhone(ph) { return ph ? rows("People").filter(function (p) { return ttPhone(p.phone) === ph && isTrue(p.active); })[0] || null : null; }
 PUBLIC.checkPhone = function (b) {
   var ph = ttPhone(b.phone); if (!ph) throw new Error("Type your 10-digit phone number.");
   var p = ttByPhone(ph); if (!p) throw new Error(NO_ACCESS);
+  if (p.role === "crew" && isTrue(p.tt_inactive)) throw new Error(TT_INACTIVE_MSG);
   return { hasPin: !!p.pin_hash, welcome: !!(p.pin_hash && p.pin_temp), name: first(p.name), lang: "en" };
 };
 PUBLIC.loginPhone = function (b) {
@@ -290,6 +292,7 @@ PUBLIC.loginPhone = function (b) {
 var ttLoginPin0 = PUBLIC.loginPin;
 PUBLIC.loginPin = function (b) {
   var who = findPerson(normEmail(b.email)), temp = who && who.pin_temp ? String(who.pin_temp) : "";
+  if (who && who.role === "crew" && isTrue(who.tt_inactive)) throw new Error(TT_INACTIVE_MSG);
   if (temp && temp < now()) throw new Error("Your welcome code expired. Ask the office for a new one.");
   var r = ttLoginPin0(b); try { if (b.device_id) ttDev(normEmail(b.email), b.device_id, b.ua, "login"); } catch (e) {}
   if (temp) r.mustSetPin = true;                                                         // they came in with the office's code: next they choose their own PIN
@@ -1016,7 +1019,8 @@ function ttReviewBuild(me, b, pm, ws) {
   var scope = ttScope(me), per = findBy("TtPeriods", "id", ws) || { id: ws, status: "open", version: "0", history: "" };
   var people = scope.map(function (emp) {
     var w = ttWeekOf(emp, ws, true), pr = findPerson(emp) || {};                         // everyone on the team shows, even with no hours this week…
-    var has = pr.role !== "admin" || w.totals.paid_min > 0 || w.open_shifts > 0 || w.days.some(function (d) { return d.shifts.length; });   // …except the admin, unless he has hours to fix
+    var inact = isTrue(pr.tt_inactive);                                                // #295: someone who left shows only in the weeks they worked
+    var has = (pr.role !== "admin" && !inact) || w.totals.paid_min > 0 || w.open_shifts > 0 || w.days.some(function (d) { return d.shifts.length; }) || w.corrections.some(function (c) { return c.status === "pending"; });   // …except the admin, unless he has hours to fix
     var loc = { inside: 0, outside: 0, unknown: 0, nogps: 0 };                          // where the taps happened vs the place they picked (office only)
     w.days.forEach(function (d) { d.shifts.forEach(function (s) { s.events.forEach(function (e) {
       if (e.source === "correction" || !e.presence) return;                                // check-ins, jobsite moves and retries
@@ -1025,7 +1029,7 @@ function ttReviewBuild(me, b, pm, ws) {
     return has ? { emp: emp, name: w.name, pay_type: w.pay_type, paid_min: w.totals.paid_min, reg: w.calc.reg, ot: w.calc.ot, dt: w.calc.dt, exceptions: w.exceptions.length, open_shifts: w.open_shifts,
       pending: w.corrections.filter(function (c) { return c.status === "pending"; }).length, confirm: w.confirm, approval: w.approval, self: emp === self, loc: loc,
       presence_open: w.exceptions.filter(function (x) { return x.kind === "presence"; }).length,
-      role: pr.role, level: pr.role === "crew" ? (ttIsLabor(pr) ? "labor" : "pm") : pr.role === "admin" ? "admin" : "team", clock: ttEnabled(pr),
+      role: pr.role, level: pr.role === "crew" ? (ttIsLabor(pr) ? "labor" : "pm") : pr.role === "admin" ? "admin" : "team", clock: ttEnabled(pr), inactive: inact,
       days: w.days.map(function (d) { return { date: d.date, paid_min: d.paid_min, lunch: d.lunch, carry: d.carry, shifts: d.shifts.map(function (s) {
         var ins = s.events.filter(function (e) { return e.kind === "in"; })[0] || {}, outs = s.events.filter(function (e) { return e.kind === "out"; })[0] || null, c = ttCaseOf(emp, s.id);
         var places = []; s.segs.forEach(function (g) { var n = g.ref_name || "No jobsite"; if (places.indexOf(n) < 0) places.push(n); });
@@ -1153,7 +1157,10 @@ ACTIONS.ttSetPerson = function (me, b) {
   if (b.clock != null) patch.clock = b.clock ? "yes" : "no";
   if (b.crew_level != null) { if (p.role !== "crew") throw new Error("Only #crew have a level."); patch.crew_level = b.crew_level === "labor" ? "labor" : "supervisor"; }
   if (b.work != null) { if (p.role !== "crew") throw new Error("Only #crew have a kind of work."); if (["build", "maint", "both"].indexOf(b.work) < 0) throw new Error("Pick active jobs, maintenance or both."); patch.work = b.work; }
-  ttAudit(me, e, "person_settings", e, { perms: p.perms, supervisor: p.supervisor, pay_type: p.pay_type, clock: p.clock, work: p.work }, patch, ""); update("People", "email", e, patch);
+  if (b.inactive != null) { if (p.role === "admin") throw new Error("An admin can't be set inactive."); if (normEmail(me.email) === e) throw new Error("You can't set yourself inactive."); patch.tt_inactive = b.inactive ? "yes" : ""; }
+  ttAudit(me, e, "person_settings", e, { perms: p.perms, supervisor: p.supervisor, pay_type: p.pay_type, clock: p.clock, work: p.work, tt_inactive: p.tt_inactive || "" }, patch, ""); update("People", "email", e, patch);
+  if (patch.tt_inactive === "yes" && p.role === "crew") { var sc = CacheService.getScriptCache(); rows("Sessions").forEach(function (sn) { if (normEmail(sn.email) === e) sc.remove("sess:" + sn.token_hash); }); removeWhere("Sessions", function (r) { return normEmail(r.email) === e; }); }   // logged out of the clock now
+  if (b.inactive != null) ttBump();
   try { CacheService.getScriptCache().remove("who:" + e); } catch (x) {}
   return { ok: true };
 };
@@ -1163,7 +1170,7 @@ ACTIONS.ttSettings = function (me, b) {
   if (b.all != null) { PropertiesService.getScriptProperties().setProperty("TT_ALL", b.all ? "yes" : "no"); _CFG = {}; ttAudit(me, "", "clock_for_everyone", "", null, { all: !!b.all }, ""); }
   return { all: ttAll(), week_start: ttCfg().week_start, perms: TT_PERMS, people: ttTeam().map(function (p) {
     return { email: normEmail(p.email), name: p.name, role: p.role, admin: p.role === "admin", clock: ttEnabled(p), perms: splitIds(p.perms), supervisor: normEmail(p.supervisor), pay_type: p.pay_type || "",
-      crews: ttCrewsOf(normEmail(p.email)).map(function (c) { return c.name; }), phone: ttPhone(p.phone), crew_level: p.role === "crew" ? (ttIsLabor(p) ? "labor" : "supervisor") : "", work: p.role === "crew" ? ttWorkOf(p) : "", has_pin: !!p.pin_hash, devices: ttDevicesOf(normEmail(p.email)) };
+      crews: ttCrewsOf(normEmail(p.email)).map(function (c) { return c.name; }), phone: ttPhone(p.phone), crew_level: p.role === "crew" ? (ttIsLabor(p) ? "labor" : "supervisor") : "", work: p.role === "crew" ? ttWorkOf(p) : "", has_pin: !!p.pin_hash, devices: ttDevicesOf(normEmail(p.email)), inactive: isTrue(p.tt_inactive) };
   }) };
 };
 ACTIONS.ttSetAbsence = function (me, b) {
@@ -1419,6 +1426,8 @@ TABLES.TtLunch = ["id", "emp", "date", "minutes", "before", "reason", "by", "at"
 TABLES.TtAssign = ["id", "emp", "before", "after", "after_name", "reason", "by", "at"];
 TABLES.People = TABLES.People.concat(["tt_home"]);
 TABLES.People = TABLES.People.concat(["access"]);   // 25-nov view-only outsiders; MUST stay last — the sheet has it in column X
+TABLES.People = TABLES.People.concat(["tt_inactive"]);   // 4-dic #295: "yes" = left the company (off the current dashboard, history kept). Goes after access (column Y).
+function ttInactive(p) { return !!p && isTrue(p.tt_inactive); }
 function ttLogTile(who) { var es = ttLang({ email: (who && who.email) || "" }) === "es"; return { ref_type: "logistics", ref_id: "all", name: es ? "Transporte y logística" : "Transport & logistics", sub: es ? "Manejando, recogiendo o entregando material" : "Driving, picking up or delivering material", geo: true, scope: [] }; }   // geo: no "missing map point" warning (nothing to check on the road)
 function ttLunchOn() { return ttCfg().auto_lunch; }
 var _TTL = null, _TTLsrc = null;

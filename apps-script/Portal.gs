@@ -169,6 +169,7 @@ function keepWarm() {
   var url = ""; try { url = ScriptApp.getService().getUrl(); } catch (e) {} if (!url) return "no url";
   try { UrlFetchApp.fetch(url, { method: "post", contentType: "text/plain;charset=utf-8", payload: JSON.stringify({ action: "me", token: "warm" }), muteHttpExceptions: true, followRedirects: true }); } catch (e) {}
   try { var c0 = CacheService.getScriptCache(); if (typeof ttAutoCloseAll === "function" && !c0.get("autoclose")) { c0.put("autoclose", "1", 3300); ttAutoCloseAll(); } } catch (e) {}   // once an hour: close forgotten shifts
+  try { var c1 = CacheService.getScriptCache(); if (!c1.get("remind")) { c1.put("remind", "1", 3300); remindersTick(); } } catch (e) {}   // once an hour: reminders to clients and architects (off until REMINDERS_ON = yes)
   return "warm";
 }
 function warmEnsure() {
@@ -275,7 +276,7 @@ function auth(token) {
   try { CacheService.getScriptCache().put("who:" + email, JSON.stringify({ email: p.email, name: p.name, role: p.role, project_ids: p.project_ids, active: p.active, money: p.money, avatar: p.avatar }), 180); } catch (e) {}
   return p;
 }
-function publicMe(p) { return { viewOnly: !isStaff(p) && p.role !== "crew" && p.access === "view", email: p.email, name: p.name, role: p.role, staff: isStaff(p), admin: p.role === "admin", crew: p.role === "crew", setter: p.role === "setter", money: canMoney(p), key: pkey(p.email), avatar: p.avatar || "", hasPin: !!p.pin_hash, pinTemp: !!(p.pin_hash && p.pin_temp), preview: p.preview || "", rt: (function () { try { return rtClient(p); } catch (e) { return null; } })(), calls: (function () { try { return dailyOn() ? "portal" : "meet"; } catch (e) { return "meet"; } })(), ls: (function () { try { return typeof lsRole === "function" ? lsRole(p) : ""; } catch (e) { return ""; } })() }; }
+function publicMe(p) { return { viewOnly: !isStaff(p) && p.role !== "crew" && p.access === "view", archPost: p.role === "architect" && p.access !== "view", email: p.email, name: p.name, role: p.role, staff: isStaff(p), admin: p.role === "admin", crew: p.role === "crew", clock: (function () { try { return typeof ttEnabled === "function" ? ttEnabled(p) : null; } catch (e) { return null; } })(), setter: p.role === "setter", money: canMoney(p), key: pkey(p.email), avatar: p.avatar || "", hasPin: !!p.pin_hash, pinTemp: !!(p.pin_hash && p.pin_temp), preview: p.preview || "", rt: (function () { try { return rtClient(p); } catch (e) { return null; } })(), calls: (function () { try { return dailyOn() ? "portal" : "meet"; } catch (e) { return "meet"; } })(), ls: (function () { try { return typeof lsRole === "function" ? lsRole(p) : ""; } catch (e) { return ""; } })() }; }
 /* #money: the admin always; a team member only when Jesús turns it on. Clients, architects and crew never. */
 function canMoney(p) { return !p.preview && (p.role === "admin" || (p.role === "staff" && isTrue(p.money))); }
 /* A make-believe person with one role, on every live project, who owns nothing: what the server sends them is what that role sees. */
@@ -511,9 +512,12 @@ var ACTIONS = {
   },
 
   postUpdate: function (me, b) {
-    needStaff(me); var p = needProject(me, b.projectId);
+    // Jesús, 9-dic: an architect who can write (not view-only) posts updates too. The view-only check at the door already stops "view" architects.
+    var arch = me.role === "architect" && !isStaff(me);
+    if (!arch) needStaff(me); var p = needProject(me, b.projectId);
     // #team, #client, #architect, #crew or #private in the text (or picked as chips) decide who sees it and which chat gets the card.
     var tg = readTags(clean(b.text, 5000)), aud = cleanAud(cleanAud(b.aud).concat(tg.aud)), text = tg.text;
+    if (arch) { aud = aud.filter(function (a) { return a === "architect" || a === "client"; }); if (!aud.length) aud = ["architect"]; b.notify = false; }   // the architect's update: them + Blue Sierra, the client only if they pick it; no email to the client
     if (aud.indexOf("private") > -1) aud = ["private"];
     if (!text && !(b.photos || []).length) throw new Error("Write something or add photos.");
     var uid = newId("u"), ids = savePhotos(me, p, b.photos || [], "", uid), toClient = !aud.length || aud.indexOf("client") > -1;
@@ -521,6 +525,7 @@ var ACTIONS = {
     if (aud[0] !== "private") chansFor(aud).forEach(function (ch) {
       postEvent(p, me, "update", "posted a project update" + (ids.length ? " with " + ids.length + " photo" + (ids.length > 1 ? "s" : "") : ""), text.slice(0, 240), "update:" + uid, ch);
     });
+    if (arch) safeMail(function () { notifyJesus(me.email, me.name + " posted an update · " + p.name, "<p><b>" + esc(me.name) + "</b> (architect) posted an update on <b>" + esc(p.name) + "</b>" + (aud.indexOf("client") > -1 ? ", visible to the client too" : "") + ":</p><p>" + nl2br(esc(text)) + "</p>" + (ids.length ? "<p>" + ids.length + " photo" + (ids.length > 1 ? "s" : "") + ".</p>" : "") + button("See it in the portal", deep(p.id, "updates"))); }, "");
     if (b.notify && toClient) safeMail(function () { emailClients(p, "Project update: " + p.name, "<p>" + nl2br(esc(text)) + "</p>" + (ids.length ? "<p>" + ids.length + " new photo" + (ids.length > 1 ? "s" : "") + " in the portal.</p>" : "") + button("See the update", deep(p.id, "updates"))); }, "Posted, but the email to the client couldn't be sent.");
     return {};
   },
@@ -959,6 +964,9 @@ var ACTIONS = {
     if (fresh.length) {
       postEvent(p, me, "todo", "assigned a to-do to " + fresh.map(function (x) { return x.name; }).join(", "), patch.item + (patch.due ? " · due " + patch.due : ""), "check:" + id, chanFor(aud));
       fresh.forEach(function (x) {
+        // Clients and architects: the email comes from Blue Sierra (not a person, Jesús 9-dic) and at most one every 30 min per project, so loading several to-dos sends one note.
+        if (isOutside(x)) { try { var ck = CacheService.getScriptCache(), kk = "asg:" + x.email + ":" + p.id; if (ck.get(kk)) return; ck.put(kk, "1", 1800);
+          if (MailApp.getRemainingDailyQuota() >= CONFIG.MAIL_RESERVE) sendMail(x.email, "New to-do for you · " + p.name, "<p>Hi " + esc(first(x.name)) + ",</p><p>Blue Sierra added " + (who.length > 1 ? "a to-do" : "a to-do for you") + " on <b>" + esc(p.name) + "</b>:</p><blockquote style='border-left:3px solid #ddd;margin:0;padding-left:12px;color:#333'>" + esc(patch.item) + (patch.due ? "<br><small>Due " + esc(patch.due) + "</small>" : "") + "</blockquote><p>Everything we need from you is at the top of the project page. Check it off or comment there.</p>" + button("Open the portal", deep(p.id, "overview")), ""); } catch (e) {} return; }
         try { if (MailApp.getRemainingDailyQuota() >= CONFIG.MAIL_RESERVE) sendMail(x.email, me.name + " gave you a to-do · " + p.name, "<p>Hi " + esc(first(x.name)) + ",</p><p><b>" + esc(me.name) + "</b> assigned you a to-do on <b>" + esc(p.name) + "</b>" + (who.length > 1 ? " (with " + esc(who.filter(function (y) { return y.email !== x.email; }).map(function (y) { return first(y.name); }).join(", ")) + ")" : "") + ":</p><blockquote style='border-left:3px solid #ddd;margin:0;padding-left:12px;color:#333'>" + esc(patch.item) + (patch.due ? "<br><small>Due " + esc(patch.due) + "</small>" : "") + "</blockquote>" + button("Open my to-dos", deep(p.id, "checklist")), ""); } catch (e) {}
       });
     }
@@ -2588,6 +2596,47 @@ function notifyJesus(fromEmail, subject, html) {
   cache.put(k, String(n + 1), 3600);
   safeMail(function () { sendMail(CONFIG.NOTIFY_EMAIL, subject, html); }, "");
 }
+/* ============ Reminders to clients and architects (Jesús, 9-dic) ============
+   «maybe the portal reminds him of open items.. or decisions we need automatically to check off or comment».
+   Mondays 8 am: one email per person per project with what's open for them (to-dos assigned to them, the client's to-dos, the client's open questions).
+   2 days before a to-do's due date: one nudge. Nothing open = no email. Sent as Blue Sierra (info@), never signed by a person.
+   Off until the Script Property REMINDERS_ON is "yes" (Jesús sees the email first). */
+function remindersOn() { return cfgProps().getProperty("REMINDERS_ON") === "yes"; }
+function openForPerson(x, p, list, msgs) {
+  var todos = list.filter(function (c) {
+    if (c.project_id !== p.id || isTrue(c.done)) return false;
+    if (c.assignee) return isAssigned(c, x.email);
+    return x.role === "client" && c.owner === "client" && audOk(x, c.aud);
+  });
+  var qs = x.role === "client" ? msgs.filter(function (m) { return m.project_id === p.id && m.kind === "question" && m.status === "open"; }) : [];
+  return { todos: todos, qs: qs };
+}
+function reminderHtml(x, p, o, nudge) {
+  var link = function (lbl) { return "<a href='" + CONFIG.PORTAL_URL + deep(p.id, "overview") + "' style='color:#111'>" + lbl + "</a>"; };
+  var li = o.todos.map(function (c) { return "<li style='margin:0 0 10px'><b>" + esc(c.item) + "</b>" + (c.due ? " <span style='color:#888'>· due " + esc(c.due) + "</span>" : "") + "<br><span style='font-size:13px'>" + link("✓ Mark done") + " &nbsp;·&nbsp; " + link("💬 Comment") + "</span></li>"; }).join("") +
+    o.qs.map(function (q) { return "<li style='margin:0 0 10px'><b>Question:</b> " + esc(String(q.text || "").slice(0, 300)) + "<br><span style='font-size:13px'>" + link("💬 Answer") + "</span></li>"; }).join("");
+  return "<p>Hi " + esc(first(x.name)) + ",</p><p>" + (nudge ? "A quick reminder: this is due in 2 days on <b>" + esc(p.name) + "</b>." : "Here's what Blue Sierra needs from you on <b>" + esc(p.name) + "</b>:") + "</p><ul style='padding-left:18px'>" + li + "</ul>" + button("Open the portal", deep(p.id, "overview"));
+}
+function remindersTick(force) {
+  if (!force && !remindersOn()) return { off: true };
+  var tz = CONFIG.TZ, d0 = new Date(), today = Utilities.formatDate(d0, tz, "yyyy-MM-dd"), in2 = Utilities.formatDate(new Date(d0.getTime() + 2 * 864e5), tz, "yyyy-MM-dd");
+  var props = PropertiesService.getScriptProperties(), weekly = Utilities.formatDate(d0, tz, "u") === "1" && Number(Utilities.formatDate(d0, tz, "H")) >= 8 && props.getProperty("REM_WEEK") !== today;
+  var list = rows("Checklist"), msgs = rows("Messages"), projects = {}, sent = 0;
+  rows("Projects").forEach(function (p) { projects[p.id] = p; });
+  rows("People").filter(function (x) { return isOutside(x) && isTrue(x.active) && x.email; }).forEach(function (x) {
+    splitIds(x.project_ids).forEach(function (pid) {
+      var p = projects[pid]; if (!p) return;
+      var o = openForPerson(x, p, list, msgs);
+      if (weekly && (o.todos.length || o.qs.length)) { safeMail(function () { sendMailNow(x.email, "What we need from you · " + p.name, reminderHtml(x, p, o, false)); sent++; }, ""); }
+      o.todos.filter(function (c) { return c.due === in2; }).forEach(function (c) {
+        var k = "REM_DUE:" + c.id + ":" + x.email; if (props.getProperty(k)) return;
+        safeMail(function () { sendMailNow(x.email, "Due in 2 days · " + p.name, reminderHtml(x, p, { todos: [c], qs: [] }, true)); props.setProperty(k, today); sent++; }, "");
+      });
+    });
+  });
+  if (weekly) props.setProperty("REM_WEEK", today);
+  return { sent: sent, weekly: weekly };
+}
 function emailClients(p, subject, html) {
   rows("People").filter(function (x) { return isOutside(x) && isTrue(x.active) && splitIds(x.project_ids).indexOf(p.id) > -1; })
     .forEach(function (x) { sendMail(x.email, subject, "<p>Hi " + esc(first(x.name)) + ",</p>" + html); });
@@ -2849,9 +2898,15 @@ PUBLIC.botConfig = function (b) {
   if (!macKeyOk(b.key)) throw new Error("No access.");
   var pr = PropertiesService.getScriptProperties();
   if (b.url != null) { var u = String(b.url).trim(); if (u && !/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._\-\/]*)?$/i.test(u)) throw new Error("Bad URL."); if (u) pr.setProperty("BOT_URL", u); else pr.deleteProperty("BOT_URL"); }
-  [["secreto_pregunta", "BOT_SECRET_ASK"], ["secreto_datos", "BOT_SECRET_DATA"]].forEach(function (x) { if (b[x[0]] == null) return; var v = String(b[x[0]]); if (!/^[0-9a-f]{64,128}$/.test(v)) throw new Error("A secret must be 64-128 hex characters."); pr.setProperty(x[1], v); });
-  if (pr.getProperty("BOT_SECRET_ASK") && pr.getProperty("BOT_SECRET_ASK") === pr.getProperty("BOT_SECRET_DATA")) throw new Error("The two secrets must be different.");
-  return { url: pr.getProperty("BOT_URL") || "", secreto_pregunta: !!pr.getProperty("BOT_SECRET_ASK"), secreto_datos: !!pr.getProperty("BOT_SECRET_DATA") };
+  // Three secrets, all different: ask (Hearth answers), data (Hearth reads), apply (the Plasco app writes, #510). "" for apply turns the app's sending off.
+  var KS = [["secreto_pregunta", "BOT_SECRET_ASK"], ["secreto_datos", "BOT_SECRET_DATA"], ["secreto_aplicar", "BOT_SECRET_APPLY"]], next = {};
+  KS.forEach(function (x) { next[x[1]] = pr.getProperty(x[1]) || ""; if (b[x[0]] == null) return; var v = String(b[x[0]]);
+    if (v === "" && x[1] === "BOT_SECRET_APPLY") { next[x[1]] = ""; return; }
+    if (!/^[0-9a-f]{64,128}$/.test(v)) throw new Error("A secret must be 64-128 hex characters."); next[x[1]] = v; });
+  var vals = KS.map(function (x) { return next[x[1]]; }).filter(Boolean);
+  if (vals.some(function (s, i) { return vals.indexOf(s) !== i; })) throw new Error("The secrets must all be different.");
+  KS.forEach(function (x) { if (b[x[0]] == null) return; if (next[x[1]]) pr.setProperty(x[1], next[x[1]]); else pr.deleteProperty(x[1]); });
+  return { url: pr.getProperty("BOT_URL") || "", secreto_pregunta: !!pr.getProperty("BOT_SECRET_ASK"), secreto_datos: !!pr.getProperty("BOT_SECRET_DATA"), secreto_aplicar: !!pr.getProperty("BOT_SECRET_APPLY") };
 };
 PUBLIC_NO_LOCK.botConfig = 1;
 /* Hearth reads the portal (read only). payload = JSON text, firma = hex HMAC-SHA256(BOT_SECRET_DATA, payload); ts within 60 s. */
@@ -2918,7 +2973,12 @@ PUBLIC.datos_bot = function (b) {
   } else if (accion === "miembros") {                                                       // who is on each job (to send a note to Tom)
     filas = [];
     pjs.filter(function (p) { return obOk(p.id, p.name); }).forEach(function (p) { membersOf(p).forEach(function (m) { if (!whoOk(m.email, m.name)) return; filas.push({ obra: p.name, nombre: m.name, email: m.email, rol: m.role }); }); });
-  } else throw new Error("Unknown accion (horas, checadas, obras, personas, facturas, calendario, pendientes, miembros).");
+  } else if (accion === "fotos") {                                                          // Plasco voice app (#510, 12-dic): what's on each job, read only. Same Drive links the portal shows (unguessable ids).
+    filas = rows("Photos").filter(function (ph) { var d = String(ph.at || "").slice(0, 10); return pjName[ph.project_id] && obOk(ph.project_id) && d >= d0 && d <= d1; }).map(function (ph) {
+      return { id: ph.id, obra: pjName[ph.project_id], obra_id: ph.project_id, fecha: ph.at, de: ph.author || "", nota: ph.caption || "", en_update: ph.update_id || "",
+        estado: photoHidden(ph) ? "esperando OK" : "visible al cliente", url: img(ph.file_id, 2000), thumb: img(ph.file_id, 600) };
+    }).sort(function (a, c) { return String(c.fecha).localeCompare(String(a.fecha)); });
+  } else throw new Error("Unknown accion (horas, checadas, obras, personas, facturas, calendario, pendientes, miembros, fotos).");
   var total = filas.length;
   return { accion: accion, desde: d0, hasta: d1, filas: filas.slice(0, 500), total: total, truncado: total > 500 };
 };
@@ -3109,6 +3169,67 @@ ACTIONS.botDeshacer = function (me, b) {
   var res = []; parseJson(r.deshacer, []).forEach(function (x) { try { res.push({ resumen: x.resumen, ok: botRun(me, x) }); } catch (e) { res.push({ resumen: x.resumen, error: String(e.message || e) }); } });
   update("Bot cambios", "id", r.id, { estado: "deshecho", resultado: JSON.stringify(res) });
   return { resultado: res, nota: "Messages and updates already sent aren't deleted." };
+};
+
+/* ---- Plasco voice app «Mándalo» (Jesús, #510, 12-dic: «Acepto»). Siri only drafts; Jesús holds «Mándalo» 1 s on his phone and the
+   Mac's adapter (the only holder of BOT_SECRET_APPLY, its own secret apart from ask/data) sends ONE draft here, signed.
+   It applies exactly what «Aplicar» can (message, update, date, to-do, shift; never money, hours, people or deletes), checked again
+   with botResolve, plus photos attached to the draft's update. Acts as Jesús with the name «Blue Sierra» (client sees no «Jesús»).
+   Same draft twice = the first result (no double post). Logged in «Bot cambios», so «Deshacer» in the portal works the same.
+   payload = JSON text {borrador_id, obra, acciones:[…], fotos:[{nombre, mime, base64}], dispositivo, ts, nonce};
+   firma = hex HMAC-SHA256(BOT_SECRET_APPLY, payload); ts within 120 s; each nonce once. ---- */
+var APP_OPS = { mensaje: 1, avance: 1, fecha: 1, pendiente: 1, recorrer: 1 };
+PUBLIC.aplicar_app = function (b) {
+  var sec = PropertiesService.getScriptProperties().getProperty("BOT_SECRET_APPLY"), pl = String(b.payload || "");
+  if (!sec) throw new Error("Sending from the app is off.");
+  if (!pl || pl.length > 40 * 1024 * 1024 || !eqConst(hmacHex(sec, pl), String(b.firma || "").toLowerCase())) throw new Error("No access.");
+  var q = parseJson(pl, null); if (!q || typeof q !== "object") throw new Error("Bad payload.");
+  var tsMs = Number(q.ts) < 1e12 ? Number(q.ts) * 1000 : Number(q.ts);
+  if (!(Math.abs(Date.now() - tsMs) <= 120000)) throw new Error("Expired.");
+  var nonce = String(q.nonce || ""), bid = String(q.borrador_id || "");
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(nonce)) throw new Error("Bad nonce.");
+  if (!/^[A-Za-z0-9_-]{4,64}$/.test(bid)) throw new Error("Bad draft id.");
+  var cache = CacheService.getScriptCache(); if (cache.get("apn:" + nonce)) throw new Error("Already used."); cache.put("apn:" + nonce, "1", 21600);
+  var conv = "app:" + bid;
+  _ROWS = {}; prefetch(["People"].concat(WRITE_TABLES, ["Bot cambios"]));                // inside the save lock: read fresh
+  var prev = rows("Bot cambios").filter(function (r) { return r.conversacion_id === conv; })[0];
+  if (prev) return { id: prev.id, repetido: true, estado: prev.estado, resultado: parseJson(prev.resultado, []) };
+  var jp = findPerson(CONFIG.NOTIFY_EMAIL); if (!jp || jp.role !== "admin" || !isTrue(jp.active)) throw new Error("No access.");
+  var me = Object.assign({}, jp, { name: "Blue Sierra" });                                // Jesús's rights; the client sees «Blue Sierra», never «Jesús»
+  var acc = Array.isArray(q.acciones) ? q.acciones.slice(0, 11) : [];
+  if (!acc.length || acc.length > 10) throw new Error("Send 1 to 10 actions.");
+  var fotos = Array.isArray(q.fotos) ? q.fotos : [];
+  if (fotos.length > 10) throw new Error("Up to 10 photos.");
+  fotos = fotos.map(function (f, i) {
+    var mime = String(f && f.mime || ""); if (!/^image\/(jpeg|png|webp)$/.test(mime)) throw new Error("Photo " + (i + 1) + ": JPG, PNG or WebP (turn HEIC into JPG first).");
+    var data = String(f.base64 || "").replace(/^data:[^,]+,/, ""); if (!data || data.length > 11 * 1024 * 1024) throw new Error("Photo " + (i + 1) + ": empty or over 8 MB.");
+    return { mime: mime, data: data, name: clean(f.nombre, 80) || "photo-" + (i + 1) + ".jpg" };
+  });
+  var lineas = [], ok = [];
+  acc.forEach(function (a) {
+    var op = String(a && a.tipo || "");
+    if (!APP_OPS[op]) { lineas.push({ error: "Not allowed from the app: «" + op + "»." }); return; }
+    if (q.obra && !a.obra) a = Object.assign({}, a, { obra: q.obra });
+    try { var r = botResolve(me, a); if (r) ok.push(r); else lineas.push({ resumen: "(already like that)", ok: "nada" }); } catch (e) { lineas.push({ error: String(e.message || e) }); }
+  });
+  var conUpdate = ok.filter(function (x) { return x.tipo === "avance"; });
+  if (fotos.length && conUpdate.length !== 1) throw new Error("Photos go with exactly one update in the draft.");
+  if (lineas.some(function (l) { return l.error; })) return { id: "", aplicado: false, resultado: lineas.concat(ok.map(function (x) { return { resumen: x.resumen, ok: "no se aplicó" }; })) };   // all or nothing: fix the draft and send again
+  if (!ok.length) return { id: "", aplicado: false, resultado: lineas.length ? lineas : [{ error: "Nothing to change." }] };
+  var res = lineas.slice(), undo = [];
+  ok.forEach(function (x) {
+    try {
+      var how;
+      if (x.tipo === "avance" && fotos.length) { ACTIONS.postUpdate(me, { projectId: x.obra, text: x.texto, aud: x.aud, notify: !!x.avisar, photos: fotos }); how = "publicado con " + fotos.length + " foto" + (fotos.length > 1 ? "s" : ""); }
+      else how = botRun(me, x);
+      res.push({ resumen: x.resumen, ok: how });
+      if (x.tipo === "fecha" || x.tipo === "pendiente" || x.tipo === "recorrer") undo.push(Object.assign({}, x, { tipo: x.tipo + "_deshacer" }));
+    } catch (e) { res.push({ resumen: x.resumen, error: String(e.message || e) }); }
+  });
+  var id = newId("bc"), dev = clean(q.dispositivo, 60);
+  insert("Bot cambios", { id: id, at: now(), email: normEmail(jp.email), conversacion_id: conv, pregunta: ("Plasco app «Mándalo»" + (dev ? " · " + dev : "") + (fotos.length ? " · " + fotos.length + " photos" : "")).slice(0, 1500),
+    acciones: JSON.stringify(ok), estado: "aplicado", decidido_por: normEmail(jp.email), decidido_at: now(), resultado: JSON.stringify(res), deshacer: JSON.stringify(undo) });
+  return { id: id, aplicado: true, resultado: res, deshacer: undo.length > 0 };
 };
 
 /* Jesús, 25-nov: «al arquitecto le des las opciones de ver el proyecto que yo solamente le estoy otorgando derecho a ver».
