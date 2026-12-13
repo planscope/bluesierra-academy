@@ -758,16 +758,16 @@
     var d = S.data, p = d.project, inv = visibleInvoices().filter(function (i) { return i.status !== "draft" && i.status !== "void"; });
     var due = inv.filter(function (i) { return i.status !== "paid"; }).reduce(function (a, i) { return a + i.amount - (i.retainage || 0); }, 0), cm = contractMath();
     var overdue = inv.filter(function (i) { return i.status === "overdue"; }).length;
-    var oq = staff() || asClient() ? openQuestions() : [], todo = clientTodo(), last = d.timeline[0];
-    var waiting = oq.map(function (q) { return '<div class="msg"><div class="avatar gold">?</div><div class="bubble question"><div class="who-line"><b>' + esc(q.author) + "</b> asked · " + day(q.at) + '</div><div class="text">' + esc(q.text) + "</div>" + (!asClient() ? "" : answerBox(q)) + "</div></div>"; }).join("") +
+    var oq = staff() || asClient() ? openQuestions() : [], todo = clientTodo(), last = d.timeline[0], nco = coOpen().length;
+    var waiting = coNeedRows() + oq.map(function (q) { return '<div class="msg"><div class="avatar gold">?</div><div class="bubble question"><div class="who-line"><b>' + esc(q.author) + "</b> asked · " + day(q.at) + '</div><div class="text">' + esc(q.text) + "</div>" + (!asClient() ? "" : answerBox(q)) + "</div></div>"; }).join("") +
       todo.map(function (c) { return staff() ? checkRow(c) : needRow(c); }).join("");
-    var needTop = !staff() ? '<div class="section-title"><h2>What we need from you</h2>' + (todo.length + oq.length ? '<span class="muted small">' + (todo.length + oq.length) + "</span>" : "") + "</div>" +
+    var needTop = !staff() ? '<div class="section-title"><h2>What we need from you</h2>' + (todo.length + oq.length + nco ? '<span class="muted small">' + (todo.length + oq.length + nco) + "</span>" : "") + "</div>" +
       (waiting ? '<div class="thread need-list">' + waiting + "</div>" : '<div class="empty">You\'re all caught up. Nothing needs you right now.</div>') : "";
     needCss();
-    return (!staff() ? '<div class="hello"><h2>' + esc(hello()) + '</h2><p class="muted">' + (oq.length + todo.length ? "There " + (oq.length + todo.length === 1 ? "is 1 thing" : "are " + (oq.length + todo.length) + " things") + " waiting on you below." : "Nothing needs you right now. Here's how your project is going.") + "</p></div>" : "") +
+    return (!staff() ? '<div class="hello"><h2>' + esc(hello()) + '</h2><p class="muted">' + (oq.length + todo.length + nco ? "There " + (oq.length + todo.length + nco === 1 ? "is 1 thing" : "are " + (oq.length + todo.length + nco) + " things") + " waiting on you below." : "Nothing needs you right now. Here's how your project is going.") + "</p></div>" : "") +
       needTop + '<div class="grid g4">' +
       stat("Progress", Number(p.progress || 0) + "%", '<div class="bar" style="margin-top:10px"><i style="width:' + Number(p.progress || 0) + '%"></i></div>') +
-      stat(staff() ? "Waiting on the client" : "Waiting on you", String(oq.length + todo.length), oq.length + " question" + (oq.length === 1 ? "" : "s") + " · " + todo.length + " checklist") +
+      stat(staff() ? "Waiting on the client" : "Waiting on you", String(oq.length + todo.length + nco), (nco ? nco + " to sign · " : "") + oq.length + " question" + (oq.length === 1 ? "" : "s") + " · " + todo.length + " checklist") +
       ((crew() && !d.billing) || d.billing === false ? stat("Plans", String(planSets().length), planSets().length ? "Latest: " + esc(planSets()[0].latest.set + " " + planSets()[0].latest.rev) : "None yet") : stat("Balance due", money(due), overdue ? '<span style="color:var(--bad)">' + overdue + " overdue</span>" : "Nothing overdue")) +
       stat("Target completion", p.target_date ? day(p.target_date) : "—", p.start_date ? "Started " + day(p.start_date) : "") + "</div>" +
       (cm.has ? '<div class="section-title"><h2>Contract</h2><button class="link" data-a="tab" data-t="invoices">Contract & billing</button></div><div class="card contract">' +
@@ -1941,7 +1941,7 @@
   function lineRow(l, m) {
     var billed = m.byLine[l.id] || 0, counts = l.kind === "base" || l.status === "approved", p = pctOf(billed, l.amount);
     return "<tr" + (counts ? "" : ' class="muted-row"') + "><td><b style='font-weight:500'>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + "</b>" +
-      (l.kind === "change" ? ' <span class="pill ' + ({ approved: "ok", proposed: "gold", rejected: "bad" }[l.status] || "") + '">' + esc(l.status === "proposed" ? "Proposed, not in total" : l.status === "approved" ? "Approved" : "Rejected") + "</span>" + (l.date ? "<div class='muted small'>" + day(l.date) + "</div>" : "") : "") + "</td>" +
+      (l.kind === "change" ? ' <span class="pill ' + ({ approved: "ok", proposed: "gold", rejected: "bad" }[l.status] || "") + '">' + esc(l.status === "proposed" ? "Proposed, not in total" : l.status === "approved" ? "Approved" : "Rejected") + "</span>" + (l.date ? "<div class='muted small'>" + day(l.date) + "</div>" : "") + coLineNote(l) : "") + "</td>" +
       '<td class="num">' + (l.amount < 0 ? "−" + money(-l.amount) : money(l.amount)) + '</td><td class="num">' + money(billed) + '</td><td class="pc"><div class="mini"><i style="width:' + Math.min(100, Math.max(0, p)) + '%"></i></div><span>' + p + '%</span></td><td class="num">' + money(l.amount - billed) + "</td>" +
       (staff() ? '<td><button class="icon-btn" data-a="modal" data-m="cline" data-id="' + esc(l.id) + '" aria-label="Edit">✎</button></td>' : "") + "</tr>";
   }
@@ -3507,7 +3507,13 @@
   }
   function skToday(r, list, all, n, f) {
     return lunchCard() + '<div class="sk-td-bar"><span class="sk-sec">Needs you</span><div class="sk-seg">' + [["mine", "Mine"], ["all", "All"]].map(function (o) { return '<button data-a="tdF" data-v="' + o[0] + '" class="' + (f === o[0] ? "on" : "") + '">' + o[1] + '<span class="count">' + n(o[0]) + "</span></button>"; }).join("") + "</div></div>" +
-      (list.length ? '<div class="sk-td-list">' + list.map(skTdCard).join("") + "</div>" : '<div class="empty">' + (all.length ? "Nothing here. Try «All»." : "Nothing waiting right now.") + "</div>") +
+      (list.length ? '<div class="sk-td-list">' + tdGroups(list).map(function (g) {
+        if (g.items.length < 3) return g.items.map(function (o) { return skTdCard(o.x, o.i); }).join("");
+        var h = tdGroupHead(g);
+        return '<div class="sk-td sk-tdg' + (h.open ? " open" : "") + '"><button class="sk-td-main" data-a="tdGrp" data-k="' + esc(g.key) + '" aria-expanded="' + h.open + '"><i class="sk-dot ' + (h.top === 1 ? "bad" : h.top === 2 ? "warn" : "") + '"></i><span class="sk-td-tx"><b class="td-t">' + esc(h.name) + ' <span class="sk-tdg-n">' + h.n + "</span></b><small>" + esc(h.sub) + "</small></span>" +
+          '<span class="sk-td-when' + (h.top === 1 ? " bad" : "") + '">' + esc(h.when) + '<em class="sk-tdg-tog">' + (h.open ? "Hide" : "Show all") + "</em></span></button></div>" +
+          (h.open ? '<div class="sk-tdg-in">' + g.items.map(function (o) { return skTdCard(o.x, o.i); }).join("") + "</div>" : "");
+      }).join("") + "</div>" : '<div class="empty">' + (all.length ? "Nothing here. Try «All»." : "Nothing waiting right now.") + "</div>") +
       (r.snoozed || S.tdShowSn ? '<button class="link small sk-sn" data-a="tdSn">' + (S.tdShowSn ? "Hide snoozed" : "Show " + r.snoozed + " snoozed") + "</button>" : "") +
       '<div class="sk-ready">' + tdReadyCard() + "</div>";
   }
@@ -3576,7 +3582,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261212195201";
+  var BUILD = "20261212205717";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6222,6 +6228,23 @@
     if (!S.td && !S.tdShowSn) swrFill("td", function (c) { S.td = c; });
     call("todayQueue", { show_snoozed: !!S.tdShowSn }).then(function (r) { if (S.tdAt === at) { S.td = r; if (!S.tdShowSn) cacheSet("td", r); } }).catch(function (e) { if (S.tdAt === at) S.td = { err: e.message }; }).then(function () { S.tdBusy = 0; keepScroll(render); });
   }
+  /* "Needs you" stays short: the same kind of item (3 or more, e.g. one row per check-in to validate) folds into one row
+     that opens in place. Each item keeps its own index, so Open, owner, snooze and note work the same inside a group. */
+  function tdKind(x) { var t = String(x.title || ""), k = t.indexOf(" · "); return (x.area || "") + "|" + (k > 0 ? t.slice(0, k) : t); }
+  function tdGroups(list) {
+    var by = {}, out = [];
+    list.forEach(function (x, i) { var k = tdKind(x); if (!by[k]) { by[k] = { key: k, items: [] }; out.push(by[k]); } by[k].items.push({ x: x, i: i }); });
+    return out;
+  }
+  function tdGroupHead(g) {
+    var xs = g.items.map(function (o) { return o.x; }), top = Math.min.apply(null, xs.map(function (x) { return x.priority || 3; }));
+    var t = String(xs[0].title || ""), k = t.indexOf(" · "), name = k > 0 ? t.slice(0, k) : t;
+    var who = {}; xs.forEach(function (x) { var tt = String(x.title || ""), j = tt.lastIndexOf(" · "); who[j > 0 ? tt.slice(j + 3) : (x.sub || "")] = 1; });
+    var nw = Object.keys(who).length, dues = xs.map(function (x) { return x.due || ""; }).filter(Boolean).sort();
+    var sub = [TD_AREA[xs[0].area] || xs[0].area, nw > 1 ? nw + " people or places" : Object.keys(who)[0]].filter(Boolean).join(" · ");
+    var when = top === 1 ? "Now" : dues[0] ? "Since " + (dues[0] === S.td.today ? "today" : /^\d{4}-\d\d-\d\d/.test(dues[0]) ? day(dues[0].slice(0, 10)) : dues[0]) : "";
+    return { name: name, n: xs.length, top: top, sub: sub, when: when, open: !!(S.tdG && S.tdG[g.key]) };
+  }
   function tdList() {
     var r = S.td, f = S.tdF || "all";
     return r.items.filter(function (x) { return f === "mine" ? x.mine : f === "none" ? !x.owner : f === "jesus" ? x.authority || x.priority === 1 : true; });
@@ -6297,7 +6320,12 @@
     var fl = [["all", "All"], ["mine", "Mine"], ["none", "No owner"]].concat(r.admin ? [["jesus", "For Jesús"]] : []);
     return tdReadyCard() + lunchCard() + '<div class="td-bar"><div class="chips">' + fl.map(function (o) { return '<button class="chip' + (f === o[0] ? " on" : "") + '" data-a="tdF" data-v="' + o[0] + '">' + o[1] + ' <span class="count td-c">' + n(o[0]) + "</span></button>"; }).join("") + "</div>" +
       '<span class="muted small">Worked out ' + esc(String(r.computed_at).slice(11)) + ' · <button class="link small" data-a="tdReload">Refresh</button>' + (r.snoozed || S.tdShowSn ? ' · <button class="link small" data-a="tdSn">' + (S.tdShowSn ? "Hide snoozed" : "Show " + r.snoozed + " snoozed") + "</button>" : "") + "</span></div>" +
-      (list.length ? '<div class="td-list">' + list.map(tdCard).join("") + "</div>" : '<div class="empty">' + (all.length ? "Nothing in this filter." : "Nothing waiting right now. Checked " + esc(String(r.computed_at).slice(11)) + ".") + "</div>") +
+      (list.length ? '<div class="td-list">' + tdGroups(list).map(function (g) {
+        if (g.items.length < 3) return g.items.map(function (o) { return tdCard(o.x, o.i); }).join("");
+        var h = tdGroupHead(g);
+        return '<button class="card td-item td-grp p' + h.top + '" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-a="tdGrp" data-k="' + esc(g.key) + '" aria-expanded="' + h.open + '"><div class="td-top"><span class="td-area">' + esc(h.sub) + "</span>" + (h.when ? '<span class="muted small">' + esc(h.when) + "</span>" : "") + '</div><b class="td-t">' + esc(h.name) + ' <span class="count">' + h.n + '</span></b><small class="td-sub">' + (h.open ? "Hide" : "Show all " + h.n) + "</small></button>" +
+          (h.open ? g.items.map(function (o) { return tdCard(o.x, o.i); }).join("") : "");
+      }).join("") + "</div>" : '<div class="empty">' + (all.length ? "Nothing in this filter." : "Nothing waiting right now. Checked " + esc(String(r.computed_at).slice(11)) + ".") + "</div>") +
       '<p class="muted small td-foot">Each item comes from the record itself (a message, visit, request, estimate, proposal or expense); fix it there and it leaves this list. Not covered yet: billing-ready work, shared inbox email.</p>';
   }
   function tdGo(l) {
@@ -6319,6 +6347,7 @@
     var a = b.dataset.a, i = +b.dataset.i;
     if (a === "tdReload") { S.td = null; return keepScroll(render); }
     if (a === "tdF") { S.tdF = b.dataset.v; return keepScroll(render); }
+    if (a === "tdGrp") { S.tdG = S.tdG || {}; S.tdG[b.dataset.k] = !S.tdG[b.dataset.k]; return keepScroll(render); }
     if (a === "tdSn") { S.tdShowSn = !S.tdShowSn; S.td = null; return keepScroll(render); }
     if (a === "tdReadyTog") { S.tdReadyOpen = !S.tdReadyOpen; return keepScroll(render); }
     if (a === "tdOpen") return tdGo(S.tdShown[i] && S.tdShown[i].link);
@@ -6337,8 +6366,57 @@
     var m = S.modal, txt = String(new FormData(f).get("note") || "").trim(), btn = f.querySelector("[type=submit]");
     run(btn, async function () { await call("todaySet", { key: m.key, note: txt }); S.modal = null; S.td = null; tdLoad(); toast("Note saved"); });
   }, true);
+  /* Change orders: the client reviews a proposed change order, types their full name and signs it (or declines it with a reason).
+     Same pattern as maintenance estimates and Plasco proposals. Approved = added to the contract total; both sides get an email copy. */
+  function coOpen() { return asClient() && S.data && S.data.contract && !S.viewAs ? (S.data.contract.lines || []).filter(function (l) { return l.kind === "change" && l.status === "proposed"; }) : []; }
+  function coAmt(a) { return (a < 0 ? "−" : "+") + money(Math.abs(a)); }
+  function coCss() { if (document.getElementById("co-css")) return; var st = document.createElement("style"); st.id = "co-css";
+    st.textContent = "#bs-portal .co-need{display:flex;align-items:center;gap:14px;padding:14px 16px!important}#bs-portal .co-need-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}" +
+      "#bs-portal .co-need-tx b{font-weight:600}#bs-portal .co-doc{border:1px solid var(--line);padding:16px;margin:4px 0 14px}#bs-portal .co-doc>b{display:block;font-size:17px;margin:4px 0 12px}" +
+      "#bs-portal .co-rows>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#bs-portal .co-rows .co-new b{font-size:17px}" +
+      "#bs-portal .co-agree{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;font-size:14px;line-height:1.4}#bs-portal .co-agree input{margin-top:3px}" +
+      "#bs-portal .co-name input{font-family:'Snell Roundhand','Segoe Script','Brush Script MT',cursive;font-size:22px}#bs-portal .co-sig{margin-top:4px}";
+    document.head.appendChild(st); }
+  function coNeedRows() { var l = coOpen(); if (!l.length) return ""; coCss();
+    return l.map(function (x) { return '<div class="need-row co-need"><div class="co-need-tx"><span class="eyebrow">Change order to sign</span><b>' + (x.number ? esc(x.number) + " · " : "") + esc(x.title) + '</b><span class="muted small">' + coAmt(x.amount) + ' to your contract</span></div><button class="btn sm" data-a="coSign" data-id="' + esc(x.id) + '">Review & sign</button></div>'; }).join(""); }
+  function coLineNote(l) {
+    if (l.signed_name && l.status === "approved") return '<div class="muted small co-sig">Signed by ' + esc(l.signed_name) + (l.signed_at ? " · " + esc(day(String(l.signed_at).slice(0, 10))) : "") + (staff() && l.signed_ok === false ? ' · <span style="color:var(--bad)">changed after it was signed</span>' : "") + "</div>";
+    if (l.status === "rejected" && l.declined_reason) return '<div class="muted small">Declined: «' + esc(l.declined_reason) + "»</div>";
+    if (l.status !== "proposed") return "";
+    if (asClient() && !S.viewAs) { coCss(); return '<div style="margin-top:6px"><button class="btn sm" data-a="coSign" data-id="' + esc(l.id) + '">Review & sign</button></div>'; }
+    var aud = (S.data.project && S.data.project.billing_aud) || [];
+    return staff() && aud.indexOf("client") > -1 ? '<div class="muted small">Waiting for the client to sign in the portal</div>' : "";
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^co(Sign|Decline|Back)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (b.dataset.a === "coSign") { coCss(); S.modal = { type: "lsxCoSign", id: b.dataset.id }; }
+    else if (S.modal && S.modal.type === "lsxCoSign") S.modal.decline = b.dataset.a === "coDecline";
+    return keepScroll(render);
+  }, true);
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || !f.matches("form[data-form=coSign]")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var m = S.modal, fd = new FormData(f), btn = f.querySelector("[type=submit]"), dec = !!m.decline;
+    var l = (S.data.contract.lines || []).filter(function (x) { return x.id === m.id; })[0];
+    run(btn, async function () {
+      await call("signChangeOrder", { projectId: S.pid, lineId: m.id, decision: dec ? "decline" : "approve", name: String(fd.get("name") || "").trim(), agree: !!fd.get("agree"), reason: String(fd.get("reason") || "").trim() });
+      S.modal = null; await refresh();
+      toast(dec ? "Declined. Blue Sierra will follow up." : "Signed. " + (l ? coAmt(l.amount) + " is now part of your contract. " : "") + "A copy is on its way to your email.");
+    });
+  }, true);
   var _lsModalTd = lsModal;
   lsModal = function (m) {
+    if (m.type === "lsxCoSign") {
+      var l = (S.data && S.data.contract && S.data.contract.lines || []).filter(function (x) { return x.id === m.id; })[0];
+      if (!l || l.status !== "proposed") return '<h2>Change order</h2><p class="muted">This change order is no longer open.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
+      var cm = contractMath();
+      return "<h2>" + (m.decline ? "Decline change order" : "Review & sign") + '</h2><div class="co-doc"><span class="eyebrow">' + esc(S.data.project.name) + " · change order" + (l.number ? " " + esc(l.number) : "") + "</span><b>" + esc(l.title) + "</b>" +
+        '<div class="co-rows"><div><span>Contract today</span><b>' + money(cm.total) + "</b></div><div><span>This change order</span><b>" + coAmt(l.amount) + '</b></div><div class="co-new"><span>New contract total</span><b>' + money(cm.total + l.amount) + "</b></div></div></div>" +
+        '<form class="form" data-form="coSign">' + (m.decline
+          ? '<label class="f">What should we change?<textarea name="reason" rows="3" maxlength="500" required placeholder="e.g. Please use the lighter stone and send a new price"></textarea></label><div class="actions"><button type="button" class="btn ghost" data-a="coBack">Back</button><button type="submit" class="btn">Decline change order</button></div>'
+          : '<label class="f co-name">Type your full name to sign<input name="name" autocomplete="name" maxlength="120" required value="' + esc(S.me && S.me.name || "") + '"></label>' +
+            '<label class="co-agree"><input type="checkbox" name="agree" required><span>I approve this change order. It becomes part of my contract with Blue Sierra Construction and changes the total to ' + money(cm.total + l.amount) + ".</span></label>" +
+            '<div class="actions"><button type="button" class="btn ghost" data-a="coDecline">Decline</button><button type="button" class="btn ghost" data-a="close">Not now</button><button type="submit" class="btn">Sign and approve</button></div>') + "</form>";
+    }
     if (m.type === "lsxTdNote") return '<h2>Note</h2><p class="muted small">' + esc(m.title) + '</p><form class="form" data-form="tdNote"><label class="f">Visible to the office on this item<textarea name="note" rows="3" maxlength="300">' + esc(m.note) + '</textarea></label><div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save</button></div></form>';
     return _lsModalTd(m);
   };

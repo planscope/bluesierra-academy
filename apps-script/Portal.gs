@@ -53,7 +53,7 @@ var TABLES = {
   Reads: ["email", "project_id", "channel", "at", "last_id"],
   // Plan sets: one row per uploaded revision. "sheets" is JSON: [{n, sheet, title, img, w, h, status, score, boxes}]
   Plans: ["id", "project_id", "set", "rev", "date", "notes", "visible", "pdf_file_id", "pdf_name", "pages", "sheets", "status", "by", "at", "text_file_id"],      // when each person last looked at each channel (unread counts)
-  ContractLines: ["id", "project_id", "kind", "number", "title", "amount", "status", "date", "notes", "sort"],
+  ContractLines: ["id", "project_id", "kind", "number", "title", "amount", "status", "date", "notes", "sort", "signed_name", "signed_at", "signed_by", "signed_hash", "declined_reason"],
   // Every change the portal made to a QuickBooks charge, with what it was before (for Undo).
   QbLog: ["id", "at", "by", "kind", "txn_type", "txn_id", "before", "after", "undone"],
   // Beta feedback from the support widget: a screenshot (in Drive), a short note and where it happened.
@@ -936,6 +936,32 @@ var ACTIONS = {
       if (kind === "change" && patch.status !== "rejected") coEvent(p, me, patch, patch.id, patch.status === "approved" ? "added an approved" : "proposed a");
     }
     return {};
+  },
+  /* The client approves and signs a proposed change order in the portal (typed full name + "I agree"), or declines it with a reason.
+     Same pattern as maintenance estimates and Plasco proposals. Approving adds it to the contract total; the office and the client get an email. */
+  signChangeOrder: function (me, b) {
+    var p = needProject(me, b.projectId);
+    if (me.role !== "client" || !canBill(me, p)) throw new Error("Only the client signs change orders.");
+    var it = findBy("ContractLines", "id", b.lineId); if (!it || it.project_id !== p.id || it.kind !== "change") throw new Error("Change order not found.");
+    if (it.status !== "proposed") throw new Error(it.status === "approved" ? "This change order is already approved." : "This change order is no longer open.");
+    if (b.hash && b.hash !== coHash(it)) throw new Error("This change order was just updated. Look it over again before signing.");
+    var label = "change order" + (it.number ? " " + it.number : ""), amt = (num(it.amount) < 0 ? "−$" + money(-num(it.amount)) : "+$" + money(it.amount));
+    if (b.decision === "decline") {
+      var why = clean(b.reason, 500); if (!why) throw new Error("Tell us briefly why, so we can fix it.");
+      update("ContractLines", "id", it.id, { status: "rejected", declined_reason: why, signed_by: me.email, signed_at: now() });
+      postEvent(p, me, "change", "declined " + label, it.title + " · " + amt, "co:" + it.id, billChannel(p));
+      notifyJesus(me.email, "Change order declined · " + p.name, "<p><b>" + esc(me.name) + "</b> declined <b>" + esc(it.title) + "</b> (" + amt + ").</p><p>Reason: " + esc(why) + "</p>" + button("Open the project", "#p=" + p.id + "&t=money"));
+      return { status: "rejected" };
+    }
+    var name = clean(b.name, 120); if (name.length < 3 || !b.agree) throw new Error("Type your full name and check the box to sign.");
+    var at = now(), h = coHash(it);
+    update("ContractLines", "id", it.id, { status: "approved", signed_name: name, signed_at: at, signed_by: me.email, signed_hash: h, declined_reason: "" });
+    postEvent(p, me, "change", "signed and approved " + label, it.title + " · " + amt, "co:" + it.id, billChannel(p));
+    var copy = "<p><b>" + esc(it.title) + "</b>" + (it.number ? " (" + esc(it.number) + ")" : "") + "<br>Amount: " + amt + "<br>Project: " + esc(p.name) + "</p>" +
+      "<p>Signed by <b>" + esc(name) + "</b> (" + esc(me.email) + ") on " + esc(at) + ". Fingerprint " + h + ".</p>";
+    notifyJesus(me.email, "Change order signed · " + p.name, copy + button("Open the project", "#p=" + p.id + "&t=money"));
+    sendMail(me.email, "Your signed change order · " + p.name, "<p>Thank you, " + esc(first(me.name || name)) + ". Here is your copy.</p>" + copy + "<p>It is now part of your contract with Blue Sierra.</p>" + button("See your contract", "#p=" + p.id + "&t=money"));
+    return { status: "approved", signed_at: at };
   },
   deleteContractLine: function (me, b) {
     needStaff(me); var it = findBy("ContractLines", "id", b.lineId); if (!it) return {};
@@ -2445,7 +2471,13 @@ function invoiceOut(i, staff, ppl) {
 function contractOut(list, p, staff) {
   return { retainage_pct: num(p.retainage_pct), lines: list.filter(function (l) { return staff || l.status !== "rejected"; })
     .sort(function (a, c) { return a.kind !== c.kind ? (a.kind === "base" ? -1 : 1) : Number(a.sort || 0) - Number(c.sort || 0); })
-    .map(function (l) { var o = { id: l.id, kind: l.kind, number: l.number, title: l.title, amount: num(l.amount), status: l.status, date: l.date }; if (staff) o.notes = l.notes; return o; }) };
+    .map(function (l) { var o = { id: l.id, kind: l.kind, number: l.number, title: l.title, amount: num(l.amount), status: l.status, date: l.date }; if (staff) o.notes = l.notes;
+      if (l.signed_name) { o.signed_name = l.signed_name; o.signed_at = l.signed_at; o.signed_ok = l.signed_hash === coHash(l); }      // signed_ok false = edited after it was signed
+      if (staff && l.declined_reason) o.declined_reason = l.declined_reason;
+      return o; }) };
+}
+/* What the client signs: number, title and amount. If the office edits any of them later, the signature no longer matches. */
+function coHash(l) { return sha([l.number || "", l.title || "", String(cents(l.amount))].join("|")).slice(0, 12);
 }
 function billedOn(pid, lineId) {
   return rows("Invoices").some(function (i) { if (i.project_id !== pid || i.status === "void" || !i.lines) return false; try { return !!JSON.parse(String(i.lines).replace(/^'/, ""))[lineId]; } catch (e) { return false; } });
