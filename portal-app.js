@@ -2329,8 +2329,8 @@
       tip.style.left = x + "px"; tip.style.top = (yy < 8 ? r.bottom + 8 : yy) + "px";
     }
     function hide() { if (tip) tip.style.display = "none"; }
-    root.addEventListener("mouseover", function (e) { var el = e.target.closest && e.target.closest("[data-tip]"); if (el) show(el); else hide(); });
-    root.addEventListener("focusin", function (e) { var el = e.target.closest && e.target.closest("[data-tip]"); if (el) show(el); });
+    root.addEventListener("mouseover", function (e) { var el = e.target.closest && e.target.closest("[data-tip]:not(.sk-r)"); if (el) show(el); else hide(); });
+    root.addEventListener("focusin", function (e) { var el = e.target.closest && e.target.closest("[data-tip]:not(.sk-r)"); if (el) show(el); });
     root.addEventListener("focusout", hide); window.addEventListener("scroll", hide, { passive: true });
   })();
 
@@ -3495,7 +3495,7 @@
   function skTdCard(x, i) {
     var st = S.td.staff || [], dot = x.priority === 1 ? "bad" : x.priority === 2 ? "warn" : "";
     var when = x.snooze_until ? "Snoozed to " + x.snooze_until : x.due ? (x.due === S.td.today ? "Today" : x.due) : (TD_PRI[x.priority] || [])[0] || "";
-    var sub = [TD_AREA[x.area] || x.area, x.sub].filter(Boolean).join(" · ");
+    var sub = [TD_AREA[x.area] || x.area, x.sub === "Hours" ? "" : x.sub].filter(Boolean).join(" · ");
     var menu = '<label class="td-own"><span>Owner</span><select data-td-owner="' + i + '"><option value="">' + (x.owner ? "Unassign" : "No owner yet") + "</option>" + st.map(function (p) { return '<option value="' + esc(p.email) + '"' + (p.email === x.owner ? " selected" : "") + ">" + esc(p.email === S.td.me ? "Me (" + first(p.name) + ")" : p.name) + "</option>"; }).join("") + "</select></label>" +
       (x.snooze_until ? '<button data-a="tdSnooze" data-i="' + i + '" data-d="">' + skIco("clock") + "Undo snooze</button>" : '<button data-a="tdSnooze" data-i="' + i + '" data-d="1">' + skIco("clock") + 'Tomorrow</button><button data-a="tdSnooze" data-i="' + i + '" data-d="7">' + skIco("cal") + "Next week</button>") +
       '<button data-a="tdNote" data-i="' + i + '">' + skIco("pen") + (x.note ? "Edit note" : "Add a note") + "</button>" +
@@ -3576,7 +3576,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261212185825";
+  var BUILD = "20261212194421";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6215,7 +6215,7 @@
     return _lsModalGr.apply(this, arguments);
   };
   /* ================= Today: the office's work queue + "Ready to operate" ================= */
-  var TD_PRI = { 1: ["Now", "bad"], 2: ["Soon", "warn"], 3: ["", ""] }, TD_AREA = { projects: "Project", maintenance: "Maintenance", growth: "Growth", money: "Money" };
+  var TD_PRI = { 1: ["Now", "bad"], 2: ["Soon", "warn"], 3: ["", ""] }, TD_AREA = { projects: "Project", maintenance: "Maintenance", growth: "Growth", money: "Money", time: "Time" };
   function tdLoad(force) {
     if (S.booting) { if (!S.td && !S.tdShowSn) swrFill("td", function (c) { S.td = c; }); return; }
     if (S.tdBusy) return; S.tdBusy = 1; var at = Date.now(); S.tdAt = at;
