@@ -12,6 +12,9 @@
   var API = SET.api && !/^PASTE_/.test(SET.api) ? SET.api : "";
   if (/AKfycbyrPp1WtwANxAhUrqoOQzp_B_yRCKM5ZCKBlK/.test(API)) API = "https://script.google.com/macros/s/AKfycbzAaOmxtPGglTp2Jsb85fOI-ur9bRlN3U-3FbW4qaPprLzjSLsCQgN_iMcZRcujxKyNPw/exec";   // Nov 20 2026: the server moved to a fresh Apps Script project (Google kept dropping requests to the old one, which now passes them on)
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
+  // Plasco skin (12-dic): ?skin=plasco turns it on for this device, ?skin=bs turns it off; BSP_SETTINGS.skin = "plasco" turns it on for everyone.
+  var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.setItem("bsp-skin", "plasco"); else if (q === "bs") localStorage.removeItem("bsp-skin"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "") === "plasco" ? "plasco" : ""; })();
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1"); document.head.appendChild(skl); } }
   var PHASES = ["Design", "Permits", "Pre-construction", "Construction", "Punch list", "Complete"];
   var TOKEN_KEY = API ? "bsp-session" : "bsp-preview-session";   // the preview never touches a real login
   var S = { sideOff: (function () { try { return !!localStorage.getItem("bsp-side-off"); } catch (e) { return false; } })(), sched: { view: "gantt", month: "" }, seq: 0, loadErr: "", token: store("get"), me: null, projects: null, pid: null, data: null, tab: "overview", step: "email", email: "", err: "", busy: false, pending: [], lb: null, modal: null };
@@ -29,7 +32,7 @@
   }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function bg(url) { return url ? "background-image:url('" + esc(url) + "')" : ""; }
-  function toast(msg) { var t = root.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; root.appendChild(t); } t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 2800); }
+  function toast(msg) { var t = root.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; root.appendChild(t); } t.textContent = SKIN ? skStrip(msg) : msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 2800); }
   function staff() { return !!(S.me && S.me.staff); }
   function crew() { return !!(S.me && S.me.role === "crew"); }
   function team() { return staff() || crew(); }
@@ -111,6 +114,7 @@
   }
   /* A person's picture. */
   function av(name, avatar, role, cls, key) {
+    if (SKIN) return '<div class="avatar sk-av ' + (cls || "") + '" title="' + esc(name) + '"><span class="ini">' + esc(initials(name)) + "</span>" + (key && S.presence ? presDot(key) : "") + "</div>";   // v3: no cartoons, initials in a gray circle
     var o = scFor(avatar, key || name, role), dot = key && S.presence ? presDot(key) : "";
     if (!CREW) loadCrew();
     return '<div class="avatar sc ' + (cls || "") + '" style="background:' + SC_BG[o.c] + '" title="' + esc(name) + '"' + (CREW ? "" : ' data-sc="' + esc(scEncode(o)) + '"') + ">" +
@@ -412,13 +416,14 @@
     OVER.forEach(function (q) { var el = root.querySelector(q); if (el) kept[q] = el.scrollTop; });
     var floaters = [].slice.call(root.querySelectorAll("#bsp-pop, .toast, #bsp-sure, .inc-call"));   // live cards survive the redraw
     root.innerHTML =
-      previewBar() + '<header class="topbar"><div class="brand">' + (hasSide() ? '<button class="side-tog' + ((matchMedia("(max-width:1080px)").matches ? S.drawer : !S.sideOff) ? " open" : "") + '" data-a="sideTog" aria-label="Show or hide the sidebar" title="Sidebar"><i></i><i></i><i></i></button>' : "") + LOGO + '<span>Client portal <em class="beta" title="We\'re testing it: tell us anything with the Feedback button">Beta v1.1</em></span></div>' +
-      '<div class="who">' + ((S.me.admin || S.viewAs) && !S.viewAs ? '<button class="icon-btn eye-btn" data-a="modal" data-m="viewAs" aria-label="Preview as client, architect or crew" title="Preview as #client, #architect or #crew">' + ICON.eye + "</button>" : "") + peopleButton() + '<button class="icon-btn chat-btn" data-a="chatDock" aria-label="Open chat" title="Chat (it opens in a corner, so you can keep working)">' + ICON.chat + "</button>" + bellButton() + '<button class="icon-btn help" data-a="tour" aria-label="Take the tour" title="Take the tour">?</button><button class="me-btn" data-a="modal" data-m="profile" title="Your profile"><span class="name">' + esc(S.me.name) + (team() ? ' <span class="pill">' + (crew() ? "Crew" : "Team") + "</span>" : "") + "</span>" + av(S.me.name, S.me.avatar, S.me.role, "", S.me.key) + '</button><button class="btn ghost sm" data-a="logout">Log out</button></div></header>' +
+      previewBar() + (SKIN ? skTop() : '<header class="topbar"><div class="brand">' + (hasSide() ? '<button class="side-tog' + ((matchMedia("(max-width:1080px)").matches ? S.drawer : !S.sideOff) ? " open" : "") + '" data-a="sideTog" aria-label="Show or hide the sidebar" title="Sidebar"><i></i><i></i><i></i></button>' : "") + LOGO + '<span>Client portal <em class="beta" title="We\'re testing it: tell us anything with the Feedback button">Beta v1.1</em></span></div>' +
+      '<div class="who">' + ((S.me.admin || S.viewAs) && !S.viewAs ? '<button class="icon-btn eye-btn" data-a="modal" data-m="viewAs" aria-label="Preview as client, architect or crew" title="Preview as #client, #architect or #crew">' + ICON.eye + "</button>" : "") + peopleButton() + '<button class="icon-btn chat-btn" data-a="chatDock" aria-label="Open chat" title="Chat (it opens in a corner, so you can keep working)">' + ICON.chat + "</button>" + bellButton() + '<button class="icon-btn help" data-a="tour" aria-label="Take the tour" title="Take the tour">?</button><button class="me-btn" data-a="modal" data-m="profile" title="Your profile"><span class="name">' + esc(S.me.name) + (team() ? ' <span class="pill">' + (crew() ? "Crew" : "Team") + "</span>" : "") + "</span>" + av(S.me.name, S.me.avatar, S.me.role, "", S.me.key) + '</button><button class="btn ghost sm" data-a="logout">Log out</button></div></header>') +
       '<div class="wrap' + (hasSide() ? " has-side" + (S.sideOff ? " side-off" : "") + (S.drawer ? " drawer-on" : "") : "") + '">' + (hasSide() ? '<div class="side-bg" data-a="sideTog"></div>' + sidebar() : "") + '<main class="main">' + (S.err ? '<p class="error" style="margin-bottom:12px">' + esc(S.err) + "</p>" : "") + body + "</main></div>" +
-      (S.peopleOpen ? peoplePanel() : "") + (S.bell ? bellPanel() : "") + (S.modal ? renderModal() : "") + (S.lb ? renderLightbox() : "");
+      (S.peopleOpen ? peoplePanel() : "") + (S.bell ? bellPanel() : "") + (S.modal ? renderModal() : "") + (S.lb ? renderLightbox() : "") + (SKIN && S.me ? skBar() + (S.skMore ? skMore() : "") : "");
     restore(snap);
     floaters.forEach(function (el) { root.appendChild(el); });
     Object.keys(kept).forEach(function (q) { var el = root.querySelector(q); if (el) { el.classList.add("still"); el.scrollTop = kept[q]; } });
+    if (SKIN) skPaint();
     if (S.tour) drawTour(0);                      // a redraw wipes the overlay: put it back on the same step, without scrolling
     if (S.tab === "messages" && S.data) setTimeout(markChannelRead, 0);
     // Timeline wider than the screen (phones): keep the scroll position, or start with today in view.
@@ -537,8 +542,13 @@
     };
     var chips = staff() ? '<div class="chips home-chips">' + (S.viewAs ? [] : [["today", "Today", 0]].concat(!S.tt || S.tt.enabled || S.tt.reviewer || S.tt.admin ? [["tt", "Hours", (S.tt && S.tt.office_pending) || 0]] : [])).concat([["projects", "Projects", 0]]).concat([ ["activity", "Activity", unreadAll], ["ls", "Maintenance", 0], ["gr", "Growth", 0], ["ox", "Outreach", (S.ox && S.ox.queue && !S.viewAs ? S.ox.queue.due.length + Math.min(S.ox.queue.ready.length, S.ox.queue.room) : 0)]]).concat(S.me.money ? [["finance", "Finances", 0]] : [], [["team", "Team", 0]], S.viewAs ? [] : [["ask", "Ask AI ✨", 0]]).map(function (o) { return '<button class="chip' + (view === o[0] ? " on" : "") + '" data-a="homeView" data-v="' + o[0] + '">' + o[1] + (o[2] ? ' <span class="count">' + o[2] + "</span>" : "") + "</button>"; }).join("") + "</div>" : "";
     var head = '<div class="section-title" style="margin-top:6px"><div><div class="eyebrow">' + (staff() || (S.me && S.me.labor) ? "Blue Sierra" : "Your projects") + '</div><h2 style="font-size:32px;margin-top:4px">' + (staff() ? ({ today: "Today", tt: "Hours", projects: "Projects", activity: "Activity", ls: "Maintenance", gr: "Growth", ox: "Outreach", finance: "Finances", team: "Team", ask: "Ask AI ✨" }[view] || "Home") : "Welcome, " + esc(first(S.me.name))) + "</h2></div>" +
-      (staff() && view === "projects" ? '<button class="btn" data-a="modal" data-m="project">＋ New project</button>' : "") + "</div>" + chips;
+      (staff() && view === "projects" ? '<button class="btn" data-a="modal" data-m="project">＋ New project</button>' : "") + "</div>" + (SKIN && staff() && SK_DESC[view] ? '<p class="sk-desc">' + SK_DESC[view] + "</p>" : "") + chips;
+    if (SKIN && staff()) head = skHead(view, chips);
     if (!staff() && (lsRoleMe || ttc)) head = head + '<div class="chips home-chips">' + (ttc ? [["tt", ttL() === "es" ? "Horas" : "Hours"]] : []).concat(S.me.labor ? [] : [["projects", "Projects"]], lsRoleMe && !S.me.labor ? [["ls", lsRoleMe === "crew" ? "My route" : "My property"]] : []).map(function (o) { return '<button class="chip' + (view === o[0] ? " on" : "") + '" data-a="homeView" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    if (SKIN && !staff()) {
+      head = '<div class="section-title sk-hd"><div><h2>' + esc(view === "tt" ? (ttL() === "es" ? "Horas" : "Time") : view === "ls" ? (S.me.ls === "crew" ? "My route" : "My property") : skHello()) + "</h2></div></div>";
+      if (view === "projects" && active.length === 1 && !S.skAuto) { S.skAuto = 1; var only1 = active[0].id; setTimeout(function () { if (!S.pid) { var o1 = root.querySelector('[data-a="open"][data-id="' + only1 + '"]'); if (o1) o1.click(); } }, 0); }
+    }
     if (staff() && S.fromToday && view !== "today") head += '<button class="link small td-back" data-a="tdBack">← Back to Today</button>';
     if (view === "tt") return head + ttView();
     if (view === "today" && staff() && !S.viewAs) return head + ttCard() + todayView();
@@ -558,8 +568,8 @@
         stat("To collect", money(t.waiting), t.overdue ? '<span style="color:var(--bad)">' + money(t.overdue) + " overdue</span>" : "Nothing overdue" + (t.held ? " · " + money(t.held) + " retainage held" : "")) + "</div>";
     }
     return head + portfolio + homePins() +
-      (active.length ? '<div class="projects">' + active.map(card).join("") + "</div>" : '<div class="empty">' + (staff() ? "No projects yet. Create the first one." : "There's no project on your account yet. Blue Sierra will add it soon.") + "</div>") +
-      (archived.length ? '<div class="section-title"><h2>Archived</h2></div><div class="projects">' + archived.map(card).join("") + "</div>" : "") +
+      (active.length ? (SKIN && staff() ? skProjTable(active) : '<div class="projects">' + active.map(card).join("") + "</div>") : '<div class="empty">' + (staff() ? "No projects yet. Create the first one." : "There's no project on your account yet. Blue Sierra will add it soon.") + "</div>") +
+      (archived.length ? '<div class="section-title"><h2>Archived</h2></div>' + (SKIN && staff() ? skProjTable(archived) : '<div class="projects">' + archived.map(card).join("") + "</div>") : "") +
       (deleted.length ? '<div class="section-title"><h2>Recently deleted</h2><span class="muted small">Only you see these.</span></div><div class="card" style="display:flex;flex-direction:column;gap:10px">' + deleted.map(function (p) { return '<div class="team-row"><div style="flex:1"><b style="font-weight:500">' + esc(p.name) + '</b><div class="muted small">' + esc([p.client_name, p.city].filter(Boolean).join(" · ")) + '</div></div><button class="btn ghost sm" data-a="restoreProject" data-id="' + esc(p.id) + '">Restore</button><button class="btn ghost sm danger-txt" data-a="modal" data-m="purge" data-id="' + esc(p.id) + '">Delete forever</button></div>'; }).join("") + "</div>" : "");
   }
   /* The job site on the card: map tiles around the property, the gold pin right where it is. The page sends no referrer
@@ -664,7 +674,8 @@
     var list = (S.projects || []).filter(function (p) { return p.status !== "archived" && p.status !== "deleted"; }), unreadAll = list.reduce(function (a, p) { return a + (p.unread || 0); }, 0);
     var item = function (a, label, on, n, extra) { return '<button class="s-item' + (on ? " on" : "") + '" ' + a + ">" + label + (n ? '<span class="count">' + n + "</span>" : "") + "</button>" + (extra || ""); };
     var home = !S.pid;
-    return '<aside class="side" data-lenis-prevent><div class="s-top"><b>Menu</b><button class="icon-btn" data-a="sideTog" aria-label="Hide the sidebar">⟨</button></div>' + (staff() ? item('data-a="homeView" data-v="today"', "Today", home && (S.home || "today") === "today") + item('data-a="homeView" data-v="projects"', "Projects", home && S.home === "projects") + item('data-a="homeView" data-v="activity"', "Activity", home && S.home === "activity", unreadAll) + item('data-a="homeView" data-v="ls"', "Maintenance", home && S.home === "ls") + item('data-a="homeView" data-v="gr"', "Growth", home && S.home === "gr") + item('data-a="homeView" data-v="ox"', "Outreach", home && S.home === "ox") + (S.me.money ? item('data-a="homeView" data-v="finance"', "Finances", home && S.home === "finance") : "") + item('data-a="homeView" data-v="team"', "Team", home && S.home === "team") + (S.viewAs ? "" : item('data-a="homeView" data-v="ask"', "Ask AI ✨", home && S.home === "ask"))
+    if (SKIN) return skRail();
+    return '<aside class="side" data-lenis-prevent>' + '<div class="s-top"><b>Menu</b><button class="icon-btn" data-a="sideTog" aria-label="Hide the sidebar">⟨</button></div>' + (staff() ? item('data-a="homeView" data-v="today"', "Today", home && (S.home || "today") === "today") + item('data-a="homeView" data-v="projects"', "Projects", home && S.home === "projects") + item('data-a="homeView" data-v="activity"', "Activity", home && S.home === "activity", unreadAll) + item('data-a="homeView" data-v="ls"', "Maintenance", home && S.home === "ls") + item('data-a="homeView" data-v="gr"', "Growth", home && S.home === "gr") + item('data-a="homeView" data-v="ox"', "Outreach", home && S.home === "ox") + (S.me.money ? item('data-a="homeView" data-v="finance"', "Finances", home && S.home === "finance") : "") + item('data-a="homeView" data-v="team"', "Team", home && S.home === "team") + (S.viewAs ? "" : item('data-a="homeView" data-v="ask"', "Ask AI ✨", home && S.home === "ask"))
         : item('data-a="home"', "All projects", home && S.home !== "ls") + (S.me && S.me.ls ? item('data-a="homeView" data-v="ls"', S.me.ls === "crew" ? "My route" : "My property", home && S.home === "ls") : "")) +
       '<div class="s-head">Projects</div>' + list.map(function (p) {
         var on = S.pid === p.id, chans = on && S.data ? '<div class="s-chans">' + myChannels().concat(myDms()).map(function (c) { var n = c === S.chan && S.tab === "messages" ? 0 : unreadIn(c); return '<button class="s-chan' + (S.tab === "messages" && S.chan === c ? " on" : "") + '" data-a="sideChan" data-c="' + esc(c) + '">' + esc(chanLabel(c)) + (n ? '<span class="count">' + n + "</span>" : "") + "</button>"; }).join("") + "</div>" : "";
@@ -693,6 +704,7 @@
     if (team() || (d.contacts || []).length) tabs.push(["contacts", "Contacts", 0]);
     if (staff()) tabs.push(["people", "People", 0]);
     var body = { overview: tabOverview, plans: tabPlans, schedule: tabSchedule, updates: tabUpdates, photos: tabPhotos, messages: tabMessages, invoices: tabInvoices, checklist: tabChecklist, costs: (staff() || (crew() && !S.me.labor)) ? tabCosts : tabOverview, money: S.me.money && !S.viewAs ? tabMoney : tabOverview, people: staff() ? tabPeople : tabOverview, contacts: tabContacts }[S.tab] || tabOverview;
+    if (SKIN) return skProject(p, idx, tabs, body);
     return (staff() || (S.projects || []).length > 1 ? '<button class="crumb link" data-a="home">← All projects</button>' : "") +
       '<section class="phead' + (p.lat != null ? " has-map" : "") + '" style="' + (p.lat != null ? "" : bg(p.cover)) + '">' + mapHtml(p) + todayHtml(p) + '<div class="phead-flex"><div><div class="eyebrow">' + esc([p.city, p.phase].filter(Boolean).join(" · ")) + "</div><h1>" + esc(p.name) + "</h1>" +
       (p.summary ? "<p>" + esc(p.summary) + "</p>" : "") + (function () { var cm = contractMath(); return cm.has ? '<div class="phead-money"><span><b>' + money(cm.total) + '</b> contract</span><span><b>' + pctOf(cm.paid, cm.total) + "%</b> paid</span>" + (cm.waiting ? "<span><b>" + money(cm.waiting) + "</b> due</span>" : "") + "</div>" : ""; })() + "</div>" +
@@ -901,7 +913,7 @@
   }
   function reactHtml(m) {
     return '<div class="m-react">' + (m.reactions || []).map(function (r) { return '<button class="rx' + (r.mine ? " on" : "") + '" data-a="react" data-id="' + esc(m.id) + '" data-e="' + esc(r.e) + '" title="' + esc(r.who.join(", ")) + '">' + r.e + " <b>" + r.n + "</b></button>"; }).join("") +
-      '<span class="rx-add"><button class="rx ghost" data-a="rxPick" data-id="' + esc(m.id) + '" aria-label="Add a reaction">☺+</button>' +
+      '<span class="rx-add"><button class="rx ghost" data-a="rxPick" data-id="' + esc(m.id) + '" aria-label="Add a reaction">' + (SKIN ? "+" : "☺+") + '</button>' +
       (S.picker === m.id ? '<span class="rx-pop">' + EMOJI.map(function (e) { return '<button data-a="react" data-id="' + esc(m.id) + '" data-e="' + e + '">' + e + "</button>"; }).join("") + "</span>" : "") + "</span></div>";
   }
   var EV = { invoice: ["receipt", "Invoice"], paid: ["paid", "Payment received"], update: ["camera", "Project update"], change: ["pen", "Change order"], todo: ["todo", "New to-do"], done: ["party", "Done"], date: ["calendar", "New date"], call: ["video", "Video call"], plan: ["ruler", "Plans"] };
@@ -1310,7 +1322,7 @@
       }).join("") + "</div>" : "") : "";
     var caught = !m.fresh.length && !m.nNeeds;
     return '<div class="bell-bg" data-a="bellClose"></div><div class="bell-panel" role="dialog" aria-label="Notifications" data-lenis-prevent>' +
-      '<div class="bp-head"><div><div class="bp-hi">' + esc(hello()) + '</div><div class="muted small">' + (caught ? "Nothing needs you right now." : m.fresh.length ? m.fresh.length + " new since you last looked." : "Here's your day.") + "</div></div>" +
+      '<div class="bp-head"><div><div class="bp-hi">' + esc(SKIN ? "Inbox" : hello()) + '</div><div class="muted small">' + (caught ? "Nothing needs you right now." : m.fresh.length ? m.fresh.length + " new since you last looked." : "Here's your day.") + "</div></div>" +
       '<div class="bp-tools">' + (m.fresh.length || m.old.length ? '<button class="clear-all" data-a="nClearAll">Clear all</button>' : "") + '<button class="icon-btn" data-a="bellClose" aria-label="Close">' + ICON.x + '</button></div></div>' +
       (S.notif == null ? '<div class="bp-load">Checking for news…</div>' : "") +
       (m.fresh.length ? '<div class="bp-sec">New</div><div class="n-list">' + m.fresh.map(row).join("") + "</div>" : "") +
@@ -3192,7 +3204,378 @@
   };
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
-  var BUILD = "20261209190220";
+  /* ================= Plasco skin (Jesús, 12-dic: «Me encanta esa versión de Plasco… que funcione igual») =================
+     Same portal, same data, same buttons: only the look changes. On for a device with ?skin=plasco (off again with ?skin=bs),
+     or for everyone once BSP_SETTINGS.skin = "plasco". The styles live in portal-plasco.css. */
+  var SK_TILES = "9.0G8.0G7.0G6.0G5.0C4.0C3.0C2.0C9.1G8.1G7.1G6.1G5.1C4.1C3.1C2.1C9.2G8.2G1.2C0.2C9.3G8.3G1.3C0.3C9.4G8.4G1.4C0.4C9.5G8.5G1.5G0.5G9.6C8.6C1.6G0.6G9.7C8.7C1.7G0.7G9.8C8.8C1.8G0.8G9.9C8.9C7.9C6.9C5.9C1.9G0.9G9.10C8.10C7.10C6.10C5.10C1.10G0.10G4.11C1.11G0.11G4.12C3.11C3.12C2.11C2.12C1.12G0.12G";
+  var SK_WORDS = ["M130 130.004V29.7039H147.13V38.9239C153.47 31.8639 162.22 28.0039 171.95 28.0039C192.56 28.0039 208.1 44.5139 208.1 66.4139C208.1 88.3139 192.56 104.824 171.95 104.824C162.22 104.824 153.48 100.964 147.13 93.9039V130.004H130ZM168.83 44.5739C156.46 44.5739 147.13 53.9639 147.13 66.4139C147.13 78.8639 156.46 88.2539 168.83 88.2539C181.2 88.2539 190.39 78.8639 190.39 66.4139C190.39 53.9639 181.12 44.5739 168.83 44.5739Z", "M216.781 -0.00012207V103.13H233.911V-0.00012207H216.781Z", "M321.179 80.5637V29.7137H304.049V38.9037C297.829 31.8637 289.129 28.0137 279.369 28.0137C258.759 28.0137 243.219 44.5236 243.219 66.4236C243.219 88.3236 258.759 104.834 279.369 104.834C289.839 104.834 299.049 100.434 305.449 92.4037C307.509 98.1637 312.149 101.694 319.049 102.774L326.189 86.8937C326.269 86.7137 326.149 86.5036 325.949 86.4836C322.899 86.0536 321.179 83.9537 321.179 80.5737V80.5637ZM282.479 88.2637C270.109 88.2637 260.779 78.8736 260.779 66.4236C260.779 53.9736 270.109 44.5737 282.479 44.5737C294.849 44.5737 304.049 53.9636 304.049 66.4236C304.049 78.8836 294.779 88.2637 282.479 88.2637Z", "M393.977 47.6239C387.967 42.8239 382.287 38.2839 380.427 30.2139L380.317 29.7139H361.287L355.227 43.1939L335.757 86.5639L328.507 102.714C328.417 102.914 328.567 103.134 328.777 103.134H346.137L350.707 92.6439C357.747 100.404 368.237 104.834 379.657 104.834C398.007 104.834 409.867 93.1439 409.867 75.0539C409.867 60.3339 401.787 53.8739 393.977 47.6239ZM376.687 88.2639C368.717 88.2639 361.227 84.4839 357.047 78.3839L370.547 47.8839C373.697 52.9639 378.097 56.5539 382.017 59.7539C387.537 64.2639 392.307 68.1539 392.307 74.7639C392.307 82.9639 386.177 88.2639 376.687 88.2639Z", "M455.428 44.5739C464.428 44.5739 472.138 49.8539 474.618 57.7039L474.758 58.1539H492.828L492.698 57.3939C489.668 40.0939 474.348 28.0039 455.428 28.0039C433.048 28.0039 416.168 44.5139 416.168 66.4139C416.168 88.3139 433.048 104.824 455.428 104.824C474.338 104.824 489.668 92.7439 492.698 75.4339L492.828 74.6839H474.758L474.618 75.1339C472.138 82.9839 464.428 88.2639 455.428 88.2639C443.058 88.2639 433.728 78.8739 433.728 66.4139C433.728 53.9539 443.058 44.5739 455.428 44.5739Z", "M538.537 28.0137C516.157 28.0137 499.277 44.5236 499.277 66.4236C499.277 88.3236 516.157 104.834 538.537 104.834C560.917 104.834 577.797 88.3236 577.797 66.4236C577.797 44.5236 560.917 28.0137 538.537 28.0137ZM538.537 88.2637C526.167 88.2637 516.837 78.8736 516.837 66.4136C516.837 53.9536 526.167 44.5737 538.537 44.5737C550.907 44.5737 560.097 53.9636 560.097 66.4136C560.097 78.8636 550.827 88.2637 538.537 88.2637Z", "M577.799 31.6441V29.7041H584.879V31.6441H582.559V39.1841H580.109V31.6441H577.789H577.799ZM586.309 39.1841V29.7041H589.489L592.069 36.2441L594.839 29.7041H597.799V39.1841H595.569V32.7241L592.819 39.1841H591.119L588.459 32.6741V39.1841H586.309Z"];
+  var skLogoCache = "";
+  /* The Plasco lockup, drawn from the same tiles and wordmark as Plasco's own Logo.tsx (10×13 mosaic, cyan + green ramp). */
+  function skPlascoLogo() {
+    if (skLogoCache) return skLogoCache;
+    var p = '<defs><linearGradient id="sk-ramp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#071202"/><stop offset="1" stop-color="#94D818"/></linearGradient></defs>';
+    SK_TILES.replace(/(\d+)\.(\d+)([CG])/g, function (m, c, r, k) {
+      var x = +c * 10, y = +r * 10 + 0.0039, d = "M" + (x + 10) + " " + y + "H" + x + "V" + (y + 10) + "H" + (x + 10) + "V" + y + "Z";
+      p += k === "C" ? '<path d="' + d + '" fill="#1693C0"/>' : '<path d="' + d + '" fill="#071202"/><path d="' + d + '" fill="url(#sk-ramp)"/>';
+      return m;
+    });
+    SK_WORDS.forEach(function (d) { p += '<path d="' + d + '" fill="currentColor"/>'; });
+    return (skLogoCache = '<svg class="sk-plasco" viewBox="0 0 598 130" role="img" aria-label="Plasco">' + p + "</svg>");
+  }
+  function skPowered() { return '<div class="sk-pow">Powered by ' + skPlascoLogo() + "</div>"; }
+  var SK_DESC = { today: "What needs you today, across every job.", tt: "Who's working, where, and the hours to approve.", projects: "Every job, from design to closeout.", activity: "Everything that happened, newest first.",
+    ls: "Maintenance properties, visits and routes.", gr: "Leads, estimates and follow-ups.", ox: "Firms to reach this week and what's due.", finance: "Cash, what we're owed and what we owe.", team: "Who's on the Blue Sierra team and what they can do.", ask: "Ask anything about the jobs, the hours or the money." };
+  /* The projects list as a table, like Plasco's Takeoffs list: a row per job, numbers right-aligned. Same click: open the job. */
+  function skProjTable(list) {
+    return '<div class="card sk-tbl"><table><thead><tr><th>Project</th><th>Phase</th><th>Progress</th><th class="r">Contract</th><th class="r">Balance</th><th>Updated</th><th></th></tr></thead><tbody>' + list.map(function (p) {
+      var mo = p.money || {}, prog = Number(p.progress || 0);
+      var thumb = p.cover ? '<i class="sk-thumb" style="' + bg(p.cover) + '"></i>' : '<i class="sk-thumb sk-none">' + skIco("pin") + "</i>";
+      return '<tr data-a="open" data-id="' + esc(p.id) + '"><td><div class="sk-pn">' + thumb + "<div><b>" + esc(p.name) + "</b>" + (p.unread ? ' <span class="count">' + p.unread + "</span>" : "") + "<small>" + esc([p.client_name, p.city].filter(Boolean).join(" · ")) + "</small></div></div></td>" +
+        '<td><span class="sk-dot sk-ph-' + esc(String(p.phase || "").toLowerCase().replace(/[^a-z]/g, "")) + '"></span>' + esc(p.phase || "") + "</td>" +
+        '<td class="num"><span class="sk-bar"><i style="width:' + Math.max(0, Math.min(100, prog)) + '%"></i></span>' + prog + "%</td>" +
+        '<td class="r num">' + (mo.total ? money(mo.total) + ' <small class="muted">' + pctOf(mo.paid, mo.total) + "% paid</small>" : '<span class="muted">No contract</span>') + "</td>" +
+        '<td class="r num">' + (mo.overdue ? '<span class="pill bad">' + money(mo.overdue) + " overdue</span>" : p.balance ? money(p.balance) + ' <small class="muted">due</small>' : '<span class="muted">$0</span>') + (p.openQuestions ? ' <span class="pill gold">' + p.openQuestions + " question" + (p.openQuestions > 1 ? "s" : "") + "</span>" : "") + "</td>" +
+        '<td class="muted">' + (p.lastUpdate ? day(p.lastUpdate.slice(0, 10)) : "") + '</td><td class="r muted">' + '<svg class="sk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg></td></tr>';
+    }).join("") + "</tbody></table></div>";
+  }
+  /* Plasco uses thin line icons, never emojis: the portal's own labels swap their emojis for icons (what people write is left alone). */
+  var SK_ICONS = {
+    folder: '<path d="M3.5 6.5h6l2 2h9v10h-17z"/>', pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>', wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0-5.6 5.6L4 15v5h5l4.9-4.9a4.5 4.5 0 0 0 5.6-5.6l-2.8 2.8-2.8-.7-.7-2.8z"/>',
+    trend: '<path d="m3.5 17 6-6 4 4 7-7.5"/><path d="M15 7.5h5.5V13"/>', send: '<path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/>', wallet: '<path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17M15.5 15h2"/>',
+    users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.2 19.5c.7-3.3 3-5 5.8-5s5.1 1.7 5.8 5"/><circle cx="16.8" cy="9.3" r="2.6"/><path d="M16.2 14.6c2.4.1 4 1.7 4.6 4.9"/>',
+    help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.1-2.4 3.6M12 17v.01"/>', chev: '<path d="m9.5 6 6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', out: '<path d="M9.5 4.5h-5v15h5M15 8l4 4-4 4M19 12H9"/>', hours: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>', x: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+    spark: '<path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5-2-6.5L3.5 12 10 10z"/>', phone: '<path d="M5 4.5h3.5l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 6 1.5 1.5 0 0 1 5 4.5z"/>',
+    mobile: '<rect x="7" y="3.5" width="10" height="17" rx="1.5"/><path d="M11 17.5h2"/>', mail: '<path d="M3.5 6h17v12h-17z"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+    chat: '<path d="M4 5h16v11H10l-4 3.5V16H4z"/>', pen: '<path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19zM13 7.5l3.5 3.5"/>', pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    file: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>', camera: '<path d="M3.5 7.5h4l1.5-2.5h6l1.5 2.5h4v12h-17z"/><circle cx="12" cy="13" r="3.5"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="9.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', cal: '<path d="M4 5.5h16v14.5H4zM4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    cloud: '<path d="M7 18.5h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18.5z"/>', sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    money: '<path d="M12 3.5v17M16.5 7.5c-.7-1.3-2.3-2-4.5-2-2.6 0-4.3 1.2-4.3 3.1 0 4.5 9 2.4 9 6.9 0 1.9-1.9 3.1-4.7 3.1-2.3 0-4-.8-4.8-2.2"/>',
+    pause: '<path d="M9 5.5v13M15 5.5v13"/>', play: '<path d="M7.5 5v14l11-7z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', flag: '<path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', image: '<path d="M3.5 4.5h17v15h-17z"/><path d="m3.5 16 5-5 4 4 2.5-2.5 5.5 5.5"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>', search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>', ruler: '<path d="m3.5 15.5 12-12 5 5-12 12z"/><path d="m7.5 11.5 2 2M10.5 8.5l2 2M13.5 5.5l2 2"/>',
+    truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>', video: '<path d="M3.5 6.5h12v11h-12zM15.5 10.5l5-3v9l-5-3"/>'
+  };
+  function skIco(n) { return '<svg class="sk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SK_ICONS[n] || "") + "</svg>"; }
+  var SK_EMOJI = { "🎱": "spark", "✨": "spark", "📞": "phone", "☎": "phone", "📱": "mobile", "✉": "mail", "📧": "mail", "📨": "mail", "💬": "chat", "🗨": "chat", "✏": "pen", "✍": "pen", "📝": "pen", "📍": "pin", "🗺": "pin",
+    "📄": "file", "📃": "file", "📎": "link", "🔗": "link", "📷": "camera", "📸": "camera", "🖼": "image", "🔐": "lock", "🔒": "lock", "📅": "cal", "🗓": "cal", "📆": "cal", "🌧": "cloud", "☁": "cloud", "⛅": "cloud", "☀": "sun",
+    "💲": "money", "💵": "money", "💰": "money", "⏸": "pause", "▶": "play", "✅": "check", "✔": "check", "⚑": "flag", "🚩": "flag", "⏰": "clock", "🕐": "clock", "⏱": "clock", "🔔": "bell", "🔎": "search", "🔍": "search", "📐": "ruler", "🚚": "truck", "🎥": "video", "📹": "video",
+    "⚠": "alert", "🎤": "mic", "🛠": "wrench", "🔧": "wrench", "👥": "users", "👷": "users", "🏠": "home", "🏡": "home", "📊": "trend", "📈": "trend", "🧾": "receipt", "📁": "folder", "📂": "folder", "🗂": "folder", "📥": "inbox", "🌙": "moon" };
+  var SK_RE = /(\p{Extended_Pictographic})️?(‍\p{Extended_Pictographic}️?)*/gu;
+  var SK_EDGE_A = /^\s*((?:\p{Extended_Pictographic})️?(?:‍\p{Extended_Pictographic}️?)*)\s+/u, SK_EDGE_Z = /\s+((?:\p{Extended_Pictographic})️?(?:‍\p{Extended_Pictographic}️?)*)\s*$/u;
+  function skStrip(s) { return String(s == null ? "" : s).replace(SK_RE, "").replace(/\s{2,}/g, " ").replace(/^\s+/, ""); }
+  // Where the portal writes its own words; anything people typed (chat, updates, notes, names) is never touched.
+  var SK_UI = ".today,.td-k,.td-h,button,a.btn,.btn,.s-item,.pill,.chip,.eyebrow,h1,h2,h3,h4,label,.empty,.section-title,.hint,th,.tab-title,.muted.small,.stat";
+  var SK_KEEP = ".bubble,.text,.txt,.msg,.n-msg,.post-text,.act-text,.ask-me,.ct-notes,.note,.ann,textarea,input,select,[contenteditable],.who-line b,.avatar,.ph-osm,.sk-keep";
+  var SK_NAV = { today: "home", tt: "hours", projects: "folder", activity: "pulse", ls: "wrench", gr: "trend", ox: "send", finance: "wallet", team: "users", ask: "spark" };
+  function skPhase(ph) { return "sk-ph-" + String(ph || "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function skIni(n) { return String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
+  /* The project page header, Plasco v3: title, one quiet line, the phases; at most two buttons (one cyan). Same buttons, same data. */
+  function skProjHead(p, idx) {
+    var sub = [p.city, p.phase, p.architect_name ? "Architect: " + p.architect_name : ""].filter(Boolean).map(esc).join(" · ");
+    var acts = (S.me.admin && !S.viewAs ? '<button class="btn ghost" data-a="viewAs" data-v="client">' + skIco("eye") + "Client view</button>" : "") +
+      (staff() ? '<button class="btn ghost sk-icon" data-a="modal" data-m="project" data-id="' + esc(p.id) + '" title="Edit project" aria-label="Edit project">' + skIco("pen") + "</button>" : "") +
+      ((staff() || (archWrite() && !S.viewAs)) && S.tab !== "updates" && S.tab !== "photos" ? '<button class="btn sk-primary" data-a="tab" data-t="updates">' + skIco("plus") + "Daily log</button>" : "");
+    return '<section class="phead sk-ph"><div class="phead-flex"><div><h1>' + esc(p.name) + '</h1><p class="sk-sub">' + sub + "</p></div>" +
+      '<div class="ph-right">' + hereNow() + acts + "</div></div></section>" +
+      '<div class="stepper" aria-label="Project phase: ' + esc(p.phase) + '">' + PHASES.map(function (ph, i) { return '<div class="step ' + (i < idx ? "done" : i === idx ? "now" : "") + '"><i></i><span>' + esc(ph) + "</span></div>"; }).join("") + "</div>";
+  }
+  /* ================= v3 (Jesús, 12-dic: «simplifícalo… los avatars ya no entran… que funcione tal cual como foreman.co») =================
+     One system for the portal, app.plasco.ai and the iPhone app: 5 places (Home · Projects · Records · Time · More), one «Ask Plasco»
+     bar with a mic, and a job in 8 tabs. Every button here presses one of the portal's own actions: same data, same permissions. */
+  SK_ICONS.receipt = '<path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>';
+  SK_ICONS.more = '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>';
+  SK_ICONS.mic = '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3"/>';
+  SK_ICONS.user = '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.8 7-5.8s6.2 2 7 5.8"/>';
+  var SK_TITLE = { today: "Home", activity: "Home", tt: "Time", projects: "Projects", finance: "Records", ls: "Maintenance", gr: "Growth", ox: "Outreach", team: "Team", ask: "Ask Plasco" };
+  SK_DESC.tt = "Clock in and out, the week, and the hours to approve."; SK_DESC.finance = "Every contract, invoice and payment, across every job."; SK_DESC.ask = "Ask anything about the jobs, the hours or the money. Nothing changes until you tap «Apply».";
+  delete SK_DESC.today; delete SK_DESC.activity;
+  function skCanAsk() { return staff() && !S.viewAs; }
+  function skView() { return staff() ? (S.home || (S.viewAs ? "projects" : "today")) : S.home || "projects"; }
+  function skTimeOk() { return ttOn() && (staff() ? (!S.tt || S.tt.enabled || S.tt.reviewer || S.tt.admin) : ttCrewUI()); }
+  function skHello() { var h = new Date().getHours(); return (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + ", " + first(S.me.name); }
+  /* The 5 places, by who you are. Crew: Time and Projects. Clients: Projects (and their property). */
+  /* ================= v4 (Jesús, 12-dic: «que se parezca mucho a Plasco AI… sin emojis… quitar lo que tenga redundancy… dark mode… el check-in
+     súper minimalista») — the shell is Plasco's: a 64 px icon rail, a 48 px bar (search · mic · you), Inbox holds the one count. ================= */
+  SK_ICONS.inbox = '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h3l3 3h4l3-3h3"/>';
+  SK_ICONS.sidebar = '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 4v16"/>';
+  SK_ICONS.news = '<path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5-2-6.5L3.5 12 10 10z"/>';
+  SK_ICONS.alert = '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4M12 17v.01"/>';
+  SK_ICONS.moon = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+  var SK_FILL = { home: '<path d="M12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 .7 1.7h1v6a3 3 0 0 0 3 3h2v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6h2a3 3 0 0 0 3-3v-6h1a1 1 0 0 0 .7-1.7z"/>',
+    folder: '<path d="M9 3a1 1 0 0 1 .7.3L12.4 6H19a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/>',
+    hours: '<path d="M17 3.34A10 10 0 1 1 2 12l.005-.324A10 10 0 0 1 17 3.34M12 6a1 1 0 0 0-1 1v5l.009.131a1 1 0 0 0 .284.576l3 3 .094.083a1 1 0 0 0 1.32-1.497L13 11.585V7l-.007-.117A1 1 0 0 0 12 6"/>',
+    inbox: '<path d="M18 3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm1 11h-1.6l-2.7 2.7a1 1 0 0 1-.7.3h-4a1 1 0 0 1-.7-.3L6.6 14H5v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z"/>' };
+  function skIcoOn(n, on) { return on && SK_FILL[n] ? '<svg class="sk-i sk-f" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + SK_FILL[n] + "</svg>" : skIco(n); }
+  var SK_MARK = '<svg class="logo sk-mark" viewBox="0 0 80 33" fill="currentColor" aria-label="Blue Sierra">' + (LOGO.match(/<path d="M(13\.2566|56\.0472)[^>]*>/g) || []).join("") + "</svg>";
+  /* The view you are really on. Crew with no other choice land on Time (the bottom bar used to light up «Projects» there). */
+  function skEffView() {
+    if (staff()) return S.home || (S.viewAs ? "projects" : "today");
+    var crewClock = ttCrewUI() && ttOn() && (!S.tt || S.tt.enabled);
+    if (crewClock && (!S.home || S.me.labor)) return "tt";
+    if (S.home === "tt" && ttOn()) return "tt";
+    return S.home || (S.me.ls && !(S.projects || []).length ? "ls" : "projects");
+  }
+  function skInboxN() { try { return notifModel().fresh.length; } catch (e) { return 0; } }
+  function skNewsItems() {
+    if (!S.me || !staff() || S.viewAs || !WHATS_NEW.length) return [];
+    var seen = ""; try { seen = localStorage.getItem(newsKey()) || ""; } catch (e) {}
+    return WHATS_NEW.filter(function (n) { return n.id > seen; });
+  }
+  /* The places, by who you are. Home carries no count: the one count lives on Inbox. */
+  function skPlaces() {
+    var v = S.pid ? "projects" : skEffView(), out = [];
+    if (staff()) {
+      if (!S.viewAs) out.push({ t: "Home", ic: "home", a: 'data-a="homeView" data-v="today"', on: !S.pid && (v === "today" || v === "activity") });
+      out.push({ t: "Inbox", ic: "inbox", a: 'data-a="bell"', on: !!S.bell, n: skInboxN(), k: "inbox" });
+      out.push({ t: "Projects", ic: "folder", a: 'data-a="homeView" data-v="projects"', on: v === "projects" && !S.bell });
+      if (S.me.money && !S.viewAs) out.push({ t: "Records", ic: "receipt", a: 'data-a="homeView" data-v="finance"', on: v === "finance", div: 1 });
+      if (skTimeOk()) out.push({ t: "Time", ic: "hours", a: 'data-a="homeView" data-v="tt"', on: v === "tt", n: (S.tt && S.tt.office_pending) || 0, k: "time", div: !(S.me.money && !S.viewAs) });
+    } else {
+      if (skTimeOk()) out.push({ t: "Time", ic: "hours", a: 'data-a="homeView" data-v="tt"', on: v === "tt" && !S.pid });
+      var mine = (S.projects || []).filter(function (p) { return p.status !== "archived" && p.status !== "deleted"; });
+      if (!S.me.labor) out.push({ t: "Projects", ic: "folder", a: mine.length === 1 ? 'data-a="open" data-id="' + esc(mine[0].id) + '"' : 'data-a="home"', on: !!S.pid || v === "projects" });
+      if (S.me.ls && !S.me.labor) out.push({ t: S.me.ls === "crew" ? "My route" : "My property", ic: "wrench", a: 'data-a="homeView" data-v="ls"', on: v === "ls" && !S.pid });
+      if (!S.me.labor) out.push({ t: "Inbox", ic: "inbox", a: 'data-a="bell"', on: !!S.bell, n: skInboxN(), k: "inbox" });
+    }
+    return out;
+  }
+  function skNum(n) { return n ? '<span class="sk-n">' + (n > 99 ? "99+" : n) + "</span>" : ""; }
+  function skMoreOn() { return !S.pid && staff() && /^(ls|gr|ox|team|ask)$/.test(skEffView()); }
+  function skWide() { try { return localStorage.getItem("bsp-sk-wide") === "1"; } catch (e) { return false; } }
+  /* Desk: 64 px of icons, the name on hover; «[» opens it to 224 px with names, like Plasco. */
+  function skRail() {
+    var it = function (x) { return (x.div ? '<i class="sk-div"></i>' : "") + '<button class="s-item sk-r' + (x.on ? " on" : "") + '" ' + x.a + ' data-tip="' + esc(x.t) + '" aria-label="' + esc(x.t) + '"><span class="sk-ni">' + skIcoOn(x.ic, x.on) + skNum(x.n) + '</span><span class="sk-rl">' + esc(x.t) + "</span></button>"; };
+    var news = skNewsItems().length;
+    return '<aside class="side sk-rail' + (skWide() ? " wide" : "") + '" data-lenis-prevent>' + skPlaces().map(it).join("") +
+      (staff() ? it({ t: "More", ic: "more", a: 'data-a="skMore"', on: skMoreOn() || S.skMore }) : "") +
+      '<div class="sk-rail-end">' + (news ? it({ t: "What's new", ic: "news", a: 'data-a="skNews"' }).replace('</span><span class="sk-rl">', '<i class="sk-ndot"></i></span><span class="sk-rl">') : "") +
+      it({ t: skWide() ? "Collapse" : "Expand", ic: "sidebar", a: 'data-a="skWide"' }) + "</div></aside>";
+  }
+  /* The bar: the mark · where you are (only inside a job) · search, the mic, you. Nothing else. */
+  function skTop() {
+    var crumb = "";
+    if (S.pid) { var pr = (S.data && S.data.project) || (S.projects || []).find(function (x) { return x.id === S.pid; }) || {};
+      crumb = (staff() || (S.projects || []).length > 1 ? '<button class="sk-cr" ' + (staff() ? 'data-a="homeView" data-v="projects"' : 'data-a="home"') + ">Projects</button><i>/</i>" : "") + "<b>" + esc(pr.name || "") + "</b>"; }
+    var n = skInboxN();
+    return '<header class="topbar sk-top"><div class="brand">' + SK_MARK + '</div><nav class="sk-crumb" aria-label="You are here">' + crumb + "</nav>" +
+      '<div class="who"><button class="sk-tb" data-a="skFind" title="Search (⌘K)" aria-label="Search">' + skIco("search") + "</button>" +
+      (S.me && !S.me.labor ? '<button class="sk-tb sk-tb-inbox" data-a="bell" aria-label="Inbox' + (n ? ", " + n + " new" : "") + '">' + skIco("inbox") + skNum(n) + "</button>" : "") +
+      '<button class="sk-mic sk-round" data-a="skMic" title="' + (skCanAsk() ? "Talk to Plasco" : "Search by voice") + '" aria-label="' + (skCanAsk() ? "Talk to Plasco" : "Search by voice") + '">' + skIco("mic") + "</button>" +
+      '<button class="me-btn sk-mebtn" data-a="skMore" title="' + esc(S.me.name) + '" aria-label="Your account"><span class="sk-ini sk-round">' + esc(skIni(S.me.name)) + "</span></button></div></header>";
+  }
+  /* Phone: the places in a floating bar; More last. The mic is up top, next to search. */
+  function skBar() {
+    var pl = skPlaces().filter(function (x) { return x.k !== "inbox"; });
+    var b = function (x) { return '<button class="sk-b sk-round' + (x.on ? " on" : "") + '" ' + x.a + ">" + skIcoOn(x.ic, x.on) + skNum(x.n) + "<span>" + esc(x.t) + "</span></button>"; };
+    return '<nav class="sk-tabbar sk-round" aria-label="Menu">' + pl.map(b).join("") + b({ t: "More", ic: "more", a: 'data-a="skMore"', on: S.skMore || skMoreOn() }) + "</nav>";
+  }
+  function skTheme() { try { return localStorage.getItem("bsp-theme") || "auto"; } catch (e) { return "auto"; } }
+  function skThemeApply() {
+    if (!SKIN) return; var t = skTheme(), dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme", dark ? "dark" : "light"); document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  }
+  /* More: the rest of the places, then your account. Same buttons the old menu had, plus Appearance. */
+  function skMore() {
+    var v = S.pid ? "" : skEffView(), it = [], row = function (a, ic, t, on, cls, n) { return '<button class="' + (on ? "on " : "") + (cls || "") + '" ' + a + ">" + skIco(ic) + "<span>" + esc(t) + "</span>" + (n ? skNum(n) : "") + "</button>"; };
+    if (staff()) {
+      it.push(row('data-a="homeView" data-v="activity"', "pulse", "Activity", v === "activity"));
+      [["ls", "Maintenance", "wrench"], ["gr", "Growth", "trend"], ["ox", "Outreach", "send"], ["team", "Team", "users"]].forEach(function (x) { if (S.viewAs && (x[0] === "gr" || x[0] === "ox")) return; it.push(row('data-a="homeView" data-v="' + x[0] + '"', x[2], x[1], v === x[0])); });
+      it.push(row('data-a="chatDock"', "chat", "Messages, all jobs"));
+      if (skCanAsk()) it.push(row('data-a="homeView" data-v="ask"', "spark", "Ask Plasco (full page)", v === "ask"));
+      if (S.me.admin && !S.viewAs) it.push(row('data-a="modal" data-m="viewAs"', "eye", "Preview as client, architect or crew"));
+      var nw = skNewsItems().length; if (nw) it.push(row('data-a="skNews"', "news", "What's new", false, "", nw));
+      it.push("<hr>");
+    }
+    var th = skTheme();
+    it.push('<div class="sk-theme"><span>' + skIco("moon") + "Appearance</span><div class=\"sk-seg\">" + [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(function (o) { return '<button data-a="skTheme" data-v="' + o[0] + '" class="' + (th === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>");
+    it.push(row('data-a="modal" data-m="profile"', "user", "Profile and settings"), row('data-a="tour"', "help", "Take the tour"), row('data-a="helpOpen"', "flag", "Send feedback"), row('data-a="logout"', "out", "Log out"));
+    return '<div class="sk-more-bg" data-a="skMore"></div><div class="sk-more' + (S.skMoreTop ? " top" : "") + '" role="menu"><div class="sk-more-h"><span class="sk-ini sk-round">' + esc(skIni(S.me.name)) + "</span><div><b>" + esc(S.me.name) + "</b><small>" + esc(staff() ? (S.me.admin ? "Admin" : "Team") : crew() ? "Field crew" : roleName(S.me.role)) + "</small></div></div>" + it.join("") +
+      '<div class="sk-more-pow">' + skPowered() + "</div></div>";
+  }
+  /* Home header: hello, Today | Activity, and the cyan «New project» on Projects. The old chip row stays hidden (⌘K reads it). */
+  function skHead(view, chips) {
+    var home = view === "today" || view === "activity";
+    return '<div class="section-title sk-hd"><div><h2>' + esc(home ? skHello() : SK_TITLE[view] || "Home") + "</h2>" + (SK_DESC[view] ? '<p class="sk-desc">' + SK_DESC[view] + "</p>" : "") + "</div>" +
+      (view === "projects" && !S.viewAs ? '<button class="btn sk-primary" data-a="modal" data-m="project">' + skIco("plus") + "New project</button>" : "") + "</div>" +
+      (home && !S.viewAs ? '<div class="sk-seg" role="tablist"><button data-a="homeView" data-v="today" class="' + (view === "today" ? "on" : "") + '">Today</button><button data-a="homeView" data-v="activity" class="' + (view === "activity" ? "on" : "") + '">Activity</button></div>' : "") + chips;
+  }
+  /* A job in 8 tabs, like Foreman. Tabs that held the same kind of thing live together; a small row inside picks between them. */
+  var SK_GROUPS = [["Dashboard", ["overview"]], ["Budget", ["invoices", "costs", "money"]], ["Schedule", ["schedule"]], ["Daily Logs", ["updates", "photos"]], ["Messages", ["messages"]], ["Tasks", ["checklist"]], ["Files", ["plans"]], ["People", ["contacts", "people"]]];
+  var SK_SUB = { costs: "Costs", money: "Cash", updates: "Updates", photos: "Photos", contacts: "Contacts", people: "Access" };
+  function skProject(p, idx, tabs, body) {
+    var have = {}; tabs.forEach(function (t) { have[t[0]] = t; });
+    var cur = have[S.tab] ? S.tab : "overview";
+    var groups = SK_GROUPS.map(function (g) { return { t: g[0], m: g[1].filter(function (k) { return have[k]; }) }; }).filter(function (g) { return g.m.length; });
+    var nav = '<nav class="tabs sk-tabs8">' + groups.map(function (g) {
+      var on = g.m.indexOf(cur) > -1, n = g.m.reduce(function (a, k) { return a + (have[k][2] || 0); }, 0);
+      return '<button data-a="tab" data-t="' + (on ? cur : g.m[0]) + '" class="' + (on ? "on" : "") + '">' + g.t + (n ? '<span class="count">' + n + "</span>" : "") + "</button>";
+    }).join("") + "</nav>";
+    var g = groups.filter(function (x) { return x.m.indexOf(cur) > -1; })[0];
+    var sub = g && g.m.length > 1 ? '<div class="sk-seg sk-subtabs">' + g.m.map(function (k) { return '<button data-a="tab" data-t="' + k + '" class="' + (k === cur ? "on" : "") + '">' + esc(SK_SUB[k] || skStrip(have[k][1])) + (have[k][2] ? '<span class="count">' + have[k][2] + "</span>" : "") + "</button>"; }).join("") + "</div>" : "";
+    var dash = cur === "overview" ? '<div class="sk-day">' + todayHtml(p) + "</div>" + (p.summary ? '<p class="sk-sum">' + esc(p.summary) + "</p>" : "") : "";
+    return skProjHead(p, idx) + nav + sub + dash + body();
+  }
+  /* The mic: office → Ask Plasco listens (same as the iPhone app); everyone else → search, by voice. */
+  function skMic() {
+    if (skCanAsk()) { askEnsure(); askOpenSet(true); if (askMicOk() && !S.askRec) askMic(); return; }
+    skFind(); var SR = window.SpeechRecognition || window.webkitSpeechRecognition, inp = document.querySelector(".sk-pal input"); if (!SR || !inp) return;
+    var rec = new SR(); rec.lang = "en-US"; rec.interimResults = true;
+    rec.onresult = function (e) { var s = ""; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; inp.value = s; inp.dispatchEvent(new Event("input")); };
+    try { rec.start(); } catch (e) {}
+  }
+  function skChrome() {
+    root.querySelectorAll('.section-title [data-m="project"]:not([data-id])').forEach(function (b) { b.classList.add("sk-primary"); });
+  }
+  /* ⌘K: jump to any view or job. It only presses the same buttons the menu has. */
+  function skFind() {
+    if (document.querySelector(".sk-pal")) return;
+    var items = [];
+    root.querySelectorAll('.side [data-a="homeView"], .home-chips [data-a="homeView"]').forEach(function (b) { var v = b.dataset.v; if (!items.some(function (x) { return x.v === v; })) items.push({ v: v, t: SK_TITLE[v] && v !== "today" && v !== "activity" ? SK_TITLE[v] : skStrip(b.textContent).replace(/\d+$/, "").trim(), ic: SK_NAV[v] || "chev", sel: '[data-a="homeView"][data-v="' + v + '"]' }); });
+    (S.projects || []).filter(function (p) { return p.status !== "deleted"; }).forEach(function (p) { items.push({ id: p.id, t: p.name, s: [p.client_name, p.city, p.phase].filter(Boolean).join(" · "), ic: "folder" }); });
+    var pal = document.createElement("div"); pal.className = "sk-pal"; pal.innerHTML = '<div class="sk-pal-box" role="dialog" aria-label="Search"><label>' + skIco("search") + '<input type="text" placeholder="' + (skCanAsk() ? "Ask Plasco, or search jobs and pages" : "Search jobs and pages") + '" autocomplete="off"></label><div class="sk-pal-list"></div></div>';
+    document.body.appendChild(pal);
+    var inp = pal.querySelector("input"), list = pal.querySelector(".sk-pal-list"), shown = [], cur = 0;
+    function close() { pal.remove(); document.removeEventListener("keydown", key, true); }
+    function pick(x) {
+      close(); if (!x) return;
+      if (x.ask) { askEnsure(); askOpenSet(true); askSend(x.ask); return; }
+      if (x.sel) { var b = root.querySelector(x.sel); if (b) b.click(); return; }
+      var o = root.querySelector('[data-a="open"][data-id="' + x.id + '"]');
+      if (o) o.click(); else { var tmp = document.createElement("button"); tmp.dataset.a = "open"; tmp.dataset.id = x.id; tmp.style.display = "none"; root.appendChild(tmp); tmp.click(); tmp.remove(); }
+    }
+    function draw() {
+      var q = inp.value.trim().toLowerCase();
+      shown = items.filter(function (x) { return !q || (x.t + " " + (x.s || "")).toLowerCase().indexOf(q) > -1; }).slice(0, 12);
+      if (q && skCanAsk()) { var ak = { ask: inp.value.trim(), t: "Ask Plasco", s: "«" + inp.value.trim() + "»", ic: "spark" }; if (shown.length) shown.push(ak); else shown.unshift(ak); }
+      cur = Math.min(cur, Math.max(0, shown.length - 1));
+      list.innerHTML = shown.length ? shown.map(function (x, i) { return '<button class="' + (i === cur ? "on" : "") + '" data-i="' + i + '">' + skIco(x.ic) + "<b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</button>"; }).join("") : '<p class="sk-pal-none">Nothing matches.</p>';
+    }
+    function key(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % Math.max(1, shown.length); draw(); }
+      else if (e.key === "Enter") { e.preventDefault(); pick(shown[cur]); }
+    }
+    inp.addEventListener("input", function () { cur = 0; draw(); });
+    list.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) pick(shown[+b.dataset.i]); });
+    pal.addEventListener("mousedown", function (e) { if (e.target === pal) close(); });
+    document.addEventListener("keydown", key, true);
+    draw(); inp.focus();
+  }
+  if (SKIN) {
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-a]"); if (!b) return;
+      var a = b.dataset.a;
+      if (/^sk(Wide|Theme|News|Rec|ClkDone)$/.test(a)) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (a === "skWide") { try { localStorage.setItem("bsp-sk-wide", skWide() ? "0" : "1"); } catch (x) {} }
+        if (a === "skTheme") { try { localStorage.setItem("bsp-theme", b.dataset.v); } catch (x) {} skThemeApply(); }
+        if (a === "skNews") { S.skMore = false; var nw = skNewsItems(); if (nw.length) S.modal = { type: "lsxNews", items: nw.slice(0, 3) }; }
+        if (a === "skRec") S.skRec = !S.skRec;
+        if (a === "skClkDone") S.skSheetDone = S.ttLast && S.ttLast.at;
+        return keepScroll(render);
+      }
+      if (a === "skFind" || a === "skMic" || a === "skMore") { e.preventDefault(); e.stopImmediatePropagation(); if (a === "skFind") { S.skMore = false; return skFind(); } if (a === "skMic") { S.skMore = false; return skMic(); } S.skMore = !S.skMore; S.skMoreTop = !!b.closest(".topbar"); return keepScroll(render); }
+      if (S.skMore && (b.closest(".sk-more") || b.closest(".sk-tabbar") || b.closest(".sk-rail"))) { S.skMore = false; setTimeout(function () { if (!S.skMore) root.querySelectorAll(".sk-more,.sk-more-bg").forEach(function (n) { n.remove(); }); }, 0); }
+    }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.skMore) { S.skMore = false; keepScroll(render); } });
+    document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K") && S.me) { e.preventDefault(); skFind(); } });
+    skThemeApply(); try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", skThemeApply); } catch (e) {}
+    // things drawn after the page (the weather, the tour, live updates) get the same clean-up; the ticking clocks are left alone
+    var skMo = 0, skTick = "[data-sk-since],[data-sk-now],[data-tt-since],[data-tts-clock]";
+    new MutationObserver(function (recs) {
+      if (skMo || recs.every(function (r) { var t = r.target; return t.nodeType === 1 ? t.matches(skTick) : t.parentElement && t.parentElement.matches(skTick); })) return;
+      skMo = requestAnimationFrame(function () { skMo = 0; skPaint(); });
+    }).observe(root, { childList: true, subtree: true, characterData: true });
+  }
+  /* v4 Today: one row per thing that needs you. The whole row opens it; «…» holds owner, snooze, note and place. Same actions as before. */
+  function skTdCard(x, i) {
+    var st = S.td.staff || [], dot = x.priority === 1 ? "bad" : x.priority === 2 ? "warn" : "";
+    var when = x.snooze_until ? "Snoozed to " + x.snooze_until : x.due ? (x.due === S.td.today ? "Today" : x.due) : (TD_PRI[x.priority] || [])[0] || "";
+    var sub = [TD_AREA[x.area] || x.area, x.sub].filter(Boolean).join(" · ");
+    var menu = '<label class="td-own"><span>Owner</span><select data-td-owner="' + i + '"><option value="">' + (x.owner ? "Unassign" : "No owner yet") + "</option>" + st.map(function (p) { return '<option value="' + esc(p.email) + '"' + (p.email === x.owner ? " selected" : "") + ">" + esc(p.email === S.td.me ? "Me (" + first(p.name) + ")" : p.name) + "</option>"; }).join("") + "</select></label>" +
+      (x.snooze_until ? '<button data-a="tdSnooze" data-i="' + i + '" data-d="">' + skIco("clock") + "Undo snooze</button>" : '<button data-a="tdSnooze" data-i="' + i + '" data-d="1">' + skIco("clock") + 'Tomorrow</button><button data-a="tdSnooze" data-i="' + i + '" data-d="7">' + skIco("cal") + "Next week</button>") +
+      '<button data-a="tdNote" data-i="' + i + '">' + skIco("pen") + (x.note ? "Edit note" : "Add a note") + "</button>" +
+      (S.me && S.me.admin && !S.viewAs && x.link && x.link.case_id ? '<button data-a="ttVPlace" data-case="' + esc(x.link.case_id) + '" data-emp="' + esc(x.link.emp || "") + '" data-name="' + esc((x.title || "").split(" · ").pop()) + '" data-place="">' + skIco("pin") + "Change place</button>" : "");
+    return '<div class="sk-td"><button class="sk-td-main" data-a="tdOpen" data-i="' + i + '"><i class="sk-dot ' + dot + '"></i><span class="sk-td-tx"><b class="td-t">' + esc(x.title) + "</b><small>" + esc(sub) + "</small>" +
+      (x.next ? '<small class="sk-td-next">Next: ' + esc(x.next) + "</small>" : "") + (x.note ? '<small class="sk-td-note sk-keep">Note: ' + esc(x.note) + (x.state_by ? " · " + esc(x.state_by) : "") + "</small>" : "") + "</span>" +
+      '<span class="sk-td-when' + (x.priority === 1 ? " bad" : "") + '">' + esc(when) + (x.authority ? "<em>Needs Jesús</em>" : "") + (x.owner ? "" : "<em>No owner</em>") + "</span></button>" +
+      '<details class="sk-td-more"><summary aria-label="Owner, snooze and note" title="Owner, snooze and note">' + skIco("more") + '</summary><div class="sk-td-menu">' + menu + "</div></details></div>";
+  }
+  function skToday(r, list, all, n, f) {
+    return lunchCard() + '<div class="sk-td-bar"><span class="sk-sec">Needs you</span><div class="sk-seg">' + [["mine", "Mine"], ["all", "All"]].map(function (o) { return '<button data-a="tdF" data-v="' + o[0] + '" class="' + (f === o[0] ? "on" : "") + '">' + o[1] + '<span class="count">' + n(o[0]) + "</span></button>"; }).join("") + "</div></div>" +
+      (list.length ? '<div class="sk-td-list">' + list.map(skTdCard).join("") + "</div>" : '<div class="empty">' + (all.length ? "Nothing here. Try «All»." : "Nothing waiting right now.") + "</div>") +
+      (r.snoozed || S.tdShowSn ? '<button class="link small sk-sn" data-a="tdSn">' + (S.tdShowSn ? "Hide snoozed" : "Show " + r.snoozed + " snoozed") + "</button>" : "") +
+      '<div class="sk-ready">' + tdReadyCard() + "</div>";
+  }
+  /* v4 crew clock: the same portal (iPhone app and Plasco Takeoff copy it). One tap in, one tap out; nothing else to read. Same actions, same data. */
+  function skYmd(x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+  function skWeekMin() {
+    var t = S.tt || {}, d = new Date(), mon = skYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))), m = 0;
+    (t.recent || []).forEach(function (r) { if (r.day >= mon && r.paid_min) m += r.paid_min; });
+    if (t.mode && t.mode !== "off" && t.shift && t.shift.start) m += Math.max(0, (Date.now() - new Date(t.shift.start)) / 6e4);
+    return m;
+  }
+  function skHms(start) { var s = Math.max(0, Math.floor((Date.now() - new Date(start)) / 1000)); return Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+  function skNowParts() { var s = ttHm(new Date().toISOString()), i = s.lastIndexOf(" "); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, ""]; }
+  setInterval(function () {
+    if (!SKIN) return;
+    document.querySelectorAll("[data-sk-since]").forEach(function (el) { el.textContent = skHms(el.dataset.skSince); });
+    var np = skNowParts(); document.querySelectorAll("[data-sk-now]").forEach(function (el) { if (el.textContent !== np[0]) el.textContent = np[0]; });
+  }, 1000);
+  function skClock() {
+    var t = S.tt, m = t.mode || "off", sh = t.shift, es = ttL() === "es", busy = S.ttWorking, places = ttPlaces(), working = m !== "off", preview = !!t.preview;
+    if (S.ttsPick == null || !places.some(function (o) { return o.ref_type + "|" + o.ref_id === S.ttsPick; })) S.ttsPick = ttPickDefault(places);
+    var date = '<div class="sk-clk-date">' + esc(new Date().toLocaleDateString(es ? "es-US" : "en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })) + "</div>";
+    var q = ttQ().length, s = S.ttSync, sync = q || (s && (s.st === "err" || s.st === "warn")) ? '<div class="tt-foot">' + ttSyncLine() + "</div>" : "";
+    if (t.stale && !t.stale.asked && S.ttStaleSkip !== t.stale.shift_id && !preview) return '<div class="sk-clk">' + date + ttStaleHtml(t.stale) + sync + "</div>";
+    var curK = working && sh && sh.job ? sh.job.ref_type + "|" + sh.job.ref_id : S.ttsPick, cur = ttPlaceObj(curK) || (working && sh && sh.job ? { name: sh.job.ref_name } : null);
+    var jobRow = function (act, open) { return '<div class="sk-job">' + skIco("pin") + '<div class="sk-job-t"><b>' + esc(cur.name) + "</b>" + (cur.sub && cur.sub !== cur.name ? "<small>" + esc(cur.sub) + "</small>" : "") + '</div><button class="sk-link" data-a="' + act + '">' + (open ? (es ? "Cerrar" : "Close") : (es ? "Cambiar" : "Change")) + "</button></div>"; };
+    var job;
+    if (working) job = (cur ? jobRow("ttsChange", S.ttsChange) : "") + (S.ttsChange ? '<div class="tts-q">' + tx("tap_new") + "</div>" + ttTiles(places, "ttsSwitch", curK) : "");
+    else if (cur && !S.ttsPlaceOpen) job = jobRow("ttsPlaceOpen", false);
+    else job = '<div class="tts-q">' + (es ? "¿Dónde vas a trabajar?" : "Where are you working?") + "</div>" + ttTiles(places, "ttsPlace", S.ttsPick);
+    var p = t.presence || {}, off = (S.ttPres && S.ttPres.loc_off) || p.loc_off;
+    var notes = (preview ? '<p class="sk-note">' + (es ? "Vista previa: así lo ve el trabajador. No se guarda nada." : "Preview: this is what the worker sees. Nothing is saved.") + "</p>" : "") +
+      (working && p.status === "queued" ? '<p class="sk-note">' + (es ? "Guardado en tu teléfono. Se envía cuando vuelva la señal." : "Saved on your phone. It goes out when the signal is back.") + "</p>" : "") +
+      (working && off ? '<p class="tts-locoff">' + (es ? "Activa la ubicación de tu teléfono para marcar. iPhone: Ajustes › Privacidad › Localización › Safari: \"Al usar la app\"." : "Turn on your phone's location to clock. iPhone: Settings › Privacy › Location Services › Safari: \"While Using\".") + "</p>" : "") + ttForgotHtml();
+    var np = skNowParts();
+    var big = working && sh && sh.start ? '<div class="sk-big"><div class="sk-on"><i class="sk-round"></i>' + (es ? "Trabajando" : "On the clock") + '</div><div class="sk-ctime" data-sk-since="' + esc(sh.start) + '">' + skHms(sh.start) + '</div><div class="sk-csub">' + (es ? "Desde las " : "Since ") + ttHm(sh.start) + "</div></div>"
+      : '<div class="sk-big"><div class="sk-ctime" data-sk-now>' + esc(np[0]) + '</div><div class="sk-csub">' + esc(np[1]) + "</div></div>";
+    var ok = working || !!S.ttsPick, kind = working ? "out" : "in";
+    var go = '<button class="sk-go ' + kind + '" data-a="ttsGo" data-k="' + kind + '"' + (busy || !ok ? " disabled" : "") + ">" + (busy ? esc(S.ttSync && S.ttSync.st === "locating" ? (es ? "Buscando tu ubicación…" : "Finding your location…") : tx("saving")) : working ? (es ? "Salida" : "Check out") : skIco("clock") + (es ? "Entrada" : "Check in")) + "</button>";
+    var wk = '<button class="sk-wk" data-a="skRec" aria-expanded="' + !!S.skRec + '">' + (es ? "Esta semana" : "This week") + " · <b>" + ttDur(skWeekMin()) + "</b></button>";
+    var rec = S.skRec ? '<div class="sk-rec">' + ttRecentHtml() + ttMissLink() + "</div>" : "";
+    var L0 = S.ttLast, sheet = "";
+    if (L0 && !working && S.skSheetDone !== L0.at) {
+      if (L0.ask) sheet = '<div class="sk-scrim"></div><div class="sk-sheet" role="dialog" aria-label="' + (es ? "Tu día" : "Your day") + '"><i class="sk-grab sk-round"></i><h3>' + ttDur(L0.min) + (es ? " hoy" : " today") + "</h3><p>" + (cur ? esc(cur.name) + " · " : "") + (es ? "Salida " : "Checked out ") + ttHm(L0.at) + "</p>" + ttMealBox() +
+        (L0.answered ? '<button class="sk-go in" data-a="skClkDone">' + (es ? "Listo" : "Done") + "</button>" : "") + "</div>";
+      else if (S.skToasted !== L0.at) { S.skToasted = L0.at; S.skSheetDone = L0.at; setTimeout(function () { toast((es ? "Salida guardada · hoy " : "Checked out · today ") + ttDur(L0.min)); }, 0); }
+    }
+    if (working && sh && sh.start && S.skInToast !== sh.start && Date.now() - new Date(sh.start) < 90000) { S.skInToast = sh.start; setTimeout(function () { toast((es ? "Entrada guardada · " : "Checked in · ") + ttHm(sh.start)); }, 0); }
+    return '<div class="sk-clk' + (working ? " on" : "") + '">' + date + job + notes + big + go + wk + rec + ttCloseCrewLink() + sync + "</div>" + sheet;
+  }
+  function skPaint() {
+    if (!SKIN) return;
+    skChrome();
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), hits = [], n;
+    while ((n = w.nextNode())) { SK_RE.lastIndex = 0; if (SK_RE.test(n.nodeValue)) hits.push(n); }
+    hits.forEach(function (t) {
+      var el = t.parentNode; if (!el || !el.closest || el.closest(SK_KEEP)) return;
+      var only = !t.nodeValue.replace(SK_RE, "").trim();      // a lone emoji is the portal's own little icon, never someone's words
+      var ico = function (m) { var k = SK_EMOJI[m.replace(/️/g, "")]; return k ? skIco(k) : ""; }, v = esc(t.nodeValue), html;
+      if (only || el.closest(SK_UI)) html = v.replace(SK_RE, ico).replace(/^\s+/, "");
+      else {                                                   // elsewhere only the portal's own habit: an emoji before or after a label
+        html = v.replace(SK_EDGE_A, function (m, e) { return ico(e); }).replace(SK_EDGE_Z, function (m, e) { return " " + ico(e); });
+        if (html === v) return;
+      }
+      var span = document.createElement("span"); span.className = "sk-t"; span.innerHTML = html;
+      el.replaceChild(span, t);
+    });
+  }
+  var BUILD = "20261212180951";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3590,7 +3973,7 @@
     if (!ASKF) {
       ASKF = document.createElement("div"); ASKF.id = "bsp-ask";
       ASKF.innerHTML = '<button class="ak-bubble" data-a="ttsAskOpen" aria-label="Ask AI" title="Ask AI: ask a question or request a change (type or talk)">✨</button>' +
-        '<section class="ak-panel" aria-label="Ask AI"><header class="ak-head"><span class="ak-av" aria-hidden="true">✨</span><div class="ak-tt"><b>Ask AI ✨</b><span class="ak-ctx"></span></div><span class="ak-sp"></span><button class="ak-ic" data-a="ttsAskNew" title="New conversation" aria-label="New conversation">' + AK_ICON.fresh + '</button><button class="ak-ic" data-a="ttsAskClose" title="Close" aria-label="Close">' + AK_ICON.x + '</button></header>' +
+        '<section class="ak-panel" aria-label="Ask AI"><header class="ak-head"><span class="ak-av" aria-hidden="true">✨</span><div class="ak-tt"><b>' + (SKIN ? "Ask Plasco" : "Ask AI ✨") + '</b><span class="ak-ctx"></span></div><span class="ak-sp"></span><button class="ak-ic" data-a="ttsAskNew" title="New conversation" aria-label="New conversation">' + AK_ICON.fresh + '</button><button class="ak-ic" data-a="ttsAskClose" title="Close" aria-label="Close">' + AK_ICON.x + '</button></header>' +
         '<div class="ak-body" data-lenis-prevent></div>' +
         '<form class="ak-form"><div class="ak-pill"><textarea data-ask-input rows="1" maxlength="1500" placeholder="Ask, or request a change…" aria-label="Question"></textarea>' + (askMicOk() ? '<button type="button" class="ak-mic" data-a="ttsAskMic" title="Talk" aria-label="Talk">' + AK_ICON.mic + '</button>' : "") + '<button class="ak-send" type="submit" title="Send" aria-label="Send" disabled>' + AK_ICON.send + '</button></div><div class="ak-foot">Nothing changes until you tap «Apply».</div></form></section>';
       var f = ASKF.querySelector(".ak-form"), ta = f.querySelector("textarea"), sendB = f.querySelector(".ak-send");
@@ -5872,6 +6255,7 @@
     if (!S.lunch || Date.now() - (S.lunchAt || 0) > 300000) { if (!S.lunchBusy) setTimeout(function () { lunchLoad(S.lunch && S.lunch.week); }, 0); if (!S.lunch) return ""; }
     var L0 = S.lunch, d = L0.days || [], auto = d.filter(function (x) { return !x.manual && x.min > 0; }).length, ch = d.filter(function (x) { return x.manual; }).length, ppl = {}; d.forEach(function (x) { ppl[x.emp] = 1; });
     if (L0.err) return "";
+    if (SKIN && !auto && !ch) return "";
     return '<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px"><span style="font-size:20px">🍽</span><div style="flex:1;min-width:200px"><b>Lunch this week</b><div class="muted small">' +
       (L0.on ? auto + " day" + (auto === 1 ? "" : "s") + " with automatic 30 min · " + Object.keys(ppl).length + (Object.keys(ppl).length === 1 ? " person" : " people") : "Automatic deduction off") + (ch ? " · " + ch + " changed by hand" : "") +
       '</div></div><button class="btn sm" data-a="ttsLunchOpen">Review / change</button></div>';
@@ -5905,8 +6289,10 @@
   function todayView() {
     if (!S.td) { tdLoad(); return '<div class="loading" style="min-height:30vh">Working out what needs attention…</div>'; }
     var r = S.td; if (r.err) return '<div class="card ls-incomplete"><b>Today couldn\'t load.</b> ' + esc(r.err) + ' <button class="link" data-a="tdReload">Try again</button><p class="small">Nothing here means "nothing pending" until it loads.</p></div>';
+    if (SKIN && S.tdF && !/^(all|mine)$/.test(S.tdF)) S.tdF = "all";
     var all = r.items, n = function (f) { var k = S.tdF; S.tdF = f; var c = tdList().length; S.tdF = k; return c; }, f = S.tdF || "all", list = tdList();
     S.tdShown = list;
+    if (SKIN) return skToday(r, list, all, n, f);
     var fl = [["all", "All"], ["mine", "Mine"], ["none", "No owner"]].concat(r.admin ? [["jesus", "For Jesús"]] : []);
     return tdReadyCard() + lunchCard() + '<div class="td-bar"><div class="chips">' + fl.map(function (o) { return '<button class="chip' + (f === o[0] ? " on" : "") + '" data-a="tdF" data-v="' + o[0] + '">' + o[1] + ' <span class="count td-c">' + n(o[0]) + "</span></button>"; }).join("") + "</div>" +
       '<span class="muted small">Worked out ' + esc(String(r.computed_at).slice(11)) + ' · <button class="link small" data-a="tdReload">Refresh</button>' + (r.snoozed || S.tdShowSn ? ' · <button class="link small" data-a="tdSn">' + (S.tdShowSn ? "Hide snoozed" : "Show " + r.snoozed + " snoozed") + "</button>" : "") + "</span></div>" +
@@ -6676,7 +7062,7 @@
   function newsKey() { return "bsp_news_seen_" + (S.me && S.me.key); }
   function newsSeen() { try { localStorage.setItem(newsKey(), WHATS_NEW[0].id); } catch (e) {} }
   function newsCheck(tries) {
-    if (!S.me || !staff() || S.viewAs || !WHATS_NEW.length) return;
+    if (!S.me || !staff() || S.viewAs || !WHATS_NEW.length || SKIN) return;
     if (S.modal) { if ((tries || 0) < 10) setTimeout(function () { newsCheck((tries || 0) + 1); }, 3000); return; }   // after the location question, not on top of it
     var seen = ""; try { seen = localStorage.getItem(newsKey()) || ""; } catch (e) { return; }
     var items = WHATS_NEW.filter(function (n) { return n.id > seen; }); if (!items.length) return;
@@ -6701,6 +7087,7 @@
     document.head.appendChild(st);
   }
   function ttSimpleCard() {
+    if (SKIN && ttCrewUI()) return skClock();
     var t = S.tt, m = t.mode || "off", sh = t.shift, es = ttL() === "es", busy = S.ttWorking, places = ttPlaces(), working = m !== "off";
     if (S.ttsPick == null || !places.some(function (o) { return o.ref_type + "|" + o.ref_id === S.ttsPick; })) S.ttsPick = ttPickDefault(places);
     var kind = working ? "out" : "in", nowHm = ttHm(new Date().toISOString()), ok = working || !!S.ttsPick, pend = working && t.presence && t.presence.status !== "verified" && !ttCrewUI();

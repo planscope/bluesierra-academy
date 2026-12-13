@@ -1,0 +1,612 @@
+/* Blue Sierra portal · Plasco skin (light). Built from Plasco's own tokens (client-dashboard/app/tokens.css, main 3d90643)
+   and the approved brief (~/Chief/portal-pedidos/prompt-skin-plasco.md, #133). Only the look changes; every rule is scoped
+   to #bs-portal[data-skin=plasco], so the Blue Sierra look is untouched when the skin is off. Source: #bs-portal[data-skin=plasco] = the scope. */
+
+/* ---------- tokens ---------- */
+#bs-portal[data-skin=plasco]{
+  --ink:#141413; --ink-2:#3D3D3A; --muted:#73726C; --line:rgba(31,30,29,.09); --paper:#F7F6F1; --card:#FFFFFD; --night:#141413;
+  --gold:#3D6A85; --gold-soft:rgba(61,106,133,.10); --ok:#4F7A5E; --ok-soft:rgba(79,122,94,.11); --bad:#A2504A; --bad-soft:rgba(162,80,74,.10); --warn:#9A7442;
+  --radius:0px; --shadow:none;
+  --t3:#73726C; --t4:#A3A199; --rail:#EEEBE5; --sel:#DBD8D1; --hov:rgba(20,20,19,.04); --press:rgba(20,20,19,.065); --strong:rgba(31,30,29,.13);
+  --surf:#F3F2EC; --surf-h:#ECEAE3; --cyan:#80DFFF; --cyan-h:#9AE6FF; --panel-shadow:0 1px 2px rgba(20,20,19,.06),0 10px 30px rgba(20,20,19,.10);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  font-family:-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  font-size:14px;line-height:1.45;color:var(--ink);background:var(--paper);letter-spacing:0;
+}
+#bs-portal[data-skin=plasco] input,#bs-portal[data-skin=plasco] select,#bs-portal[data-skin=plasco] textarea,#bs-portal[data-skin=plasco] button{font-family:inherit}
+
+/* Square system: radius 0 everywhere; only avatars, dots and the round check stay round. */
+#bs-portal[data-skin=plasco] *:not(.avatar):not(.avatar *):not([class*=dot]):not([class*=pres]):not(.pulse):not(.pin-face):not(input[type=radio]):not(.sw-k):not(.knob):not(.sk-round){border-radius:0!important}
+#bs-portal[data-skin=plasco] .avatar,#bs-portal[data-skin=plasco] .avatar img,#bs-portal[data-skin=plasco] .avatar svg{border-radius:50%!important}
+/* Hairlines, not shadows: only floating things keep a shadow. */
+#bs-portal[data-skin=plasco] .card,#bs-portal[data-skin=plasco] .btn,#bs-portal[data-skin=plasco] .chips,#bs-portal[data-skin=plasco] .chip,#bs-portal[data-skin=plasco] .phead,#bs-portal[data-skin=plasco] .s-item,#bs-portal[data-skin=plasco] .icon-btn,#bs-portal[data-skin=plasco] .bell,#bs-portal[data-skin=plasco] .stat,#bs-portal[data-skin=plasco] .pill,#bs-portal[data-skin=plasco] .empty,#bs-portal[data-skin=plasco] .need-row,#bs-portal[data-skin=plasco] .side-tog,#bs-portal[data-skin=plasco] .today{box-shadow:none!important}
+#bs-portal[data-skin=plasco] .btn:hover,#bs-portal[data-skin=plasco] .bell:hover,#bs-portal[data-skin=plasco] .side-tog:hover,#bs-portal[data-skin=plasco] .avatar:hover{transform:none!important}
+
+/* ---------- type ---------- */
+#bs-portal[data-skin=plasco] h1,#bs-portal[data-skin=plasco] h2,#bs-portal[data-skin=plasco] h3,#bs-portal[data-skin=plasco] h4{letter-spacing:0;line-height:1.2}
+#bs-portal[data-skin=plasco] h1{font-size:26px;font-weight:700;letter-spacing:-.5px}
+#bs-portal[data-skin=plasco] .section-title{margin:28px 0 12px}
+#bs-portal[data-skin=plasco] .section-title h2{font-size:18px;font-weight:600;letter-spacing:-.2px}
+#bs-portal[data-skin=plasco] .card h3{font-size:15px;font-weight:590}
+#bs-portal[data-skin=plasco] .eyebrow{font-size:13px;letter-spacing:0;text-transform:none;color:var(--t3)}
+#bs-portal[data-skin=plasco] .muted{color:var(--t3)}
+#bs-portal[data-skin=plasco] .small{font-size:13px}
+#bs-portal[data-skin=plasco] b,#bs-portal[data-skin=plasco] strong{font-weight:590}
+#bs-portal[data-skin=plasco] .stat b,#bs-portal[data-skin=plasco] .phead-money b,#bs-portal[data-skin=plasco] td,#bs-portal[data-skin=plasco] .num,#bs-portal[data-skin=plasco] .money{font-variant-numeric:tabular-nums}
+
+/* ---------- buttons ---------- */
+#bs-portal[data-skin=plasco] .btn{height:32px;padding:0 12px;font-size:14px;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--strong);gap:6px;transition:background .12s var(--ease)}
+#bs-portal[data-skin=plasco] .btn:hover{background:var(--surf)}
+#bs-portal[data-skin=plasco] .btn:active{background:var(--surf-h)}
+#bs-portal[data-skin=plasco] .btn.sm{height:28px;padding:0 10px;font-size:13px}
+#bs-portal[data-skin=plasco] .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .btn.ghost:hover{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .btn.light{background:var(--card);color:var(--ink);border-color:var(--strong)}
+/* The one cyan action: what a form submits. Black text in both themes. */
+#bs-portal[data-skin=plasco] .btn[type=submit]:not(.ghost),#bs-portal[data-skin=plasco] .btn.primary,#bs-portal[data-skin=plasco] .sk-primary{background:var(--cyan);border-color:var(--cyan);color:#000}
+#bs-portal[data-skin=plasco] .btn[type=submit]:not(.ghost):hover,#bs-portal[data-skin=plasco] .btn.primary:hover{background:var(--cyan-h);border-color:var(--cyan-h)}
+#bs-portal[data-skin=plasco] .btn:focus-visible,#bs-portal[data-skin=plasco] .chip:focus-visible,#bs-portal[data-skin=plasco] .s-item:focus-visible,#bs-portal[data-skin=plasco] .link:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#bs-portal[data-skin=plasco] .link{color:var(--gold);text-decoration:none;font-weight:500}
+#bs-portal[data-skin=plasco] .link:hover{text-decoration:underline;text-underline-offset:3px}
+#bs-portal[data-skin=plasco] .icon-btn{width:28px;height:28px;border:0;background:transparent;color:var(--ink-2);font-size:13px}
+#bs-portal[data-skin=plasco] .icon-btn:hover{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .icon-btn svg,#bs-portal[data-skin=plasco] .bell svg{width:16px;height:16px}
+#bs-portal[data-skin=plasco] .sk-i{width:1em;height:1em;flex:none;vertical-align:-.15em}
+#bs-portal[data-skin=plasco] .btn .sk-i,#bs-portal[data-skin=plasco] .s-item .sk-i,#bs-portal[data-skin=plasco] .chip .sk-i{width:15px;height:15px}
+#bs-portal[data-skin=plasco] .sk-t{display:inline-flex;align-items:center;gap:5px}
+
+/* ---------- pills, counts, chips ---------- */
+#bs-portal[data-skin=plasco] .pill{height:20px;display:inline-flex;align-items:center;gap:4px;padding:0 7px;font-size:12px;font-weight:500;background:var(--surf-h);border:0;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .pill.ok{background:var(--ok-soft);color:var(--ok)}
+#bs-portal[data-skin=plasco] .pill.gold{background:rgba(154,116,66,.12);color:var(--warn)}
+#bs-portal[data-skin=plasco] .pill.bad{background:var(--bad-soft);color:var(--bad)}
+#bs-portal[data-skin=plasco] .pill.dark{background:var(--ink);color:#FFFFFD}
+#bs-portal[data-skin=plasco] .count{min-width:20px;height:20px;padding:0 6px;background:var(--surf-h);color:var(--ink);font-size:12px;font-weight:500}
+#bs-portal[data-skin=plasco] .tabs .count{background:rgba(154,116,66,.14);color:var(--warn)}
+#bs-portal[data-skin=plasco] .s-item.on .count{background:var(--card);color:var(--ink)}
+#bs-portal[data-skin=plasco] .chips{background:var(--surf);border:0;box-shadow:inset 0 0 0 1px var(--line)!important;padding:0;gap:0}
+#bs-portal[data-skin=plasco] .chip{height:28px;padding:0 10px;font-size:13px;font-weight:500;color:var(--t3);display:inline-flex;align-items:center;gap:6px}
+#bs-portal[data-skin=plasco] .chip:hover{color:var(--ink);background:var(--hov)}
+#bs-portal[data-skin=plasco] .chip.on{background:var(--sel);color:var(--ink)}
+
+/* ---------- cards, stats, empty, bars ---------- */
+#bs-portal[data-skin=plasco] .card{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+#bs-portal[data-skin=plasco] .stat{min-height:94px;padding:14px 16px 13px}
+#bs-portal[data-skin=plasco] .stat .eyebrow{margin-bottom:6px;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .stat b{font-size:22px;font-weight:590;letter-spacing:-.2px;line-height:1.15}
+#bs-portal[data-skin=plasco] .stat span{font-size:12px;color:var(--t4)}
+#bs-portal[data-skin=plasco] .grid{gap:12px}
+#bs-portal[data-skin=plasco] .empty{border:1px solid var(--line);background:var(--card);color:var(--t3);font-size:14px;padding:28px 20px}
+#bs-portal[data-skin=plasco] .bar{height:3px;background:var(--surf-h)}
+#bs-portal[data-skin=plasco] .bar i{background:var(--ink-2)}
+
+/* ---------- forms ---------- */
+#bs-portal[data-skin=plasco] label.f{font-size:13px;color:var(--t3);gap:5px}
+#bs-portal[data-skin=plasco] input[type=text],#bs-portal[data-skin=plasco] input:not([type]),#bs-portal[data-skin=plasco] input[type=email],#bs-portal[data-skin=plasco] input[type=number],#bs-portal[data-skin=plasco] input[type=date],#bs-portal[data-skin=plasco] input[type=url],#bs-portal[data-skin=plasco] input[type=password],#bs-portal[data-skin=plasco] input[type=tel],#bs-portal[data-skin=plasco] input[type=search],#bs-portal[data-skin=plasco] input[type=time],#bs-portal[data-skin=plasco] select{
+  min-height:32px;padding:5px 10px;font-size:14px;background:var(--card);border:1px solid var(--strong);color:var(--ink)}
+#bs-portal[data-skin=plasco] textarea{padding:8px 10px;font-size:14px;background:var(--card);border:1px solid var(--strong);color:var(--ink)}
+#bs-portal[data-skin=plasco] input::placeholder,#bs-portal[data-skin=plasco] textarea::placeholder{color:var(--t4)}
+#bs-portal[data-skin=plasco] input:focus,#bs-portal[data-skin=plasco] select:focus,#bs-portal[data-skin=plasco] textarea:focus{outline:2px solid var(--cyan);outline-offset:2px;border-color:var(--strong)}
+#bs-portal[data-skin=plasco] .check-line input,#bs-portal[data-skin=plasco] input[type=checkbox]{accent-color:var(--ink)}
+#bs-portal[data-skin=plasco] .code-input{letter-spacing:.3em}
+
+/* ---------- shell: header ---------- */
+#bs-portal[data-skin=plasco] .topbar{height:48px;padding:0 12px 0 16px;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line);gap:8px;z-index:40}
+#bs-portal[data-skin=plasco] .topbar .brand{gap:10px;min-width:0}
+#bs-portal[data-skin=plasco] .topbar .brand .logo{height:15px}
+#bs-portal[data-skin=plasco] .topbar .brand>span{display:none}
+#bs-portal[data-skin=plasco] .who{gap:4px;font-size:13px}
+#bs-portal[data-skin=plasco] .who .me-btn{padding:0 0 0 6px;gap:8px}
+#bs-portal[data-skin=plasco] .who .me-btn:hover{background:var(--hov)}
+#bs-portal[data-skin=plasco] .who .me-btn .name{font-size:13px;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .who .me-btn .pill{display:none}
+#bs-portal[data-skin=plasco] .who .avatar{width:28px;height:28px}
+#bs-portal[data-skin=plasco] .who>.btn.ghost{color:var(--t3)}
+#bs-portal[data-skin=plasco] .bell{width:28px;height:28px;border:0;background:transparent;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .bell:hover{background:var(--hov)}
+#bs-portal[data-skin=plasco] .bell.on{background:var(--sel);color:var(--ink)}
+#bs-portal[data-skin=plasco] .bell-n{top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;font-size:10px;background:var(--ink);color:#FFFFFD}
+#bs-portal[data-skin=plasco] .bell-dot{top:5px;right:5px;width:6px;height:6px;border:0;background:var(--ink)}
+#bs-portal[data-skin=plasco] .side-tog{width:28px;height:28px;border:0;background:transparent}
+#bs-portal[data-skin=plasco] .side-tog:hover{background:var(--hov)}
+#bs-portal[data-skin=plasco] .side-tog i{width:14px;height:1.5px;background:var(--ink-2)}
+/* ---------- project header (no dark hero: a page header like every Plasco screen) ---------- */
+#bs-portal[data-skin=plasco] .crumb{display:none}
+#bs-portal[data-skin=plasco] .phead,#bs-portal[data-skin=plasco] .phead.has-map{min-height:0;padding:0;margin:0 0 18px;color:var(--ink);background:none!important;overflow:visible}
+#bs-portal[data-skin=plasco] .phead::before,#bs-portal[data-skin=plasco] .phead .ph-map,#bs-portal[data-skin=plasco] .phead .ph-osm{display:none}
+#bs-portal[data-skin=plasco] .phead .eyebrow{color:var(--t3);font-size:14px;order:2}
+#bs-portal[data-skin=plasco] .phead h1{font-size:26px;font-weight:700;letter-spacing:-.5px;margin:0 0 4px;color:var(--ink)}
+#bs-portal[data-skin=plasco] .phead p{color:var(--t3);font-size:14px;max-width:720px;margin-top:4px}
+#bs-portal[data-skin=plasco] .phead-money{margin-top:10px;gap:4px 16px;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .phead-money b{color:var(--ink);font-size:14px;font-weight:590}
+#bs-portal[data-skin=plasco] .phead-flex{align-items:flex-start}
+#bs-portal[data-skin=plasco] .ph-right{flex-direction:row;align-items:center;gap:8px}
+#bs-portal[data-skin=plasco] .here-now .avatar{border:2px solid var(--paper)}
+#bs-portal[data-skin=plasco] .here-now span{color:var(--t3)}
+#bs-portal[data-skin=plasco] .today{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--line);color:var(--ink);padding:8px 12px;font-size:13px}
+#bs-portal[data-skin=plasco] .today *{color:var(--ink-2)!important}
+#bs-portal[data-skin=plasco] .today b,#bs-portal[data-skin=plasco] .today strong{color:var(--ink)!important}
+/* phase strip: a square segmented bar, current step in ink */
+#bs-portal[data-skin=plasco] .stepper{gap:3px;margin:0 0 4px}
+#bs-portal[data-skin=plasco] .step{font-size:12px;color:var(--t4);gap:7px}
+#bs-portal[data-skin=plasco] .step i{height:4px;background:var(--surf-h)}
+#bs-portal[data-skin=plasco] .step.done i{background:var(--t3)}
+#bs-portal[data-skin=plasco] .step.now i{background:var(--ink)}
+#bs-portal[data-skin=plasco] .step.now{color:var(--ink);font-weight:500}
+/* project tabs */
+#bs-portal[data-skin=plasco] .tabs{gap:22px;margin:18px 0 22px;border-bottom:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .tabs button{height:36px;padding:0;font-size:13px;font-weight:500;color:var(--t3);border-bottom:1px solid transparent;margin-bottom:-1px}
+#bs-portal[data-skin=plasco] .tabs button:hover{color:var(--ink)}
+#bs-portal[data-skin=plasco] .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* ---------- floating things: modals, panels, toasts ---------- */
+#bs-portal[data-skin=plasco] .modal-bg{background:rgba(247,246,241,.72);backdrop-filter:blur(2px)}
+#bs-portal[data-skin=plasco] .modal{background:var(--card);border:1px solid var(--strong);box-shadow:var(--panel-shadow)!important;padding:20px 22px}
+#bs-portal[data-skin=plasco] .modal h2{font-size:18px;font-weight:600;margin-bottom:14px}
+#bs-portal[data-skin=plasco] .modal .actions{border-top:1px solid var(--line);margin:4px -22px -20px;padding:12px 22px;background:var(--surf)}
+#bs-portal[data-skin=plasco] .modal.m-sheet{background:var(--card)}
+#bs-portal[data-skin=plasco] .bell-panel,#bs-portal[data-skin=plasco] .pp-panel{background:var(--card);border:1px solid var(--strong);box-shadow:var(--panel-shadow)!important}
+#bs-portal[data-skin=plasco] .toast{background:#1D1D1C;color:#F0EFEC;font-size:13px;padding:10px 14px;box-shadow:var(--panel-shadow)}
+
+/* ---------- tables ---------- */
+#bs-portal[data-skin=plasco] table th{font-size:13px;font-weight:500;color:var(--t4);border-bottom:1px solid var(--strong)}
+#bs-portal[data-skin=plasco] table td{border-bottom:1px solid var(--line)}
+#bs-portal[data-skin=plasco] table tr:hover td{background:var(--hov)}
+
+/* ---------- login ---------- */
+#bs-portal[data-skin=plasco] .login-side h1{font-size:28px;font-weight:700;letter-spacing:-.5px}
+#bs-portal[data-skin=plasco] .login-side .eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--t4)}
+#bs-portal[data-skin=plasco] .login-side .btn[type=submit]{height:40px;font-size:15px}
+#bs-portal[data-skin=plasco] .demo-box{border:1px solid var(--line);background:var(--surf)}
+
+/* ---------- phone ---------- */
+@media (max-width:620px){
+  #bs-portal[data-skin=plasco] .topbar{padding:0 10px}
+  #bs-portal[data-skin=plasco] .sk-tabs{display:none}
+  #bs-portal[data-skin=plasco] h1,#bs-portal[data-skin=plasco] .phead h1{font-size:24px}
+  #bs-portal[data-skin=plasco] .tabs{gap:18px;overflow-x:auto}
+  #bs-portal[data-skin=plasco] .btn{min-height:40px}
+  #bs-portal[data-skin=plasco] .btn.sm{min-height:36px}
+  #bs-portal[data-skin=plasco] .s-item,#bs-portal[data-skin=plasco] .chip{min-height:40px}
+}
+
+/* ---------- project header, round 2: no map pin; the day card sits at the right of the title ---------- */
+#bs-portal[data-skin=plasco] .phead .ph-pin{display:none}
+#bs-portal[data-skin=plasco] .phead{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:10px;align-items:start}
+#bs-portal[data-skin=plasco] .phead>.phead-flex{grid-column:1;grid-row:1}
+#bs-portal[data-skin=plasco] .phead>.today{grid-column:2;grid-row:1;margin:0;max-width:420px}
+#bs-portal[data-skin=plasco] .today .btn,#bs-portal[data-skin=plasco] .today button{height:28px;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--strong)!important;font-size:13px}
+
+/* ---------- page header on the home views ---------- */
+#bs-portal[data-skin=plasco] .section-title h2[style]{font-size:26px!important;font-weight:700;letter-spacing:-.5px;margin-top:0!important}
+#bs-portal[data-skin=plasco] .section-title .eyebrow:has(+h2[style]){display:none}
+#bs-portal[data-skin=plasco] .sk-desc{font-size:14px;color:var(--t3);margin:-8px 0 18px}
+#bs-portal[data-skin=plasco] .home-chips{margin-bottom:22px}
+
+/* ---------- projects table ---------- */
+#bs-portal[data-skin=plasco] .sk-tbl{padding:0;overflow-x:auto}
+#bs-portal[data-skin=plasco] .sk-tbl table{width:100%;border-collapse:collapse}
+#bs-portal[data-skin=plasco] .sk-tbl th{height:36px;text-align:left;padding:0 14px;white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-tbl td{height:52px;padding:0 14px;font-size:14px;white-space:nowrap;border-left:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .sk-tbl td:first-child,#bs-portal[data-skin=plasco] .sk-tbl th:first-child{border-left:0}
+#bs-portal[data-skin=plasco] .sk-tbl tbody tr{cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-tbl tbody tr:last-child td{border-bottom:0}
+#bs-portal[data-skin=plasco] .sk-tbl .r{text-align:right}
+#bs-portal[data-skin=plasco] .sk-tbl small{font-size:12px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-pn{display:flex;align-items:center;gap:12px}
+#bs-portal[data-skin=plasco] .sk-pn b{font-weight:500}
+#bs-portal[data-skin=plasco] .sk-pn small{display:block}
+#bs-portal[data-skin=plasco] .sk-pn .count{margin-left:4px;height:18px;min-width:18px;font-size:11px}
+#bs-portal[data-skin=plasco] .sk-thumb{width:38px;height:30px;flex:none;background:var(--surf-h) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--t4)}
+#bs-portal[data-skin=plasco] .sk-bar{display:inline-block;width:80px;height:3px;background:var(--surf-h);vertical-align:middle;margin-right:8px}
+#bs-portal[data-skin=plasco] .sk-bar i{display:block;height:100%;background:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--t4);margin-right:8px;vertical-align:1px}
+#bs-portal[data-skin=plasco] .sk-ph-permits,#bs-portal[data-skin=plasco] .sk-ph-preconstruction{background:var(--gold)}
+#bs-portal[data-skin=plasco] .sk-ph-construction{background:var(--ok)}
+#bs-portal[data-skin=plasco] .sk-ph-punchlist{background:var(--warn)}
+#bs-portal[data-skin=plasco] .sk-ph-complete{background:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(4),#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(5){white-space:normal;min-width:120px}
+#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(4) small,#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(5) small{display:block}
+#bs-portal[data-skin=plasco] .sk-tbl td .pill{margin:2px 0 2px 4px}
+#bs-portal[data-skin=plasco] .sk-tbl td:first-child{width:34%}
+@media (max-width:1180px){#bs-portal[data-skin=plasco] .sk-tbl th:nth-child(3),#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(3),#bs-portal[data-skin=plasco] .sk-tbl th:nth-child(6),#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(6){display:none}}
+@media (max-width:620px){
+  #bs-portal[data-skin=plasco] .sk-tbl thead{display:none}
+  #bs-portal[data-skin=plasco] .sk-tbl tr{display:grid;grid-template-columns:1fr auto;padding:10px 12px;border-bottom:1px solid var(--line)}
+  #bs-portal[data-skin=plasco] .sk-tbl td{display:none;height:auto;border:0;padding:0}
+  #bs-portal[data-skin=plasco] .sk-tbl td:first-child,#bs-portal[data-skin=plasco] .sk-tbl td:nth-child(5){display:block}
+  #bs-portal[data-skin=plasco] .sk-tbl td:nth-child(5){text-align:right;align-self:center}
+}
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .phead{grid-template-columns:minmax(0,1fr)}
+  #bs-portal[data-skin=plasco] .phead>.phead-flex{grid-row:1}
+  #bs-portal[data-skin=plasco] .phead>.today{grid-column:1;grid-row:2;max-width:none}
+  #bs-portal[data-skin=plasco] .ph-right{flex-wrap:wrap}
+}
+#bs-portal[data-skin=plasco] .home-chips{width:max-content;max-width:100%;overflow-x:auto}
+
+/* primary action = cyan, black text; buttons carry a line icon */
+#bs-portal[data-skin=plasco] .btn.sk-primary,#bs-portal[data-skin=plasco] .btn.sk-primary:hover{background:var(--cyan)!important;color:#000!important;border:0!important;box-shadow:none!important}
+#bs-portal[data-skin=plasco] .btn .sk-i{width:16px;height:16px;margin-right:2px}
+
+/* project page header, like the preview: title, one quiet line, actions on the right */
+#bs-portal[data-skin=plasco] .phead.sk-ph{display:block;padding:0!important;margin:0 0 20px;background:none!important;border:0!important;min-height:0;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-ph .phead-flex{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+#bs-portal[data-skin=plasco] .sk-ph h1{font-size:26px!important;font-weight:700;letter-spacing:-.5px;line-height:1.15;color:var(--ink);margin:0}
+#bs-portal[data-skin=plasco] .sk-sub{font-size:14px;color:var(--t3);margin:4px 0 0}
+#bs-portal[data-skin=plasco] .sk-ph .phead-money{margin-top:8px;display:flex;gap:14px;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-ph .phead-money b{color:var(--ink);font-weight:590}
+#bs-portal[data-skin=plasco] .sk-ph .ph-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#bs-portal[data-skin=plasco] .sk-ph .here-now{margin-right:6px;font-size:12px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-sum{font-size:13px;color:var(--t3);margin:10px 0 0;max-width:760px}
+#bs-portal[data-skin=plasco] .sk-day{margin:0 0 16px}
+#bs-portal[data-skin=plasco] .sk-day .today{position:static;margin:0;max-width:none;display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border:0}
+#bs-portal[data-skin=plasco] .sk-day .t-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-day .t-day{color:var(--ink);font-weight:500}
+#bs-portal[data-skin=plasco] .sk-day .ball{margin-left:auto}
+@media (max-width:760px){#bs-portal[data-skin=plasco] .sk-ph .ph-right{margin-left:0;justify-content:flex-start}}
+
+/* ⌘K palette (lives on <body>, outside the portal box) */
+.sk-pal{position:fixed;inset:0;z-index:2147483000;background:rgba(247,246,241,.6);display:flex;justify-content:center;align-items:flex-start;padding-top:14vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.sk-pal-box{width:min(560px,92vw);background:#FFFFFD;box-shadow:inset 0 0 0 1px #C9C6BE,0 12px 40px rgba(20,20,19,.12);color:#141413}
+.sk-pal-box label{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-bottom:1px solid #E4E1DA;color:#73726C}
+.sk-pal-box label svg{width:18px;height:18px}
+.sk-pal-box input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:15px;color:#141413}
+.sk-pal-list{max-height:52vh;overflow:auto;padding:6px}
+.sk-pal-list button{width:100%;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;background:none;border:0;font:inherit;font-size:14px;color:#3D3D3A;text-align:left;cursor:pointer}
+.sk-pal-list button svg{width:16px;height:16px;flex:none;color:#73726C}
+.sk-pal-list button b{font-weight:500;color:#141413;white-space:nowrap}
+.sk-pal-list button small{color:#A3A199;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-pal-list button.on,.sk-pal-list button:hover{background:#DBD8D1}
+.sk-pal-none{padding:14px 10px;color:#73726C;font-size:14px;margin:0}
+#bs-portal[data-skin=plasco] .side .s-item{justify-content:flex-start!important;text-align:left}
+#bs-portal[data-skin=plasco] .sk-day .t-main{flex-direction:row!important;align-items:center}
+#bs-portal[data-skin=plasco] .sk-day .t-main>*{margin:0!important;display:inline-flex;align-items:center;gap:6px}
+#bs-portal[data-skin=plasco] .sk-day .luck{flex-basis:100%;font-size:13px;color:var(--t2)}
+#bs-portal[data-skin=plasco] .sk-day .today{flex-wrap:wrap}
+#bs-portal[data-skin=plasco] .sk-ph{margin-bottom:22px!important}
+#bs-portal[data-skin=plasco] .side .s-item .sk-t .sk-i{display:none}
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .sk-search{display:none}
+  #bs-portal[data-skin=plasco] nav.tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  #bs-portal[data-skin=plasco] nav.tabs button{flex:none}
+  #bs-portal[data-skin=plasco] .sk-day .today{padding:10px 12px;gap:8px}
+  #bs-portal[data-skin=plasco] .sk-day .t-main{gap:6px 12px}
+  #bs-portal[data-skin=plasco] .sk-day .ball{height:32px;min-width:32px}
+}
+@media (max-width:760px){#bs-portal[data-skin=plasco] .sk-day .today{position:relative!important;padding-right:52px}#bs-portal[data-skin=plasco] .sk-day .ball{position:absolute!important;top:10px;right:10px;margin:0}}
+
+/* ================= v3 (12-dic): one look for the portal, app.plasco.ai and the iPhone app; organized like Foreman ================= */
+#bs-portal[data-skin=plasco]{--t2:#3D3D3A}
+#bs-portal[data-skin=plasco] .wrap{max-width:1320px;padding:32px 48px 56px}
+#bs-portal[data-skin=plasco] .side-tog,#bs-portal[data-skin=plasco] .side-bg{display:none!important}
+/* rail: 72 px, icon + its name, always the same 5 places */
+#bs-portal[data-skin=plasco] .wrap.has-side{display:block!important;max-width:none;margin:0;padding:0 0 0 72px;transition:none}
+#bs-portal[data-skin=plasco] .wrap.has-side>.main{max-width:1240px;margin:0 auto;padding:32px 48px 64px}
+#bs-portal[data-skin=plasco] .sk-rail{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:72px!important;max-height:none!important;transform:none!important;opacity:1!important;pointer-events:auto!important;display:flex!important;flex-direction:column;gap:2px;padding:10px 6px!important;background:var(--rail)!important;border-right:1px solid var(--line);box-shadow:none!important;z-index:45;overflow:visible!important;transition:none!important}
+#bs-portal[data-skin=plasco] .sk-rail .sk-r{height:auto!important;min-height:58px;width:100%;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:5px;padding:6px 2px!important;font-size:11px!important;font-weight:500;line-height:1.1;color:var(--t3);text-align:center!important;background:none;border:0}
+#bs-portal[data-skin=plasco] .sk-rail .sk-r:hover{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-rail .sk-r.on{background:var(--sel);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-rail .sk-ni{position:relative;width:20px;height:20px;display:grid;place-items:center;color:inherit}
+#bs-portal[data-skin=plasco] .sk-rail .sk-ni .sk-i{width:20px;height:20px}
+#bs-portal[data-skin=plasco] .sk-n{position:absolute;top:-7px;left:13px;min-width:16px;height:16px;padding:0 4px;background:var(--ink);color:#FFFFFD;font-size:10px;font-weight:600;line-height:16px;text-align:center}
+#bs-portal[data-skin=plasco] .sk-rail-end{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+#bs-portal[data-skin=plasco] .sk-rail .sk-pow{flex-direction:column;gap:4px;padding:6px 0 2px;margin:0;border:0;font-size:9.5px;color:var(--t4);text-align:center;display:flex;align-items:center}
+#bs-portal[data-skin=plasco] .sk-rail .sk-plasco{height:10px;width:auto;color:var(--ink)}
+/* top bar: logo · where you are · Ask Plasco · bell, messages, you */
+#bs-portal[data-skin=plasco] .topbar.sk-top{height:56px;padding:0 14px 0 20px;display:flex;align-items:center;gap:16px;background:var(--paper);border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:40}
+#bs-portal[data-skin=plasco]:has(.sk-rail) .topbar.sk-top{padding-left:92px}
+#bs-portal[data-skin=plasco] .sk-top .brand{flex:none;display:flex;align-items:center;height:24px;padding-right:16px;border-right:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .sk-top .brand .logo{height:16px;width:auto}
+#bs-portal[data-skin=plasco] .sk-crumb{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t3);white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-crumb b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#bs-portal[data-skin=plasco] .sk-crumb i{font-style:normal;color:var(--t4)}
+#bs-portal[data-skin=plasco] .sk-cr{border:0;background:none;padding:0;font:inherit;color:var(--t3);cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-cr:hover{color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-ask{flex:0 1 440px;min-width:200px;display:flex;align-items:center;height:36px;background:var(--card);box-shadow:inset 0 0 0 1px var(--strong)}
+#bs-portal[data-skin=plasco] .sk-ask:hover{box-shadow:inset 0 0 0 1px var(--t4)}
+#bs-portal[data-skin=plasco] .sk-ask-in{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--t4);cursor:text;text-align:left}
+#bs-portal[data-skin=plasco] .sk-ask-in span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-ask-in .sk-i{width:16px;height:16px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-ask-in kbd{font:inherit;font-size:12px;color:var(--t4)}
+#bs-portal[data-skin=plasco] .sk-ask-mic{flex:none;width:30px;height:30px;margin:0 3px;border:0;background:var(--cyan);color:#000;display:grid;place-items:center;cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-ask-mic:hover{background:var(--cyan-h)}
+#bs-portal[data-skin=plasco] .sk-ask-mic .sk-i{width:16px;height:16px}
+#bs-portal[data-skin=plasco] .sk-top .who{flex:none;display:flex;align-items:center;gap:2px;margin-left:6px}
+#bs-portal[data-skin=plasco] .sk-top .icon-btn,#bs-portal[data-skin=plasco] .sk-top .bell{width:34px;height:34px;display:grid;place-items:center;border:0!important;background:none!important;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-top .icon-btn:hover,#bs-portal[data-skin=plasco] .sk-top .bell:hover{background:var(--hov)!important}
+#bs-portal[data-skin=plasco] .sk-top .icon-btn .sk-i,#bs-portal[data-skin=plasco] .sk-top .bell svg{width:18px;height:18px}
+#bs-portal[data-skin=plasco] .sk-mebtn{border:0;background:none;padding:0 0 0 6px;cursor:pointer;display:grid;place-items:center}
+#bs-portal[data-skin=plasco] .sk-ini{width:30px;height:30px;border-radius:50%!important;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surf-h);color:var(--ink-2);flex:none;letter-spacing:.02em}
+#bs-portal[data-skin=plasco] .sk-mebtn:hover .sk-ini{background:var(--sel);color:var(--ink)}
+/* no avatars: initials in a gray circle */
+#bs-portal[data-skin=plasco] .avatar.sk-av{background:var(--surf-h)!important;color:var(--ink-2)!important;box-shadow:none!important;border:0!important;display:inline-grid;place-items:center;overflow:visible}
+#bs-portal[data-skin=plasco] .avatar.sk-av .ini{color:var(--ink-2)!important;font-weight:600;letter-spacing:.02em}
+/* the floating bubbles are gone: Ask = the bar, chat = Messages, Feedback = the rail and More */
+#bs-portal[data-skin=plasco] .ak-bubble,#bs-portal[data-skin=plasco] .dk-bubble,#bs-portal[data-skin=plasco] #bsp-help{display:none!important}
+#bs-portal[data-skin=plasco] .topbar.sk-top~.home-chips{display:none}
+#bs-portal[data-skin=plasco]:has(.sk-rail) .home-chips{display:none!important}
+/* More: the rest of the places, then your account */
+#bs-portal[data-skin=plasco] .sk-more-bg{position:fixed;inset:0;z-index:79;background:transparent}
+#bs-portal[data-skin=plasco] .sk-more{position:fixed;left:80px;bottom:12px;z-index:80;width:290px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);box-shadow:inset 0 0 0 1px var(--strong),var(--panel-shadow);padding:6px}
+#bs-portal[data-skin=plasco] .sk-more.top{left:auto;right:12px;top:60px;bottom:auto}
+#bs-portal[data-skin=plasco] .sk-more-h{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#bs-portal[data-skin=plasco] .sk-more-h b{display:block;font-size:14px;font-weight:600}
+#bs-portal[data-skin=plasco] .sk-more-h small{font-size:12px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-more button{width:100%;display:flex;align-items:center;gap:12px;height:38px;padding:0 10px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink-2);text-align:left;cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-more button:hover{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-more button.on{background:var(--sel);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-more button .sk-i{width:18px;height:18px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-more hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+#bs-portal[data-skin=plasco] .sk-more .sk-pho{display:none}
+/* page header on the home views; Today | Activity */
+#bs-portal[data-skin=plasco] .section-title.sk-hd{margin:0 0 4px;align-items:flex-end;gap:16px}
+#bs-portal[data-skin=plasco] .sk-hd h2{font-size:24px!important;font-weight:700!important;letter-spacing:-.4px;margin:0!important}
+#bs-portal[data-skin=plasco] .sk-hd .sk-desc{margin:4px 0 0}
+#bs-portal[data-skin=plasco] .sk-hd+.sk-seg,#bs-portal[data-skin=plasco] .sk-hd+.chips{margin-top:16px}
+#bs-portal[data-skin=plasco] .sk-seg{display:inline-flex;margin:0 0 20px;box-shadow:inset 0 0 0 1px var(--strong);background:var(--card);max-width:100%;overflow-x:auto;scrollbar-width:none}
+#bs-portal[data-skin=plasco] .sk-seg button{flex:none;height:30px;padding:0 14px;border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-seg button:hover{color:var(--ink);background:var(--hov)}
+#bs-portal[data-skin=plasco] .sk-seg button.on{background:var(--ink);color:#FFFFFD}
+#bs-portal[data-skin=plasco] .sk-seg button.on .count{background:rgba(255,255,253,.16);color:#FFFFFD}
+#bs-portal[data-skin=plasco] .sk-hd+.sk-seg+.chips+*{margin-top:0}
+/* a job: title, quiet line, phases, 8 tabs */
+#bs-portal[data-skin=plasco] .btn.sk-icon{width:32px;padding:0;justify-content:center}
+#bs-portal[data-skin=plasco] .btn.sk-icon .sk-i{margin:0}
+#bs-portal[data-skin=plasco] .sk-ph .phead-flex{align-items:flex-end}
+#bs-portal[data-skin=plasco] .sk-ph h1{font-size:24px!important}
+#bs-portal[data-skin=plasco] .stepper{margin:0 0 2px}
+#bs-portal[data-skin=plasco] nav.tabs.sk-tabs8{margin:20px 0 20px;gap:26px}
+#bs-portal[data-skin=plasco] nav.tabs.sk-tabs8 button{height:40px;font-size:14px}
+#bs-portal[data-skin=plasco] .sk-subtabs{margin:-6px 0 18px}
+#bs-portal[data-skin=plasco] .sk-day{margin:0 0 14px}
+#bs-portal[data-skin=plasco] .sk-sum{margin:0 0 18px}
+#bs-portal[data-skin=plasco] .here-now .avatar.sk-av{border:2px solid var(--paper)!important}
+@media (min-width:761px) and (max-width:1080px){
+  #bs-portal[data-skin=plasco] .wrap.has-side>.main{padding:24px 24px 56px}
+  #bs-portal[data-skin=plasco] .sk-ask{flex-basis:300px}
+  #bs-portal[data-skin=plasco] .sk-ask-in kbd{display:none}
+}
+/* phone: no rail; the same places as a bar at the bottom, the cyan mic in the middle */
+#bs-portal[data-skin=plasco] .sk-tabbar{display:none}
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .sk-rail{display:none!important}
+  #bs-portal[data-skin=plasco] .wrap.has-side{padding-left:0}
+  #bs-portal[data-skin=plasco] .wrap,#bs-portal[data-skin=plasco] .wrap.has-side>.main{padding:18px 14px 110px!important}
+  #bs-portal[data-skin=plasco] .topbar.sk-top,#bs-portal[data-skin=plasco]:has(.sk-rail) .topbar.sk-top{height:52px;padding:0 8px 0 14px;gap:8px}
+  #bs-portal[data-skin=plasco] .sk-top .brand{border:0;padding:0}
+  #bs-portal[data-skin=plasco] .sk-crumb,#bs-portal[data-skin=plasco] .sk-ask{display:none}
+  #bs-portal[data-skin=plasco] .sk-top .who{margin-left:auto}
+  #bs-portal[data-skin=plasco] .home-chips{display:none!important}
+  #bs-portal[data-skin=plasco] .sk-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:0 4px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);align-items:center}
+  #bs-portal[data-skin=plasco] .sk-b{flex:1;min-width:0;height:62px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;font:inherit;font-size:11px;font-weight:500;color:var(--t3);cursor:pointer}
+  #bs-portal[data-skin=plasco] .sk-b .sk-i{width:22px;height:22px}
+  #bs-portal[data-skin=plasco] .sk-b.on{color:var(--ink)}
+  #bs-portal[data-skin=plasco] .sk-b.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--ink)}
+  #bs-portal[data-skin=plasco] .sk-b .sk-n{top:8px;left:calc(50% + 5px)}
+  #bs-portal[data-skin=plasco] .sk-b span:not(.sk-n){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bs-portal[data-skin=plasco] .sk-bmic{flex:none;width:52px;height:52px;margin:0 8px;background:var(--cyan);color:#000}
+  #bs-portal[data-skin=plasco] .sk-bmic .sk-i{width:24px;height:24px}
+  #bs-portal[data-skin=plasco] .sk-more-bg{background:rgba(20,20,19,.28)}
+  #bs-portal[data-skin=plasco] .sk-more,#bs-portal[data-skin=plasco] .sk-more.top{left:0;right:0;top:auto;bottom:calc(62px + env(safe-area-inset-bottom));width:auto;max-height:70vh;padding:6px 6px 10px}
+  #bs-portal[data-skin=plasco] .sk-more button{height:46px;font-size:16px}
+  #bs-portal[data-skin=plasco] .sk-more .sk-pho{display:flex}
+  #bs-portal[data-skin=plasco] .toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  #bs-portal[data-skin=plasco] .sk-hd h2{font-size:22px!important}
+  #bs-portal[data-skin=plasco] .section-title.sk-hd{flex-wrap:wrap}
+  #bs-portal[data-skin=plasco] nav.tabs.sk-tabs8{gap:20px;margin:16px -14px 16px;padding:0 14px}
+}
+/* Ask Plasco panel: same answers, Plasco look */
+#bs-portal[data-skin=plasco] #bsp-ask .ak-panel{border-radius:0!important;background:var(--card)!important;border:1px solid var(--strong)!important;box-shadow:var(--panel-shadow)!important}
+#bs-portal[data-skin=plasco] #bsp-ask .ak-av{background:var(--ink)!important;color:#FFFFFD!important;border-radius:0!important}
+#bs-portal[data-skin=plasco] #bsp-ask .ask-me{background:var(--ink)!important;color:#FFFFFD!important;border-radius:0!important}
+#bs-portal[data-skin=plasco] #bsp-ask .ask-bot{border-radius:0!important;background:var(--surf)!important;border-color:var(--line)!important}
+#bs-portal[data-skin=plasco] #bsp-ask .ak-pill{border-radius:0!important}
+#bs-portal[data-skin=plasco] #bsp-ask .ak-send{background:var(--cyan)!important;color:#000!important;border-radius:0!important}
+#bs-portal[data-skin=plasco] #bsp-ask .ak-mic{border-radius:0!important}
+#bs-portal[data-skin=plasco] .section-title.sk-hd{margin-bottom:20px}
+#bs-portal[data-skin=plasco] .sk-hd+.sk-seg{margin-top:-6px}
+@media (max-width:760px){#bs-portal[data-skin=plasco] #bsp-ask .ak-panel{bottom:calc(70px + env(safe-area-inset-bottom))!important;height:min(560px,calc(100vh - 140px))!important}#bs-portal[data-skin=plasco] #bsp-dock .dk-panel{bottom:calc(70px + env(safe-area-inset-bottom))!important}}
+#bs-portal[data-skin=plasco] .avatar.sk-av .pres{width:8px!important;height:8px!important;right:-1px!important;bottom:-1px!important;top:auto!important;left:auto!important;border:2px solid var(--paper)!important}
+#bs-portal[data-skin=plasco] .here-now{gap:0}
+#bs-portal[data-skin=plasco] .here-now .hn+.hn{margin-left:-6px}
+@media (max-width:760px){#bs-portal[data-skin=plasco] .here-now>span{display:none}#bs-portal[data-skin=plasco] .sk-ph .ph-right{gap:6px}}
+
+/* ================= v4 (12-dic): Plasco's own shell (64 px icon rail, 48 px bar), no emojis, dark mode, the crew clock in 3 steps ================= */
+#bs-portal[data-skin=plasco]{--deep:#3E82B2}
+/* the bar: the mark in a 64 px cell over the rail · where you are (inside a job) · search, Inbox (phone), the mic, you */
+#bs-portal[data-skin=plasco] .topbar.sk-top,#bs-portal[data-skin=plasco]:has(.sk-rail) .topbar.sk-top{height:48px;padding:0 12px 0 0;gap:0;background:var(--rail);border-bottom:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .sk-top .brand{width:64px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-top .brand .logo.sk-mark{width:30px;height:auto}
+#bs-portal[data-skin=plasco] .sk-crumb{padding-left:16px;font-size:13px}
+#bs-portal[data-skin=plasco] .sk-top .who{gap:4px;margin-left:auto}
+#bs-portal[data-skin=plasco] .sk-tb{position:relative;width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2);cursor:pointer;padding:0}
+#bs-portal[data-skin=plasco] .sk-tb:hover{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-tb .sk-i{width:18px;height:18px}
+#bs-portal[data-skin=plasco] .sk-tb .sk-n{top:0;left:17px}
+#bs-portal[data-skin=plasco] .sk-tb-inbox{display:none}
+#bs-portal[data-skin=plasco] .sk-mic{width:32px;height:32px;border-radius:50%!important;border:0;background:var(--cyan);color:#000;display:grid;place-items:center;cursor:pointer;margin:0 4px 0 6px;padding:0}
+#bs-portal[data-skin=plasco] .sk-mic:hover{background:var(--cyan-h)}
+#bs-portal[data-skin=plasco] .sk-mic .sk-i{width:16px;height:16px}
+#bs-portal[data-skin=plasco] .sk-ini{width:28px;height:28px;border-radius:50%!important;background:var(--deep);color:#fff;font-size:11px}
+#bs-portal[data-skin=plasco] .sk-mebtn:hover .sk-ini{background:#4A90C2;color:#fff}
+/* the rail: icons only, the name on hover; «Expand» shows the names */
+#bs-portal[data-skin=plasco] .wrap.has-side{padding-left:64px}
+#bs-portal[data-skin=plasco]:has(.sk-rail.wide) .wrap.has-side{padding-left:224px}
+#bs-portal[data-skin=plasco] .sk-rail{top:48px!important;width:64px!important;padding:16px 12px 12px!important;gap:2px;border-right:0;background:var(--rail)!important}
+#bs-portal[data-skin=plasco] .sk-rail.wide{width:224px!important}
+#bs-portal[data-skin=plasco] .sk-rail .sk-r{position:relative;width:40px;height:40px!important;min-height:0;flex-direction:row;justify-content:center!important;gap:12px;padding:0!important;font-size:14px!important;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-rail.wide .sk-r{width:100%;justify-content:flex-start!important;padding:0 10px!important}
+#bs-portal[data-skin=plasco] .sk-rail .sk-rl{display:none}
+#bs-portal[data-skin=plasco] .sk-rail.wide .sk-rl{display:block;font-weight:500;white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-rail .sk-r.on{background:var(--sel);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-rail .sk-ni,#bs-portal[data-skin=plasco] .sk-rail .sk-ni .sk-i{width:18px;height:18px}
+#bs-portal[data-skin=plasco] .sk-i.sk-f{stroke:none}
+#bs-portal[data-skin=plasco] .sk-rail .sk-n{top:-7px;left:10px}
+#bs-portal[data-skin=plasco] .sk-div{display:block;width:28px;height:1px;background:var(--line);margin:8px 6px}
+#bs-portal[data-skin=plasco] .sk-rail.wide .sk-div{width:auto;margin:8px 0}
+#bs-portal[data-skin=plasco] .sk-rail:not(.wide) .sk-r:hover::after{content:attr(data-tip);position:absolute;left:50px;top:50%;transform:translateY(-50%);background:#20201F;color:#F0EFEC;font-size:12px;font-weight:500;line-height:1;padding:7px 8px;white-space:nowrap;z-index:5;pointer-events:none}
+#bs-portal[data-skin=plasco] .sk-rail-end{margin-top:auto;gap:2px}
+/* More: Appearance and the Plasco mark live here now */
+#bs-portal[data-skin=plasco] .sk-more{left:72px;top:auto;bottom:12px}
+#bs-portal[data-skin=plasco] .sk-more.top{top:52px;right:12px;bottom:auto}
+#bs-portal[data-skin=plasco] .sk-more button .sk-n{position:static;margin-left:auto}
+#bs-portal[data-skin=plasco] .sk-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;font-size:14px;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-theme>span{display:flex;align-items:center;gap:12px}
+#bs-portal[data-skin=plasco] .sk-theme>span .sk-i{width:18px;height:18px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-theme .sk-seg{margin:0}
+#bs-portal[data-skin=plasco] .sk-more .sk-theme .sk-seg button{width:auto;height:26px;padding:0 9px;font-size:12px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-more .sk-theme .sk-seg button.on{background:var(--ink);color:var(--paper)}
+#bs-portal[data-skin=plasco] .sk-more-pow{padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
+#bs-portal[data-skin=plasco] .sk-more-pow .sk-pow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t4);margin:0;padding:0;border:0}
+#bs-portal[data-skin=plasco] .sk-more-pow .sk-plasco{height:11px;width:auto;color:var(--ink)}
+/* Inbox: a panel beside the rail, like Plasco's inbox; full screen on a phone */
+#bs-portal[data-skin=plasco] .bell-panel{top:48px!important;left:64px;right:auto!important;bottom:0;width:400px;max-height:none;padding:16px 12px;border-radius:0!important;background:var(--card);box-shadow:inset -1px 0 0 var(--line),var(--panel-shadow);animation:none;z-index:70}
+#bs-portal[data-skin=plasco]:has(.sk-rail.wide) .bell-panel{left:224px}
+#bs-portal[data-skin=plasco] .bell-panel .bp-hi{font-size:18px!important;font-weight:700!important;line-height:1.3!important;letter-spacing:0!important;color:var(--ink);font-family:inherit!important}
+#bs-portal[data-skin=plasco] .bell-panel .n-row{background:transparent!important;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .bell-panel .n-row:hover{background:var(--hov)!important}
+#bs-portal[data-skin=plasco] .bell-panel .n-row.new{color:var(--ink)}
+#bs-portal[data-skin=plasco] .bell-panel .n-row b{color:var(--ink)}
+#bs-portal[data-skin=plasco] .bell-panel .n-wrap,#bs-portal[data-skin=plasco] .bell-panel .n-wrap>*{background-color:transparent}
+#bs-portal[data-skin=plasco] .bell-panel .n-wrap{border-bottom:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .bell-panel .n-under{display:none}
+#bs-portal[data-skin=plasco] .bell-panel .btn{background:var(--card);color:var(--ink);border:1px solid var(--strong)}
+#bs-portal[data-skin=plasco] .topbar.sk-top .brand{width:64px!important;min-width:64px;justify-content:center!important;overflow:visible;margin:0!important}
+#bs-portal[data-skin=plasco] .topbar.sk-top .brand svg.logo.sk-mark{width:34px!important;height:14px!important;margin:0!important;flex:none}
+#bs-portal[data-skin=plasco] .bell-panel .n-wrap{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:transparent!important;margin:0!important}
+#bs-portal[data-skin=plasco] .bell-panel .clear-all{background:transparent!important;border:1px solid var(--strong)!important;color:var(--ink)!important}
+#bs-portal[data-skin=plasco] .bell-panel .day-tile{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink-2)!important}
+#bs-portal[data-skin=plasco] .bell-panel .day-tile b,#bs-portal[data-skin=plasco] .bell-panel .day-tile strong{color:var(--ink)!important}
+#bs-portal[data-skin=plasco] .bell-panel .dt-ico{color:var(--t3)!important}
+#bs-portal[data-skin=plasco] .tour-bubble{background:var(--card)!important;color:var(--ink-2)!important;box-shadow:inset 0 0 0 1px var(--strong),var(--panel-shadow)!important}
+#bs-portal[data-skin=plasco] .tour-bubble h3,#bs-portal[data-skin=plasco] .tour-bubble h4,#bs-portal[data-skin=plasco] .tour-bubble b{color:var(--ink)!important}
+#bs-portal[data-skin=plasco] .tour-bubble p,#bs-portal[data-skin=plasco] .tour-bubble div{color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .bell-panel .n-wrap .n-row{border:0!important;background:transparent!important;padding:12px 40px 12px 4px!important}
+#bs-portal[data-skin=plasco] .bell-panel .n-row:hover{background:var(--surf-h)!important}
+#bs-portal[data-skin=plasco] .bell-panel .n-face i.nb{background:var(--surf-h)!important;color:var(--ink-2)!important;box-shadow:0 0 0 2px var(--paper)!important}
+#bs-portal[data-skin=plasco] .sk-ndot{position:absolute;top:-2px;right:-3px;width:7px;height:7px;border-radius:50%!important;background:var(--cyan)}
+/* Today: one row per thing; the row opens it, «…» holds the rest */
+#bs-portal[data-skin=plasco] .sk-td-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 10px}
+#bs-portal[data-skin=plasco] .sk-sec{font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-td-bar .sk-seg{margin:0}
+#bs-portal[data-skin=plasco] .sk-seg .count{font-size:11px;margin-left:6px;background:none!important;color:inherit!important;opacity:.7;padding:0}
+#bs-portal[data-skin=plasco] .sk-td-list{border:1px solid var(--line);background:var(--card)}
+#bs-portal[data-skin=plasco] .sk-td{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .sk-td:last-child{border-bottom:0}
+#bs-portal[data-skin=plasco] .sk-td-main{flex:1;min-width:0;display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 6px 14px 16px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-td-main:hover{background:var(--hov)}
+#bs-portal[data-skin=plasco] .sk-dot{width:8px;height:8px;border-radius:50%!important;background:var(--t4)}
+#bs-portal[data-skin=plasco] .sk-dot.bad{background:var(--bad)} #bs-portal[data-skin=plasco] .sk-dot.warn{background:var(--warn)} #bs-portal[data-skin=plasco] .sk-dot.ok{background:var(--ok)}
+#bs-portal[data-skin=plasco] .sk-td-tx b{display:block;font-size:15px;font-weight:590;color:var(--ink);line-height:1.3}
+#bs-portal[data-skin=plasco] .sk-td-tx small{display:block;font-size:13px;color:var(--t3);margin-top:2px;line-height:1.35}
+#bs-portal[data-skin=plasco] .sk-td-tx .sk-td-note{color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-td-when{font-size:13px;color:var(--t3);text-align:right;white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-td-when.bad{color:var(--bad)}
+#bs-portal[data-skin=plasco] .sk-td-when em{display:block;font-style:normal;font-size:12px;color:var(--t4);margin-top:2px}
+#bs-portal[data-skin=plasco] .sk-td-more{position:relative;flex:none}
+#bs-portal[data-skin=plasco] .sk-td-more summary{list-style:none;width:40px;height:100%;display:grid;place-items:center;color:var(--t3);cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-td-more summary::-webkit-details-marker{display:none}
+#bs-portal[data-skin=plasco] .sk-td-more summary .sk-i{width:18px;height:18px}
+#bs-portal[data-skin=plasco] .sk-td-more summary:hover,#bs-portal[data-skin=plasco] .sk-td-more[open] summary{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-td-menu{position:absolute;right:0;top:calc(100% - 6px);z-index:30;width:250px;background:var(--card);box-shadow:inset 0 0 0 1px var(--strong),var(--panel-shadow);padding:6px}
+#bs-portal[data-skin=plasco] .sk-td-menu button{width:100%;height:36px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink-2);text-align:left;cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-td-menu button:hover{background:var(--hov);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-td-menu .sk-i{width:16px;height:16px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-td-menu .td-own{display:flex;flex-direction:column;gap:4px;padding:6px 10px 10px;margin:0 0 4px;border-bottom:1px solid var(--line);font-size:12px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-td-menu select{width:100%;height:32px}
+#bs-portal[data-skin=plasco] .sk-sn{display:inline-block;margin:10px 0 0}
+#bs-portal[data-skin=plasco] .sk-ready{margin-top:28px}
+/* crew clock: date · job · the time · one button · this week. Same in the iPhone app and Plasco Takeoff. */
+#bs-portal[data-skin=plasco] .sk-clk{display:flex;flex-direction:column;min-height:calc(100vh - 230px);max-width:520px;margin:0 auto}
+#bs-portal[data-skin=plasco] .sk-clk-date{font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-clk-date::first-letter{text-transform:uppercase}
+#bs-portal[data-skin=plasco] .sk-job{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .sk-job>.sk-i{width:20px;height:20px;color:var(--t3);flex:none}
+#bs-portal[data-skin=plasco] .sk-job-t{flex:1;min-width:0}
+#bs-portal[data-skin=plasco] .sk-job-t b{display:block;font-size:17px;font-weight:590;color:var(--ink);line-height:1.25}
+#bs-portal[data-skin=plasco] .sk-job-t small{display:block;font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bs-portal[data-skin=plasco] .sk-link{border:0;background:none;padding:8px 0 8px 12px;font:inherit;font-size:15px;color:var(--gold);cursor:pointer;white-space:nowrap}
+#bs-portal[data-skin=plasco] .sk-clk .tts-q{margin:16px 0 10px;font-size:15px;font-weight:590;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-big{margin:auto 0;padding:36px 0;text-align:center}
+#bs-portal[data-skin=plasco] .sk-ctime{font-size:64px;font-weight:300;letter-spacing:-1.5px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+#bs-portal[data-skin=plasco] .sk-csub{margin-top:10px;font-size:15px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-on{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;font-size:15px;font-weight:500;color:var(--ok)}
+#bs-portal[data-skin=plasco] .sk-on i{width:8px;height:8px;border-radius:50%!important;background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+#bs-portal[data-skin=plasco] .sk-go{width:100%;height:64px;border:0;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-go .sk-i{width:22px;height:22px}
+#bs-portal[data-skin=plasco] .sk-go.in{background:var(--cyan);color:#000}
+#bs-portal[data-skin=plasco] .sk-go.in:hover{background:var(--cyan-h)}
+#bs-portal[data-skin=plasco] .sk-go.out{background:var(--ink);color:var(--paper)}
+#bs-portal[data-skin=plasco] .sk-go:disabled{opacity:.55;cursor:default}
+#bs-portal[data-skin=plasco] .sk-wk{display:block;margin:12px auto 0;padding:8px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--t3);cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-wk b{font-weight:500;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-rec{margin-top:8px}
+#bs-portal[data-skin=plasco] .sk-rec .tts-rec{border-top:1px solid var(--line);padding-top:10px}
+#bs-portal[data-skin=plasco] .sk-note{margin:10px 0 0;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-clk .tt-foot{margin-top:10px;text-align:center}
+#bs-portal[data-skin=plasco] .sk-scrim{position:fixed;inset:0;z-index:90;background:rgba(16,16,15,.32)}
+#bs-portal[data-skin=plasco] .sk-sheet{position:fixed;left:0;right:0;bottom:0;z-index:91;max-width:560px;margin:0 auto;background:var(--card);border-top:1px solid var(--strong);padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+#bs-portal[data-skin=plasco] .sk-grab{display:block;width:36px;height:4px;border-radius:2px!important;background:var(--strong);margin:-10px auto 16px}
+#bs-portal[data-skin=plasco] .sk-sheet h3{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-sheet>p{margin:4px 0 20px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-sheet .tts-meal{margin:0;padding:0;border:0;background:none}
+#bs-portal[data-skin=plasco] .sk-sheet .tts-meal b{display:block;margin:0 0 12px;font-size:17px;font-weight:590;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-sheet .tts-meal-b{display:flex;flex-direction:column;gap:8px}
+#bs-portal[data-skin=plasco] .sk-sheet .tts-meal-b .btn{width:100%;height:52px;justify-content:flex-start;padding:0 16px;font-size:16px;background:var(--card);border:1px solid var(--strong);color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-sheet .tts-meal-b .btn:hover{background:var(--surf)}
+#bs-portal[data-skin=plasco] .sk-sheet .tts-meal.done{font-size:15px;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-sheet input[type=time]{width:100%;height:44px;margin:0 0 14px}
+#bs-portal[data-skin=plasco] .sk-sheet .sk-go{margin-top:16px}
+/* phone: the floating bar, the big title, Inbox up top */
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .wrap.has-side,#bs-portal[data-skin=plasco]:has(.sk-rail.wide) .wrap.has-side{padding-left:0}
+  #bs-portal[data-skin=plasco] .topbar.sk-top,#bs-portal[data-skin=plasco]:has(.sk-rail) .topbar.sk-top{height:52px;padding:0 10px 0 0}
+  #bs-portal[data-skin=plasco] .sk-top .brand{width:52px;height:52px}
+  #bs-portal[data-skin=plasco] .topbar.sk-top .brand{width:52px!important;min-width:52px}
+  #bs-portal[data-skin=plasco] .sk-crumb{display:flex!important;padding-left:2px;font-size:15px}
+  #bs-portal[data-skin=plasco] .sk-crumb .sk-cr,#bs-portal[data-skin=plasco] .sk-crumb i{display:none}
+  #bs-portal[data-skin=plasco] .sk-tb-inbox{display:grid}
+  #bs-portal[data-skin=plasco] .sk-tb{width:36px;height:36px}
+  #bs-portal[data-skin=plasco] .sk-mic{width:34px;height:34px}
+  #bs-portal[data-skin=plasco] .sk-ini{width:32px;height:32px;font-size:12px}
+  #bs-portal[data-skin=plasco] .sk-tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:64px;padding:6px;border:0;border-radius:32px!important;background:var(--card);box-shadow:inset 0 0 0 1px var(--strong),0 8px 24px rgba(20,20,19,.10)}
+  #bs-portal[data-skin=plasco] .sk-b{height:52px;border-radius:26px!important;gap:3px;font-size:11px}
+  #bs-portal[data-skin=plasco] .sk-b .sk-i{width:20px;height:20px}
+  #bs-portal[data-skin=plasco] .sk-b.on{background:var(--surf);color:var(--ink)}
+  #bs-portal[data-skin=plasco] .sk-b.on::before{display:none}
+  #bs-portal[data-skin=plasco] .sk-b .sk-n{top:4px}
+  #bs-portal[data-skin=plasco] .sk-more,#bs-portal[data-skin=plasco] .sk-more.top{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #bs-portal[data-skin=plasco] .toast{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+  #bs-portal[data-skin=plasco] .wrap,#bs-portal[data-skin=plasco] .wrap.has-side>.main{padding-bottom:120px!important}
+  #bs-portal[data-skin=plasco] .sk-hd h2{font-size:30px!important;letter-spacing:-.6px}
+  #bs-portal[data-skin=plasco] .sk-clk{min-height:calc(100vh - 250px)}
+  #bs-portal[data-skin=plasco] .sk-td-main{padding:12px 4px 12px 14px;gap:12px}
+  #bs-portal[data-skin=plasco] .sk-td-when{font-size:12px}
+  #bs-portal[data-skin=plasco] .sk-td-tx .sk-td-next{display:none}
+  #bs-portal[data-skin=plasco] .bell-panel{top:52px!important;left:0!important;right:0!important;width:auto}
+}
+/* dark: Plasco's own dark tokens. Follows the device unless you pick Light or Dark in your menu. Photos and plans are never dimmed. */
+#bs-portal[data-skin=plasco][data-theme=dark]{
+  --ink:#F0EFEC; --ink-2:#C9C7C1; --muted:#97958D; --t3:#97958D; --t4:#6C6A65; --line:#292927; --strong:#363633;
+  --paper:#151514; --card:#1D1D1C; --night:#F0EFEC; --gold:#80DFFF; --gold-soft:rgba(128,223,255,.12);
+  --ok:#7FCAA3; --ok-soft:rgba(127,202,163,.13); --bad:#EC7E7E; --bad-soft:rgba(236,126,126,.13); --warn:#F2C98A;
+  --rail:#10100F; --sel:#282826; --hov:rgba(240,239,236,.05); --press:rgba(240,239,236,.08); --surf:#232322; --surf-h:#2B2B29;
+  --panel-shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+#bs-portal[data-skin=plasco][data-theme=dark] .sk-n{background:var(--ink);color:#10100F}
+#bs-portal[data-skin=plasco][data-theme=dark] .sk-seg button.on{background:var(--ink);color:#10100F}
+#bs-portal[data-skin=plasco][data-theme=dark] .sk-seg button.on .count{color:#10100F!important}
+#bs-portal[data-skin=plasco][data-theme=dark] input,#bs-portal[data-skin=plasco][data-theme=dark] select,#bs-portal[data-skin=plasco][data-theme=dark] textarea{background:var(--card);color:var(--ink);border-color:var(--strong)}
+#bs-portal[data-skin=plasco][data-theme=dark] input::placeholder,#bs-portal[data-skin=plasco][data-theme=dark] textarea::placeholder{color:var(--t4)}
+#bs-portal[data-skin=plasco][data-theme=dark] .card,#bs-portal[data-skin=plasco][data-theme=dark] .modal,#bs-portal[data-skin=plasco][data-theme=dark] .pcard,#bs-portal[data-skin=plasco][data-theme=dark] .chip,#bs-portal[data-skin=plasco][data-theme=dark] .stat,#bs-portal[data-skin=plasco][data-theme=dark] .empty,#bs-portal[data-skin=plasco][data-theme=dark] .bell-panel,#bs-portal[data-skin=plasco][data-theme=dark] .n-panel,#bs-portal[data-skin=plasco][data-theme=dark] table,#bs-portal[data-skin=plasco][data-theme=dark] .sk-pal-box{background-color:var(--card);color:var(--ink-2);border-color:var(--line)}
+#bs-portal[data-skin=plasco][data-theme=dark] h1,#bs-portal[data-skin=plasco][data-theme=dark] h2,#bs-portal[data-skin=plasco][data-theme=dark] h3,#bs-portal[data-skin=plasco][data-theme=dark] h4,#bs-portal[data-skin=plasco][data-theme=dark] b,#bs-portal[data-skin=plasco][data-theme=dark] strong{color:var(--ink)}
+#bs-portal[data-skin=plasco][data-theme=dark] [style*="background:#fff"],#bs-portal[data-skin=plasco][data-theme=dark] [style*="background: #fff"],#bs-portal[data-skin=plasco][data-theme=dark] [style*="background:#FFF"],#bs-portal[data-skin=plasco][data-theme=dark] [style*="background:white"]{background:var(--card)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .cbar,#bs-portal[data-skin=plasco][data-theme=dark] .bar{background:var(--surf-h)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .modal-bg{background:rgba(0,0,0,.55)}
+#bs-portal[data-skin=plasco][data-theme=dark] .sk-go.out{background:var(--ink);color:#10100F}
+#bs-portal[data-skin=plasco][data-theme=dark] .tts-here,#bs-portal[data-skin=plasco][data-theme=dark] .tts-place{background:var(--card);border-color:var(--strong);color:var(--ink)}
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco][data-theme=dark] .sk-tabbar{box-shadow:inset 0 0 0 1px #ffffff1a,0 8px 24px #00000052}
+}
