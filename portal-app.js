@@ -3575,7 +3575,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261212180951";
+  var BUILD = "20261212181236";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
