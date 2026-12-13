@@ -310,7 +310,7 @@
     S.lb = null; S.modal = null; S.loadErr = "";                     // overlays never survive navigation
     try {
       if (!S.projects) {
-        if (!S.viewAs) S.booting = 1; var cl = cacheGet("list"); if (cl && cl.me) { S.me = cl.me; S.projects = cl.projects; if (!h.p) render(); setTimeout(locGate, 250); }      // show the last copy instantly
+        if (!S.viewAs) S.booting = 1; var cl = S.viewAs ? null : cacheGet("list");        // a preview never shows your own saved copy if (cl && cl.me) { S.me = cl.me; S.projects = cl.projects; if (!h.p) render(); setTimeout(locGate, 250); }      // show the last copy instantly
         var r = await bootCall(); if (seq !== S.seq) return; S.me = r.me; S.projects = r.projects; S.pins = r.pins || [];
         if (r.bootNotif) { S.notif = r.bootNotif; keepScroll(render); } else { S.notif = null; loadNotif(); }
         if (r.booted) setTimeout(ping, 4000); else ping(); setTimeout(locGate, 600); setTimeout(newsCheck, r.booted ? 6000 : 1800);
@@ -3495,7 +3495,7 @@
   function skTdCard(x, i) {
     var st = S.td.staff || [], dot = x.priority === 1 ? "bad" : x.priority === 2 ? "warn" : "";
     var when = x.snooze_until ? "Snoozed to " + x.snooze_until : x.due ? (x.due === S.td.today ? "Today" : x.due) : (TD_PRI[x.priority] || [])[0] || "";
-    var sub = [TD_AREA[x.area] || x.area, x.sub === "Hours" ? "" : x.sub].filter(Boolean).join(" · ");
+    var sub = [TD_AREA[x.area] || x.area, String(x.sub || "").replace(/^Hours( · )?/, "")].filter(Boolean).join(" · ");
     var menu = '<label class="td-own"><span>Owner</span><select data-td-owner="' + i + '"><option value="">' + (x.owner ? "Unassign" : "No owner yet") + "</option>" + st.map(function (p) { return '<option value="' + esc(p.email) + '"' + (p.email === x.owner ? " selected" : "") + ">" + esc(p.email === S.td.me ? "Me (" + first(p.name) + ")" : p.name) + "</option>"; }).join("") + "</select></label>" +
       (x.snooze_until ? '<button data-a="tdSnooze" data-i="' + i + '" data-d="">' + skIco("clock") + "Undo snooze</button>" : '<button data-a="tdSnooze" data-i="' + i + '" data-d="1">' + skIco("clock") + 'Tomorrow</button><button data-a="tdSnooze" data-i="' + i + '" data-d="7">' + skIco("cal") + "Next week</button>") +
       '<button data-a="tdNote" data-i="' + i + '">' + skIco("pen") + (x.note ? "Edit note" : "Add a note") + "</button>" +
@@ -3576,7 +3576,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261212194421";
+  var BUILD = "20261212195201";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
