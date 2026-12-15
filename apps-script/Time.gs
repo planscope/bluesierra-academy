@@ -820,22 +820,38 @@ function ttParseChanges(me, emp, list) {
     return o;
   });
 }
-function ttCheck(me, shifts) {
-  var ok = shifts.filter(function (s) { return !s.voided; });
-  ok.forEach(function (s) {
-    if (s.broken) throw ttErr(me, "Así quedaría una jornada sin entrada.", "That would leave a shift without a check-in.");
-    if (s.stray) throw ttErr(me, "Hay un registro fuera de la jornada (antes de la entrada o después de la salida).", "A record would fall outside its shift (before the check-in or after the check-out).");
-    if (s.end != null && s.end - s.start > 24 * 36e5) throw ttErr(me, "Una jornada no puede pasar de 24 horas.", "A shift can't be longer than 24 hours.");
+/* 15-dic (Sareli, #590): an old shift that is already wrong (say 47 h from a forgotten check-out) blocked every edit of that person,
+   even a place retag on another day. Now a change is checked only on the shifts it touches, and it's refused only if it creates a
+   problem or makes one worse. Old problems elsewhere never block, and the long shift itself can be fixed (put its real check-out). */
+function ttProblems(shifts, ids) {
+  var out = {}, ok = shifts.filter(function (s) { return !s.voided; });
+  ok.forEach(function (s) { if (!ids[s.id]) return;
+    if (s.broken) out["broken:" + s.id] = { n: 1, s: s };
+    if (s.stray) out["stray:" + s.id] = { n: s.stray, s: s };
+    if (s.end != null && s.end - s.start > 24 * 36e5) out["long:" + s.id] = { n: s.end - s.start, s: s };
   });
-  for (var i = 1; i < ok.length; i++) { var a = ok[i - 1], b = ok[i];
-    if (a.end == null) throw ttErr(me, "Tu turno del " + ttDayOf(a.start).slice(5).replace("-", "/") + " (entrada " + ttHm(a.start) + ") sigue abierto: primero la oficina tiene que poner o aprobar su hora de salida.", "Your shift from " + ttHuman(a.start) + " is still open: the office has to record or approve its check-out time first.");
-    if (b.start < a.end) throw ttErr(me, "Se encimaría con otra jornada tuya que empezó el " + ttDayOf(a.start).slice(5).replace("-", "/") + " a las " + ttHm(a.start) + ".", "That would overlap the shift starting " + ttHuman(a.start) + "."); }
+  for (var i = 1; i < ok.length; i++) { var a = ok[i - 1], b = ok[i]; if (!ids[a.id] && !ids[b.id]) continue;
+    if (a.end == null) out["open:" + a.id + ">" + b.id] = { n: 1, s: a };
+    else if (b.start < a.end) out["over:" + a.id + ">" + b.id] = { n: a.end - b.start, s: a }; }
+  return out;
+}
+function ttCheck(me, after, before, ids) {
+  var was = ttProblems(before || [], ids || {}), now = ttProblems(after, ids || {});
+  Object.keys(now).forEach(function (k) {
+    if (was[k] && now[k].n <= was[k].n) return;                                   // already there and not worse: not this change's fault
+    var kind = k.split(":")[0], a = now[k].s;
+    if (kind === "broken") throw ttErr(me, "Así quedaría una jornada sin entrada.", "That would leave a shift without a check-in.");
+    if (kind === "stray") throw ttErr(me, "Hay un registro fuera de la jornada (antes de la entrada o después de la salida).", "A record would fall outside its shift (before the check-in or after the check-out).");
+    if (kind === "long") throw ttErr(me, "Una jornada no puede pasar de 24 horas.", "A shift can't be longer than 24 hours.");
+    if (kind === "open") throw ttErr(me, "Tu turno del " + ttDayOf(a.start).slice(5).replace("-", "/") + " (entrada " + ttHm(a.start) + ") sigue abierto: primero la oficina tiene que poner o aprobar su hora de salida.", "Your shift from " + ttHuman(a.start) + " is still open: the office has to record or approve its check-out time first.");
+    throw ttErr(me, "Se encimaría con otra jornada tuya que empezó el " + ttDayOf(a.start).slice(5).replace("-", "/") + " a las " + ttHm(a.start) + ".", "That would overlap the shift starting " + ttHuman(a.start) + ".");
+  });
 }
 function ttDaysTouched(shifts, ids) { var d = {}; shifts.forEach(function (s) { if (ids[s.id]) { d[s.day] = 1; if (s.end != null) d[ttDayOf(s.end)] = 1; } }); return d; }
 function ttPreview(me, emp, changes, corrId, declared) {
   var evs = ttEvents(emp), before = ttShifts(evs), virt = ttVirtual(me, emp, changes, corrId, declared, evs), after = ttShifts(evs.concat(virt));
-  ttCheck(me, after);
-  var ids = {}; virt.forEach(function (e) { ids[e.shift_id] = 1; }); var days = Object.assign(ttDaysTouched(before, ids), ttDaysTouched(after, ids));
+  var ids = {}; virt.forEach(function (e) { ids[e.shift_id] = 1; });
+  ttCheck(me, after, before, ids); var days = Object.assign(ttDaysTouched(before, ids), ttDaysTouched(after, ids));
   var pb = ttPerDay(before), pa = ttPerDay(after), bd = {}, ad = {}, delta = 0;
   Object.keys(days).forEach(function (d) { bd[d] = ttMin(pb[d] || 0); ad[d] = ttMin(pa[d] || 0); delta += ad[d] - bd[d]; });
   return { virt: virt, before: bd, after: ad, delta: delta, days: Object.keys(days).sort() };
@@ -1356,6 +1372,197 @@ ACTIONS.jcSetRate = function (me, b) {
   ttAudit(me, e, "pay_rate", e, { pay_rate: p.pay_rate ? "set" : "" }, { pay_rate: v ? "set" : "" }, "");
   update("People", "email", e, { pay_rate: v });
   return { ok: true };
+};
+/* ======================================================================================================
+   Paquete 4 · Budget vs. actual (Jesús, 12-dic: «Sigue avanzando»; to match JobTread, English-first).
+   - Each contract line can carry its expected COST (budget); each project a labor budget. Only #money sees budgets
+     (they show the markup): the people who already see labor dollars and the contract.
+   - Expected profit = contract − line budgets − labor budget.
+     If the rest stays on budget = contract − Σ max(budget, spent) per line − general costs − max(labor budget, labor so far).
+   - Import from an estimate: rows pasted from Excel / Sheets (number, description, price, cost) become contract lines
+     in one go. Nothing here moves money or emails anyone.
+   ====================================================================================================== */
+TABLES.ContractLines = TABLES.ContractLines.concat(["budget"]);
+TABLES.Projects = TABLES.Projects.concat(["labor_budget"]);
+function jcBudgetSee(me, p) { return jcLaborMoney(me) && canContract(me, p); }
+function jcNumOrNull(v) { return v === "" || v == null ? null : num(v); }
+/* One place for the math. lines: the contract lines; spentBy: {line_id: approved $}; general: approved $ on no line; lab: labor $. */
+function jcBudgetOf(p, lines, spentBy, general, lab, contract) {
+  var sumB = 0, nB = 0, proj = 0, over = [];
+  lines.forEach(function (l) {
+    var bg = jcNumOrNull(l.budget), sp = num(spentBy[l.id]);
+    if (bg != null) { nB++; sumB += bg; if (sp > bg) over.push({ id: l.id, title: (l.number ? l.number + " · " : "") + l.title, by: cents(sp - bg) }); }
+    proj += Math.max(bg == null ? sp : bg, sp);
+  });
+  var lb = jcNumOrNull(p.labor_budget); lab = num(lab);
+  proj += num(general) + Math.max(lb == null ? lab : lb, lab);
+  if (lb != null && lab > lb) over.push({ id: "labor", title: "Labor", by: cents(lab - lb) });
+  var has = nB > 0 || lb != null, exp = cents(contract - sumB - (lb || 0)), pr = cents(contract - proj);
+  return { has: has, lines_set: nB, lines_total: lines.length, total: cents(sumB), labor: lb, expected_profit: has ? exp : null, expected_pct: has && contract ? Math.round(exp / contract * 1000) / 10 : null,
+    projected_profit: has ? pr : null, projected_pct: has && contract ? Math.round(pr / contract * 1000) / 10 : null, over: over };
+}
+var _jcProjectNoBudget = ACTIONS.jcProject;
+ACTIONS.jcProject = function (me, b) {
+  var r = _jcProjectNoBudget(me, b), p = findBy("Projects", "id", String(b.projectId || ""));
+  if (!p || !jcBudgetSee(me, p)) return r;
+  var lines = jcLinesOf(p.id), spent = {}; r.lines.forEach(function (o) { spent[o.id] = o.approved; });
+  var bud = jcBudgetOf(p, lines, spent, r.general.approved, r.totals.labor, num(r.totals.contract)), by = {};
+  lines.forEach(function (l) { by[l.id] = l; });
+  r.lines.forEach(function (o) { var bg = by[o.id] ? jcNumOrNull(by[o.id].budget) : null; o.budget = bg; if (bg != null) { o.budget_left = cents(bg - o.approved); o.budget_pct = bg > 0 ? Math.round(o.approved / bg * 100) : null; } });
+  r.budget = bud; r.can.budget = !me.preview;
+  return r;
+};
+/* Finances → Job costing: add the planned and projected profit for #money (same math as the project tab). */
+var _jcSummaryNoBudget = ACTIONS.jcSummary;
+ACTIONS.jcSummary = function (me) {
+  var r = _jcSummaryNoBudget(me); if (!r.labor_money || me.preview) return r;
+  var costs = rows("JobCosts").filter(function (c) { return c.status === "approved"; }), any = false;
+  r.projects.forEach(function (o) {
+    var p = findBy("Projects", "id", o.id); if (!p || !canContract(me, p)) return;
+    var lines = jcLinesOf(p.id), ids = {}, spent = {}, gen = 0; lines.forEach(function (l) { ids[l.id] = 1; });
+    costs.forEach(function (c) { if (c.project_id !== p.id) return; if (ids[c.line_id]) spent[c.line_id] = num(spent[c.line_id]) + num(c.amount); else gen += num(c.amount); });
+    var bud = jcBudgetOf(p, lines, spent, gen, o.labor, num(o.contract)); if (!bud.has) return;
+    any = true; o.expected_profit = bud.expected_profit; o.expected_pct = bud.expected_pct; o.projected_profit = bud.projected_profit; o.projected_pct = bud.projected_pct; o.over = bud.over.length;
+  });
+  r.budgets = any;
+  return r;
+};
+ACTIONS.jcSetBudget = function (me, b) {
+  if (me.preview) throw new Error("You're in preview. Exit the preview to change things.");
+  var p = findBy("Projects", "id", String(b.projectId || "")); if (!p || p.status === "deleted" || !canSee(me, p.id) || !jcBudgetSee(me, p)) throw new Error("Budgets are #money.");
+  var ids = {}, n = 0; jcLinesOf(p.id).forEach(function (l) { ids[l.id] = l; });
+  var val = function (v, what) { if (v === "" || v == null) return ""; var x = cents(String(v).replace(/[^\d.\-]/g, "")); if (!(x >= 0) || x > 5e7) throw new Error("Check the budget for " + what + "."); return String(x); };
+  Object.keys(b.budgets || {}).forEach(function (id) { var l = ids[id]; if (!l) return; var v = val(b.budgets[id], l.title); if (String(l.budget || "") !== v) { update("ContractLines", "id", id, { budget: v }); n++; } });
+  if (b.labor_budget !== undefined) { var lv = val(b.labor_budget, "labor"); if (String(p.labor_budget || "") !== lv) { update("Projects", "id", p.id, { labor_budget: lv }); n++; } }
+  return { changed: n };
+};
+/* Rows from an estimate → contract lines. b.rows = [{number, title, price, cost}], up to 300. Cost is kept only for #money. */
+ACTIONS.jcImport = function (me, b) {
+  if (!isStaff(me)) throw new Error("Blue Sierra staff only."); if (me.preview) throw new Error("You're in preview. Exit the preview to change things.");
+  var p = jcProj(me, b.projectId); if (!canContract(me, p)) throw new Error("Importing an estimate needs Contract & billing access.");
+  var list = Array.isArray(b.rows) ? b.rows : [], money = jcBudgetSee(me, p);
+  if (!list.length) throw new Error("Paste the estimate's rows first."); if (list.length > 300) throw new Error("Up to 300 rows at a time.");
+  var t0 = Date.now(), out = [];
+  list.forEach(function (x, i) {
+    var title = clean(x && x.title, 200), price = cents(String(x && x.price || "").replace(/[^\d.\-]/g, "")), cost = String(x && x.cost == null ? "" : x.cost).replace(/[^\d.\-]/g, "");
+    if (!title) throw new Error("Row " + (i + 1) + " has no description.");
+    if (!(price > 0)) throw new Error("Row " + (i + 1) + " («" + title.slice(0, 40) + "») needs a price above zero.");
+    out.push({ id: newId("c"), project_id: p.id, kind: "base", number: clean(x.number, 20), title: title, amount: String(price), status: "approved", date: "", notes: "From the estimate", sort: String(t0 + i),
+      signed_name: "", signed_at: "", signed_by: "", signed_hash: "", declined_reason: "", budget: money && cost !== "" && num(cost) >= 0 ? String(cents(cost)) : "" });
+  });
+  out.forEach(function (row) { insert("ContractLines", row); });
+  return { added: out.length, total: cents(out.reduce(function (a, r) { return a + num(r.amount); }, 0)), budgets: money ? out.filter(function (r) { return r.budget !== ""; }).length : 0 };
+};
+/* ======================================================================================================
+   Paquete 4 · Snap a receipt (12-dic). In «Log a cost» the PM takes a photo of the receipt: it is saved in the project's
+   folder, Google Drive reads the text (an image converted to a Google Doc is OCR'd, then the temporary Doc is deleted),
+   and the form fills itself — amount (the TOTAL line), date, store and what it was. The person checks it and logs it;
+   accounting sees the photo next to the cost. No new permissions: same Drive access the portal already has.
+   ====================================================================================================== */
+TABLES.JobCosts = TABLES.JobCosts.concat(["receipt"]);
+var JC_STORES = [
+  [/home\s*depot/i, "The Home Depot", "materials"], [/lowe'?s/i, "Lowe's", "materials"], [/ace\s+hardware/i, "Ace Hardware", "materials"], [/orchard\s+supply/i, "Orchard Supply", "materials"],
+  [/ferguson/i, "Ferguson", "materials"], [/white\s*cap/i, "White Cap", "materials"], [/grainger/i, "Grainger", "materials"], [/site\s*one/i, "SiteOne Landscape Supply", "materials"],
+  [/ewing\s+irrigation/i, "Ewing Irrigation", "materials"], [/central\s+garden/i, "Central Garden", "materials"], [/costco/i, "Costco", "materials"], [/harbor\s+freight/i, "Harbor Freight", "materials"],
+  [/sherwin[\s-]*williams/i, "Sherwin-Williams", "materials"], [/dunn[\s-]*edwards/i, "Dunn-Edwards", "materials"], [/kelly[\s-]*moore/i, "Kelly-Moore", "materials"], [/floor\s*&?\s*decor/i, "Floor & Decor", "materials"],
+  [/sunbelt/i, "Sunbelt Rentals", "equipment"], [/united\s+rentals/i, "United Rentals", "equipment"], [/herc\s+rentals/i, "Herc Rentals", "equipment"],
+  [/recology/i, "Recology", "disposal"], [/republic\s+services/i, "Republic Services", "disposal"], [/waste\s+management/i, "Waste Management", "disposal"],
+  [/chevron|shell|arco|76\b|valero/i, "", "other"]
+];
+function jcReceiptParse(text, todayStr) {
+  var t = String(text || "").replace(/\r/g, ""), lines = t.split("\n").map(function (l) { return l.trim(); }).filter(Boolean), out = { vendor: "", amount: null, date: "", kind: "" };
+  var moneyIn = function (l) { var m, r = [], re = /(?:\$\s?)?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?!\d)/g; while ((m = re.exec(l))) r.push(Number(m[1].replace(/,/g, "") + "." + m[2])); return r; };
+  var tot = [];
+  lines.forEach(function (l, i) {
+    if (!/\b(grand\s+)?total\b|\bamount\s+due\b|\bbalance\s+due\b/i.test(l) || /sub\s*-?\s*total|total\s+(savings|discount|items?|qty|tax)|tax\s+total/i.test(l)) return;
+    var v = moneyIn(l); if (!v.length && lines[i + 1]) v = moneyIn(lines[i + 1]); if (v.length) tot.push(v[v.length - 1]);
+  });
+  if (tot.length) out.amount = Math.max.apply(null, tot);
+  else { var all = []; lines.forEach(function (l) { if (!/change|cash\s+tendered|tendered/i.test(l)) all = all.concat(moneyIn(l)); }); all = all.filter(function (x) { return x < 100000; }); if (all.length) out.amount = Math.max.apply(null, all); }
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }, two = function (n) { return ("0" + n).slice(-2); }, found = [];
+  var okD = function (y, m, d) { if (y < 100) y += 2000; if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2015) return; found.push(y + "-" + two(m) + "-" + two(d)); };
+  var m1, re1 = /\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/g; while ((m1 = re1.exec(t))) okD(Number(m1[3]), Number(m1[1]), Number(m1[2]));
+  var re2 = /\b(20\d{2})-(\d{2})-(\d{2})\b/g; while ((m1 = re2.exec(t))) okD(Number(m1[1]), Number(m1[2]), Number(m1[3]));
+  var re3 = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/gi; while ((m1 = re3.exec(t))) okD(Number(m1[3]), MON[m1[1].toLowerCase()], Number(m1[2]));
+  var td = todayStr || ""; found = found.filter(function (d) { return !td || d <= td; }); if (found.length) out.date = found[0];
+  for (var k = 0; k < JC_STORES.length; k++) if (JC_STORES[k][0].test(t)) { out.vendor = JC_STORES[k][1]; out.kind = JC_STORES[k][2]; break; }
+  if (!out.vendor) { var first = lines.filter(function (l) { return /[A-Za-z]{3}/.test(l) && !/\d{3}[-) ]\d{3}|receipt|invoice|welcome|thank|store\s*#|^#|www\.|\.com/i.test(l) && l.replace(/[^A-Za-z]/g, "").length >= l.length * 0.5; })[0];
+    if (first) out.vendor = first.slice(0, 60).toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
+  if (!out.kind) out.kind = /rental|rent\b/i.test(t) ? "equipment" : /dump|landfill|transfer\s+station|disposal/i.test(t) ? "disposal" : /permit|city\s+of|county\s+of|building\s+dep/i.test(t) ? "permits" : "materials";
+  return out;
+}
+/* Image → text with Google Drive's OCR (convert to a Google Doc, export as text, delete the Doc). "" when it can't. */
+function jcOcr(bytes, mime) {
+  var tok = ScriptApp.getOAuthToken(), bd = "jcrc" + Date.now(), id = "";
+  try {
+    var head = "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({ name: "Receipt OCR (temporary)", mimeType: "application/vnd.google-apps.document" }) + "\r\n--" + bd + "\r\nContent-Type: " + mime + "\r\n\r\n";
+    var payload = Utilities.newBlob(head).getBytes().concat(bytes).concat(Utilities.newBlob("\r\n--" + bd + "--").getBytes());
+    var up = UrlFetchApp.fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&ocrLanguage=en&fields=id", { method: "post", contentType: "multipart/related; boundary=" + bd, payload: payload, headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true });
+    if (up.getResponseCode() !== 200) return "";
+    id = JSON.parse(up.getContentText()).id;
+    var ex = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + id + "/export?mimeType=text/plain", { headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true });
+    return ex.getResponseCode() === 200 ? ex.getContentText() : "";
+  } catch (e) { return ""; }
+  finally { if (id) try { UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + id, { method: "delete", headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true }); } catch (e) {} }
+}
+ACTIONS.jcReadReceipt = function (me, b) {
+  if (me.preview) throw new Error("You're in preview. Exit the preview to change things.");
+  var p = jcProj(me, b.projectId), f = b.photo || {};
+  if (!/^image\/(jpeg|png|webp)$/.test(String(f.mime || ""))) throw new Error("Take or pick a photo of the receipt (JPG or PNG).");
+  var id = saveFile(p, f, "Receipt " + ttDayOf(ttNow()) + ".jpg", true);
+  var text = jcOcr(Utilities.base64Decode(String(f.data).replace(/^data:[^,]+,/, "")), f.mime), r = jcReceiptParse(text, ttDayOf(ttNow()));
+  return { receipt: id, thumb: img(id, 600), read: !!text.trim(), vendor: r.vendor, amount: r.amount, date: r.date, kind: r.kind };
+};
+var _jcAddNoReceipt = ACTIONS.jcAdd;
+ACTIONS.jcAdd = function (me, b) {
+  var r = _jcAddNoReceipt(me, b), rc = String((b.cost || {}).receipt || "");
+  if (/^[\w-]{10,100}$/.test(rc)) update("JobCosts", "id", r.id, { receipt: rc });
+  return r;
+};
+var _jcCostOutNoReceipt = jcCostOut;
+jcCostOut = function (c, me, lines) { var o = _jcCostOutNoReceipt(c, me, lines); if (c.receipt) { o.receipt = c.receipt; o.receipt_thumb = img(c.receipt, 400); } return o; };
+/* ======================================================================================================
+   Paquete 4 · Payment schedule (13-dic, «sigue avanzando»). The payments agreed with the client — deposit and milestones —
+   live on the project (JSON in Projects.pay_schedule). Each milestone is a % of the contract, a fixed $, or "the rest".
+   The office bills one with a tap: the usual invoice form opens filled in (as a draft) and the invoice is linked back.
+   Whoever sees Contract & billing sees the schedule; only staff edit it. Nothing here sends or charges anything.
+   ====================================================================================================== */
+TABLES.Projects = TABLES.Projects.concat(["pay_schedule"]);
+function psRead(p) { try { var a = JSON.parse(String(p.pay_schedule || "[]").replace(/^'/, "")); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function psProj(me, pid) { var p = findBy("Projects", "id", String(pid || "")); if (!p || p.status === "deleted" || !canSee(me, p.id) || !canContract(me, p)) throw new Error("No access."); return p; }
+ACTIONS.psLoad = function (me, b) {
+  var p = psProj(me, b.projectId), staff = isStaff(me), inv = {};
+  if (canBill(me, p)) rows("Invoices").forEach(function (i) { if (i.project_id === p.id) inv[i.id] = i; });   // the crew never sees billing (24-nov)
+  return { items: psRead(p).map(function (x) {
+      var o = { id: x.id, title: x.title, when: x.when || "", unit: x.unit, value: num(x.value) }, i = x.invoice_id ? inv[x.invoice_id] : null;
+      if (i && i.status !== "void" && (staff || i.status !== "draft")) o.invoice = { id: i.id, number: i.number, status: i.status === "sent" && i.due && i.due < today() ? "overdue" : i.status, amount: num(i.amount) };
+      return o; }), can_edit: staff && !me.preview };
+};
+READ_ONLY.psLoad = 1;
+ACTIONS.psSave = function (me, b) {
+  if (!isStaff(me)) throw new Error("Blue Sierra staff only."); if (me.preview) throw new Error("You're in preview. Exit the preview to change things.");
+  var p = psProj(me, b.projectId), old = {}; psRead(p).forEach(function (x) { old[x.id] = x; });
+  var list = Array.isArray(b.items) ? b.items : []; if (list.length > 30) throw new Error("Up to 30 payments.");
+  var rest = 0, pct = 0, out = list.map(function (x, i) {
+    var title = clean(x && x.title, 120); if (!title) throw new Error("Payment " + (i + 1) + " needs a name (e.g. Deposit, Rough-in).");
+    var unit = { pct: "pct", usd: "usd", rest: "rest" }[x.unit] || "pct", v = unit === "rest" ? 0 : cents(String(x.value || "").replace(/[^\d.]/g, ""));
+    if (unit !== "rest" && !(v > 0)) throw new Error("«" + title + "» needs " + (unit === "pct" ? "a percentage." : "an amount."));
+    if (unit === "pct") { if (v > 100) throw new Error("«" + title + "» is more than 100%."); pct += v; }
+    if (unit === "rest") rest++;
+    var id = x.id && old[x.id] ? String(x.id) : newId("ps");
+    return { id: id, title: title, when: clean(x.when, 80), unit: unit, value: v, invoice_id: old[id] ? old[id].invoice_id || "" : "" };
+  });
+  if (rest > 1) throw new Error("Only one payment can be «the rest».");
+  if (pct > 100.001) throw new Error("The percentages add up to more than 100%.");
+  update("Projects", "id", p.id, { pay_schedule: out.length ? JSON.stringify(out) : "" });
+  return { count: out.length };
+};
+ACTIONS.psLink = function (me, b) {
+  if (!isStaff(me) || me.preview) throw new Error("Blue Sierra staff only.");
+  var p = psProj(me, b.projectId), items = psRead(p), it = items.filter(function (x) { return x.id === String(b.milestone || ""); })[0];
+  var inv = findBy("Invoices", "id", String(b.invoice || "")); if (!it || !inv || inv.project_id !== p.id) throw new Error("Not found.");
+  it.invoice_id = inv.id; update("Projects", "id", p.id, { pay_schedule: JSON.stringify(items) });
+  return {};
 };
 ACTIONS.jcRates = function (me) {
   if (me.preview || !(ttPerms(me).pay_rates || ttPerms(me).pay_view)) throw new Error("That's for pay rates.");

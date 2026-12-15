@@ -459,7 +459,7 @@
 #bs-portal[data-skin=plasco] .sk-more .sk-theme .sk-seg button.on{background:var(--ink);color:var(--paper)}
 #bs-portal[data-skin=plasco] .sk-more-pow{padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
 #bs-portal[data-skin=plasco] .sk-more-pow .sk-pow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t4);margin:0;padding:0;border:0}
-#bs-portal[data-skin=plasco] .sk-more-pow .sk-plasco{height:11px;width:auto;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-more-pow .sk-plasco{height:14px;width:auto;color:var(--ink)}
 /* Inbox: a panel beside the rail, like Plasco's inbox; full screen on a phone */
 #bs-portal[data-skin=plasco] .bell-panel{top:48px!important;left:64px;right:auto!important;bottom:0;width:400px;max-height:none;padding:16px 12px;border-radius:0!important;background:var(--card);box-shadow:inset -1px 0 0 var(--line),var(--panel-shadow);animation:none;z-index:70}
 #bs-portal[data-skin=plasco]:has(.sk-rail.wide) .bell-panel{left:224px}
@@ -821,12 +821,22 @@
   #bs-portal[data-skin=plasco][data-theme=dark] .sk-tabbar{box-shadow:inset 0 0 0 1px #ffffff1a,0 8px 24px #00000052}
 }
 
-/* Powered by Plasco: one quiet line at the foot of every page and on the sign-in */
+/* Powered by Plasco at the foot of every page and on the sign-in. 15-dic (Jesús): clients and architects must see it, as marketing: logo 16 px, full strength. */
 #bs-portal[data-skin=plasco] .sk-foot{display:flex;justify-content:center;padding:56px 0 28px;margin:0;border:0;background:none}
-#bs-portal[data-skin=plasco] .sk-foot .sk-pow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.02em;color:var(--t4);margin:0;padding:0;border:0;opacity:.75;transition:opacity .2s}
-#bs-portal[data-skin=plasco] .sk-foot .sk-pow:hover{opacity:1}
-#bs-portal[data-skin=plasco] .sk-foot .sk-plasco{height:11px;width:auto;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-foot .sk-pow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.01em;color:var(--t3);margin:0;padding:0;border:0;opacity:1}
+#bs-portal[data-skin=plasco] .sk-foot .sk-plasco{height:16px;width:auto;color:var(--ink)}
 #bs-portal[data-skin=plasco] .sk-foot-in{justify-content:flex-start;padding:28px 0 0}
-#bs-portal[data-skin=plasco] .sk-foot-in .sk-pow{color:inherit;opacity:.55}
+#bs-portal[data-skin=plasco] .sk-foot-in .sk-pow{color:inherit;opacity:.85}
 #bs-portal[data-skin=plasco] .sk-foot-in .sk-plasco{color:inherit}
 @media (max-width:760px){#bs-portal[data-skin=plasco] .sk-foot{padding:40px 0 112px}#bs-portal[data-skin=plasco] .sk-foot-in{padding:24px 0 0;justify-content:center}}
+
+/* 13-dic: a window (modal) open on the phone hides the floating tab bar, so its buttons (Log it, Save…) are never under it */
+body:has(.modal-bg) .sk-tabbar { display: none !important; }
+
+/* #576 «Invitar = crecer»: the credit is a link to Plasco's early-access sign-up; outside the team it also says «Run your jobs like this». */
+#bs-portal[data-skin=plasco] a.sk-pow{text-decoration:none;cursor:pointer}
+#bs-portal[data-skin=plasco] .sk-foot{flex-wrap:wrap;align-items:center;gap:8px 16px}
+#bs-portal[data-skin=plasco] .sk-cta{font-size:12.5px;color:var(--t3);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+#bs-portal[data-skin=plasco] .sk-cta:hover,#bs-portal[data-skin=plasco] a.sk-pow:hover{color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-foot-in .sk-cta{color:inherit;opacity:.85}
+#bs-portal[data-skin=plasco] .login.grow .login-side h1{font-size:clamp(28px,4vw,40px)}

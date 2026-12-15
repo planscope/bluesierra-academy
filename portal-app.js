@@ -12,8 +12,8 @@
   var API = SET.api && !/^PASTE_/.test(SET.api) ? SET.api : "";
   if (/AKfycbyrPp1WtwANxAhUrqoOQzp_B_yRCKM5ZCKBlK/.test(API)) API = "https://script.google.com/macros/s/AKfycbzAaOmxtPGglTp2Jsb85fOI-ur9bRlN3U-3FbW4qaPprLzjSLsCQgN_iMcZRcujxKyNPw/exec";   // Nov 20 2026: the server moved to a fresh Apps Script project (Google kept dropping requests to the old one, which now passes them on)
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
-  // Plasco skin (12-dic): ?skin=plasco turns it on for this device, ?skin=bs turns it off; BSP_SETTINGS.skin = "plasco" turns it on for everyone.
-  var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.setItem("bsp-skin", "plasco"); else if (q === "bs") localStorage.removeItem("bsp-skin"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "") === "plasco" ? "plasco" : ""; })();
+  /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
+  var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
   if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1"); document.head.appendChild(skl); } }
   var PHASES = ["Design", "Permits", "Pre-construction", "Construction", "Punch list", "Complete"];
   var TOKEN_KEY = API ? "bsp-session" : "bsp-preview-session";   // the preview never touches a real login
@@ -418,7 +418,7 @@
     root.innerHTML =
       previewBar() + (SKIN ? skTop() : '<header class="topbar"><div class="brand">' + (hasSide() ? '<button class="side-tog' + ((matchMedia("(max-width:1080px)").matches ? S.drawer : !S.sideOff) ? " open" : "") + '" data-a="sideTog" aria-label="Show or hide the sidebar" title="Sidebar"><i></i><i></i><i></i></button>' : "") + LOGO + '<span>Client portal <em class="beta" title="We\'re testing it: tell us anything with the Feedback button">Beta v1.1</em></span></div>' +
       '<div class="who">' + ((S.me.admin || S.viewAs) && !S.viewAs ? '<button class="icon-btn eye-btn" data-a="modal" data-m="viewAs" aria-label="Preview as client, architect or crew" title="Preview as #client, #architect or #crew">' + ICON.eye + "</button>" : "") + peopleButton() + '<button class="icon-btn chat-btn" data-a="chatDock" aria-label="Open chat" title="Chat (it opens in a corner, so you can keep working)">' + ICON.chat + "</button>" + bellButton() + '<button class="icon-btn help" data-a="tour" aria-label="Take the tour" title="Take the tour">?</button><button class="me-btn" data-a="modal" data-m="profile" title="Your profile"><span class="name">' + esc(S.me.name) + (team() ? ' <span class="pill">' + (crew() ? "Crew" : "Team") + "</span>" : "") + "</span>" + av(S.me.name, S.me.avatar, S.me.role, "", S.me.key) + '</button><button class="btn ghost sm" data-a="logout">Log out</button></div></header>') +
-      '<div class="wrap' + (hasSide() ? " has-side" + (S.sideOff ? " side-off" : "") + (S.drawer ? " drawer-on" : "") : "") + '">' + (hasSide() ? '<div class="side-bg" data-a="sideTog"></div>' + sidebar() : "") + '<main class="main">' + (S.err ? '<p class="error" style="margin-bottom:12px">' + esc(S.err) + "</p>" : "") + body + (SKIN ? '<footer class="sk-foot">' + skPowered() + "</footer>" : "") + "</main></div>" +
+      '<div class="wrap' + (hasSide() ? " has-side" + (S.sideOff ? " side-off" : "") + (S.drawer ? " drawer-on" : "") : "") + '">' + (hasSide() ? '<div class="side-bg" data-a="sideTog"></div>' + sidebar() : "") + '<main class="main">' + (S.err ? '<p class="error" style="margin-bottom:12px">' + esc(S.err) + "</p>" : "") + body + (SKIN ? '<footer class="sk-foot">' + skPowered("footer") + "</footer>" : "") + "</main></div>" +
       (S.peopleOpen ? peoplePanel() : "") + (S.bell ? bellPanel() : "") + (S.modal ? renderModal() : "") + (S.lb ? renderLightbox() : "") + (SKIN && S.me ? skBar() + (S.skMore ? skMore() : "") : "");
     restore(snap);
     floaters.forEach(function (el) { root.appendChild(el); });
@@ -515,7 +515,7 @@
       (S.err ? '<p class="error">' + esc(S.err) + "</p>" : "") +
       (demo ? '<div class="demo-box"><b>Preview with sample data.</b> Log in as <b>jesus@example.com</b> (team), <b>client@example.com</b> (client), <b>architect@example.com</b> or <b>crew@example.com</b>. The first time the code is <b>123456</b>. Nothing here is real or sent.</div>' : "") +
       (!API && !window.BSP_MOCK ? '<p class="error">The portal isn\'t connected yet.</p>' : "") +
-      (SKIN ? '<div class="sk-foot sk-foot-in">' + skPowered() + "</div>" : "") +
+      (SKIN ? '<div class="sk-foot sk-foot-in">' + skPowered("signin") + "</div>" : "") +
       "</div></section>";
     S.err = "";
     var inp = root.querySelector("input"); if (inp) inp.focus();
@@ -806,7 +806,8 @@
   }
   function tabUpdates() {
     var d = S.data;
-    return (staff() ? '<form class="card composer" data-form="update"><h3>Post an update</h3><textarea name="text" placeholder="What happened on site? What\'s next?  Tip: type #team, #client, #crew or #private"></textarea>' +
+    var fn = S.fn && S.fn.pid === S.pid ? S.fn : null;
+    return (staff() ? '<form class="card composer" data-form="update"><h3>Post an update</h3><textarea name="text" placeholder="What happened on site? What\'s next?  Tip: type #team, #client, #crew or #private">' + esc(fn ? fn.text : "") + '</textarea>' + fnBar(fn) +
       '<div class="who-sees"><span class="muted small">Who sees it</span>' + tagPicker("aud", [], ["client", "architect", "team", "crew", "private"]) + '<span class="muted small hint">None picked = everyone on the project</span></div>' +
       photoPicker("Add photos") + '<label class="check-line"><input type="checkbox" name="notify" checked> Email the client about this update (only when the client can see it)</label><div class="actions"><button class="btn" type="submit">Post update</button></div></form>' :
       archWrite() && !S.viewAs ? '<form class="card composer" data-form="update"><h3>Post an update</h3><textarea name="text" placeholder="Share an update or a note with Blue Sierra…"></textarea>' +
@@ -1941,7 +1942,7 @@
   function lineRow(l, m) {
     var billed = m.byLine[l.id] || 0, counts = l.kind === "base" || l.status === "approved", p = pctOf(billed, l.amount);
     return "<tr" + (counts ? "" : ' class="muted-row"') + "><td><b style='font-weight:500'>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + "</b>" +
-      (l.kind === "change" ? ' <span class="pill ' + ({ approved: "ok", proposed: "gold", rejected: "bad" }[l.status] || "") + '">' + esc(l.status === "proposed" ? "Proposed, not in total" : l.status === "approved" ? "Approved" : "Rejected") + "</span>" + (l.date ? "<div class='muted small'>" + day(l.date) + "</div>" : "") + coLineNote(l) : "") + "</td>" +
+      (l.kind === "change" ? ' <span class="pill ' + ({ approved: "ok", proposed: "gold", rejected: "bad" }[l.status] || "") + '">' + esc(l.status === "draft" ? "Draft · only Blue Sierra sees it" : l.status === "proposed" ? "Proposed, not in total" : l.status === "approved" ? "Approved" : "Rejected") + "</span>" + (l.date ? "<div class='muted small'>" + day(l.date) + "</div>" : "") + coLineNote(l) : "") + "</td>" +
       '<td class="num">' + (l.amount < 0 ? "−" + money(-l.amount) : money(l.amount)) + '</td><td class="num">' + money(billed) + '</td><td class="pc"><div class="mini"><i style="width:' + Math.min(100, Math.max(0, p)) + '%"></i></div><span>' + p + '%</span></td><td class="num">' + money(l.amount - billed) + "</td>" +
       (staff() ? '<td><button class="icon-btn" data-a="modal" data-m="cline" data-id="' + esc(l.id) + '" aria-label="Edit">✎</button></td>' : "") + "</tr>";
   }
@@ -1949,9 +1950,70 @@
     var c = S.data.contract || { lines: [] }, lines = (c.lines || []).filter(function (l) { return l.status !== "rejected"; });
     var counts = function (l) { return l.kind === "base" || l.status === "approved"; }, total = lines.filter(counts).reduce(function (a, l) { return a + l.amount; }, 0);
     var rows = lines.map(function (l) { return "<tr" + (counts(l) ? "" : ' class="muted-row"') + "><td><b style='font-weight:500'>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + "</b>" + (l.kind === "change" ? ' <span class="pill ' + (l.status === "approved" ? "ok" : "gold") + '">' + (l.status === "approved" ? "Approved change" : "Proposed, not in total") + "</span>" : "") + '</td><td class="num">' + (l.amount < 0 ? "−" + money(-l.amount) : money(l.amount)) + "</td></tr>"; }).join("");
-    return contractDocCard() + billDocsCard() + (lines.length ? '<div class="section-title"><div><h2>The contract</h2><span class="muted small">What was agreed, line by line. Invoices and payments stay with the office.</span></div></div>' +
+    return contractDocCard() + billDocsCard() + psCard(contractMath()) + (lines.length ? '<div class="section-title"><div><h2>The contract</h2><span class="muted small">What was agreed, line by line. Invoices and payments stay with the office.</span></div></div>' +
       '<div class="card tbl" data-lenis-prevent><table class="t sov"><thead><tr><th>Contract line</th><th class="num">Value</th></tr></thead><tbody>' + rows + '<tr><td><b>Contract total</b></td><td class="num"><b>' + money(total) + "</b></td></tr></tbody></table></div>" : (S.data.contract && S.data.contract.doc ? "" : '<div class="empty">The contract is not in the portal yet.</div>'));
   }
+  /* ---------- Paquete 4 · Payment schedule (deposit + milestones → invoices) ---------- */
+  VIEWABLE.psLoad = 1;                  // "preview as client" shows the schedule the client would see
+  async function psLoad(pid) {
+    S.ps = S.ps || {}; S.psBusy = S.psBusy || {}; var k = pid + "|" + (S.viewAs || ""); if (S.psBusy[k]) return; S.psBusy[k] = 1;
+    try { S.ps[k] = await call("psLoad", { projectId: pid }); } catch (e) { S.ps[k] = { err: e.message, items: [] }; if (window.console) console.warn("psLoad:", e.message); }
+    S.psBusy[k] = 0; if (S.pid === pid) keepScroll(render);
+  }
+  function psCur() { var k = S.pid + "|" + (S.viewAs || ""); return (S.ps || {})[k] || null; }
+  function psAmounts(items, total) {
+    var fixed = 0; items.forEach(function (x) { if (x.unit === "usd") fixed += Number(x.value) || 0; else if (x.unit === "pct") fixed += Math.round(total * (Number(x.value) || 0)) / 100; });
+    return items.map(function (x) { return x.unit === "usd" ? Number(x.value) || 0 : x.unit === "pct" ? Math.round(total * (Number(x.value) || 0)) / 100 : Math.max(0, Math.round((total - fixed) * 100) / 100); });
+  }
+  function psDepositNote(items, amts, total) {
+    if (!items.length || !total) return "";
+    var cap = Math.min(1000, total * 0.1); if (!/deposit|down|signing|sign/i.test(items[0].title + " " + items[0].when) || amts[0] <= cap + 0.004) return "";
+    return '<p class="small ps-warn">California home improvement contracts: the down payment can\'t be more than ' + money(cap) + ' here ($1,000 or 10%, whichever is less · B&amp;P §7159.5). Check it if this is a home improvement job.</p>';
+  }
+  function psCard(m) {
+    var r = psCur(); if (!r) { psLoad(S.pid); return ""; } if (r.err) return "";
+    var items = r.items || [], staffV = staff() && r.can_edit;
+    if (!items.length) return staffV ? '<div class="card ps-empty" style="padding:12px 14px;margin:14px 0"><b>Payment schedule</b> <span class="muted small">Plan the payments with the client: deposit and milestones. Each one becomes an invoice with one tap.</span> <button class="btn sm" data-a="psEdit" style="margin-left:6px">Set up payments</button></div>' : "";
+    var total = m.total || 0, amts = psAmounts(items, total), sum = amts.reduce(function (a, v) { return a + v; }, 0), diff = Math.round((total - sum) * 100) / 100;
+    var stLabel = { paid: ["ok", "Paid"], sent: ["gold", "Billed"], overdue: ["bad", "Overdue"], draft: ["", "Draft invoice"] };
+    var rowsH = items.map(function (x, i) {
+      var inv = x.invoice, st = inv ? stLabel[inv.status] || ["", inv.status] : ["", "Upcoming"];
+      var act = staffV ? (inv ? '<a href="#inv-' + esc(inv.id) + '" class="link small">Invoice ' + esc(inv.number || "") + "</a>" : '<button class="btn ghost sm" data-a="psBill" data-id="' + esc(x.id) + '">Bill it</button>') : "";
+      return "<tr><td><b style='font-weight:500'>" + (i + 1) + " · " + esc(x.title) + "</b>" + (x.when ? '<br><small class="muted">' + esc(x.when) + "</small>" : "") + '<div style="margin-top:6px"><span class="pill ' + st[0] + '">' + st[1] + "</span></div></td>" +
+        '<td class="num" style="white-space:nowrap">' + money(amts[i]) + '<br><small class="muted">' + (x.unit === "pct" ? x.value + "%" : x.unit === "rest" ? "the rest" : pctOf(amts[i], total) + "%") + "</small>" + (act ? '<div style="margin-top:6px">' + act + "</div>" : "") + "</td></tr>";
+    }).join("");
+    return '<div class="section-title"><div><h2>Payment schedule</h2><span class="muted small">' + (staffV ? "What the client pays and when. «Bill it» opens the invoice filled in." : "The payments agreed for this project.") + "</span></div>" + (staffV ? '<button class="btn ghost sm" data-a="psEdit">Edit</button>' : "") + "</div>" +
+      '<div class="card tbl ps-tbl" data-lenis-prevent><table class="t"><thead><tr><th>Payment</th><th class="num">Amount</th></tr></thead><tbody>' + rowsH + "</tbody><tfoot><tr><td>Scheduled" + (Math.abs(diff) > 0.009 && staffV ? ' <span class="pill gold">' + money(Math.abs(diff)) + (diff > 0 ? " short of" : " over") + " the contract</span>" : "") + "</td><td class=\"num\">" + money(sum) + '<br><small class="muted">of ' + money(total) + "</small></td></tr></tfoot></table></div>" + (staffV ? psDepositNote(items, amts, total) : "");
+  }
+  function psTemplate(total) {
+    var dep = total * 0.1 < 1000 ? { unit: "pct", value: 10 } : { unit: "usd", value: 1000 };
+    return [Object.assign({ title: "Deposit", when: "When the contract is signed" }, dep), { title: "Start of work", when: "Crew on site, demo done", unit: "pct", value: 20 }, { title: "Rough-in", when: "Framing, plumbing and electrical rough passed", unit: "pct", value: 30 },
+      { title: "Finishes", when: "Finishes installed", unit: "pct", value: 30 }, { title: "Final", when: "Final walkthrough and punch list done", unit: "rest", value: 0 }];
+  }
+  function psTplItems(total) { return psTemplate(total).map(function (x) { return Object.assign({}, x, { value: x.unit === "rest" ? "" : String(x.value) }); }); }
+  function psSync(box) {
+    var m = S.modal; if (!m || !m.items) return;
+    [].forEach.call(box.querySelectorAll(".ps-row"), function (row, i) { var it = m.items[i]; if (!it) return; ["title", "when", "value", "unit"].forEach(function (k) { var el = row.querySelector("[data-k=" + k + "]"); if (el) it[k] = el.value; }); });
+  }
+  root.addEventListener("change", function (e) { var t = e.target; if (!t || !t.dataset || t.dataset.k !== "unit" || !S.modal || S.modal.type !== "lsxPs") return; psSync(t.closest(".modal") || root); keepScroll(render); });
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^ps(Edit|Add|Del|Tpl|Save|Bill)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    var a = b.dataset.a, box = b.closest(".modal") || root, r = psCur() || { items: [] }, m = contractMath();
+    if (a === "psEdit") { S.modal = { type: "lsxPs", items: (r.items || []).map(function (x) { return { id: x.id, title: x.title, when: x.when, unit: x.unit, value: x.unit === "rest" ? "" : String(x.value), billed: !!x.invoice }; }) }; if (!S.modal.items.length) S.modal.items = psTplItems(m.total); return keepScroll(render); }
+    if (a === "psAdd") { psSync(box); S.modal.items.push({ title: "", when: "", unit: "pct", value: "" }); return keepScroll(render); }
+    if (a === "psDel") { psSync(box); S.modal.items.splice(Number(b.dataset.i), 1); return keepScroll(render); }
+    if (a === "psTpl") { S.modal.items = psTplItems(m.total).concat([]); return keepScroll(render); }
+    if (a === "psSave") { psSync(box); var items = S.modal.items.filter(function (x) { return String(x.title || "").trim() || String(x.value || "").trim(); });
+      return run(b, async function () { await call("psSave", { projectId: S.pid, items: items }); S.modal = null; if (S.ps) S.ps[S.pid + "|" + (S.viewAs || "")] = null; await psLoad(S.pid); toast("Payment schedule saved"); }); }
+    if (a === "psBill") {
+      var items2 = r.items || [], i = items2.map(function (x) { return x.id; }).indexOf(b.dataset.id); if (i < 0) return;
+      var amt = psAmounts(items2, m.total)[i], lines = {}, billable = m.base.concat(m.cos.filter(function (l) { return l.status === "approved"; })), tot = billable.reduce(function (s2, l) { return s2 + l.amount; }, 0);
+      if (tot > 0) { var acc = 0, big = null; billable.forEach(function (l) { var v = Math.round(l.amount / tot * amt * 100) / 100; if (v) { lines[l.id] = v; acc += v; if (!big || l.amount > big.amount) big = l; } }); if (big) lines[big.id] = Math.round((lines[big.id] + amt - acc) * 100) / 100; }
+      S.modal = { type: "invoice", ms: items2[i].id, pre: { title: "Payment " + (i + 1) + " · " + items2[i].title, status: "draft", amount: amt, lines: Object.keys(lines).length ? lines : undefined } };
+      return keepScroll(render);
+    }
+  }, true);
+
   function tabInvoices() {
     if (S.data && S.data.contract && (S.data.billing || S.data.contract_view)) pvPrefetch();
     if (!S.data.billing && S.data.contract_view) return contractOnlyView();
@@ -1974,11 +2036,12 @@
           '<td class="num">' + money(i.amount) + "</td>" + (showRet ? '<td class="num">' + (i.retainage ? (i.retainage > 0 ? "−" : "+") + money(Math.abs(i.retainage)) + (i.retainage < 0 ? "<div class='muted small'>released</div>" : "") : "—") + "</td>" : "") +
           '<td class="num"><b style="font-weight:500">' + money(i.amount - (i.retainage || 0)) + "</b></td>" + (m.has ? '<td class="num">' + (counted ? money(m.after[i.id]) : "—") + "</td>" : "") + "<td>" + pill(i.status) + "</td>" +
           '<td><div class="row-actions">' + (i.pdf ? '<a class="btn ghost sm" href="' + esc(i.pdf) + '" target="_blank" rel="noopener noreferrer">PDF</a>' : "") +
-          (i.pay_url && i.status !== "paid" && !staff() ? '<a class="btn sm" href="' + esc(i.pay_url) + '" target="_blank" rel="noopener noreferrer">Pay</a>' : "") +
+          (payOn(i) ? payBtn(i) : i.pay_url && i.status !== "paid" && !staff() ? '<a class="btn sm" href="' + esc(i.pay_url) + '" target="_blank" rel="noopener noreferrer">Pay</a>' : "") +
           (S.me.money && i.qb_id && i.status !== "paid" && i.status !== "void" && i.status !== "draft" ? '<button class="btn ghost sm" data-a="qbSendInv" data-id="' + esc(i.id) + '" title="Email it from QuickBooks with its pay link">Email</button>' : "") +
           (staff() ? '<button class="btn ghost sm" data-a="modal" data-m="invoice" data-id="' + esc(i.id) + '">Edit</button>' : "") + "</div></td></tr>";
       }).join("") + "</tbody></table></div>" + (m.has ? '<p class="muted small" style="margin-top:8px">“Work billed” counts against the contract. ' + (showRet ? "Retainage is held back from each payment and paid at completion, so “Amount due” is what gets paid now. " : "") + "Drafts and void invoices don't count.</p>" : "")
       : '<div class="empty">No invoices yet.</div>';
+    table += payNote();
     var pj = (S.data && S.data.project) || {}, aud = pj.billing_aud || [];
     // Who sees this tab, as # tags. Jesús and the people tagged #money always do.
     var BT = [["team", "Blue Sierra team", aud.indexOf("noteam") < 0], ["client", "the client", aud.indexOf("client") > -1], ["architect", "the architect", aud.indexOf("architect") > -1], ["pm", "crew #pm / supervisors (contract only, never invoices)", aud.indexOf("pm") > -1]];
@@ -1986,7 +2049,7 @@
     var vis = staff() ? '<div class="card bill-vis bill-tags">' + ICON.eye + '<div class="bt-main"><b>Who sees Contract & billing</b><div class="tag-pick bt-pick">' +
       BT.map(function (t) { return '<label class="tg-opt o-' + t[0] + '"><input type="checkbox" data-bill-tag="' + t[0] + '"' + (t[2] ? " checked" : "") + (adm ? "" : " disabled") + "><span>#" + t[0] + "</span></label>"; }).join("") + "</div>" +
       '<span class="muted small">' + (who.length ? "Seen by Jesús, #money" + (who.length ? ", " + esc(who.join(", ")) : "") + "." : "Only Jesús and #money.") + (aud.indexOf("client") > -1 || aud.indexOf("architect") > -1 ? " Outside people see the contract, change orders and invoices marked Paid, Due or Overdue; drafts, void invoices and team notes stay hidden." : "") + (adm ? "" : " Only Jesús changes this.") + "</span></div></div>" : "";
-    return vis + contractDocCard() + billDocsCard() + head + breakdown + '<div class="section-title"><h2>Invoices</h2>' + (staff() ? '<button class="btn sm" data-a="modal" data-m="invoice">New invoice</button>' : "") + "</div>" + table + (staff() ? qbProjectBox() : "");
+    return vis + contractDocCard() + billDocsCard() + head + breakdown + psCard(m) + '<div class="section-title"><h2>Invoices</h2>' + (staff() ? '<button class="btn sm" data-a="modal" data-m="invoice">New invoice</button>' : "") + "</div>" + table + (staff() ? qbProjectBox() : "");
   }
 
   /* The signed contract: one private PDF per project, opened only by the people who see Contract & billing. */
@@ -2573,7 +2636,7 @@
         '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn danger-btn" type="submit">Delete invoice</button></div></form>';
     }
     if (m.type === "invoice") {
-      var i = m.id ? d.invoices.filter(function (x) { return x.id === m.id; })[0] || {} : { issued: today(), status: "sent" };
+      var i = m.id ? d.invoices.filter(function (x) { return x.id === m.id; })[0] || {} : Object.assign({ issued: today(), status: "sent" }, m.pre || {});
       var st = i.status === "overdue" ? "sent" : i.status, cm2 = contractMath(), billable = cm2.base.concat(cm2.cos.filter(function (l) { return l.status === "approved" || (i.lines && i.lines[l.id]); }));
       var heldElsewhere = cm2.held - (cm2.after[i.id] != null ? (i.retainage || 0) : 0);
       var auto = !m.id;                      // a new invoice suggests retainage from the project's percentage
@@ -2607,8 +2670,9 @@
         '<div class="row2"><label class="f">' + (isCO ? "CO number" : "Number (optional)") + '<input type="text" name="number" maxlength="20" value="' + esc(cl.number) + '" placeholder="' + (isCO ? "CO-1" : "e.g. 2") + '"></label>' +
         '<label class="f">Amount (USD)' + (isCO ? " · negative for a credit" : "") + '<input type="number" name="amount" step="0.01" required value="' + esc(cl.amount == null ? "" : cl.amount) + '"></label></div>' +
         '<label class="f">Name<input type="text" name="title" required maxlength="200" value="' + esc(cl.title) + '" placeholder="' + (isCO ? "e.g. Add gas line to fire pit" : "e.g. Deck") + '"></label>' +
-        (isCO ? '<div class="row2"><label class="f">Status<select name="status">' + [["proposed", "Proposed (not in the total yet)"], ["approved", "Approved (adds to the contract)"], ["rejected", "Rejected (hidden from the client)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cl.status ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
-          '<label class="f">Date<input type="date" name="date" value="' + esc(cl.date) + '"></label></div>' : "") +
+        (isCO ? '<div class="row2"><label class="f">Status<select name="status">' + [["draft", "Draft (only Blue Sierra sees it)"], ["proposed", "Proposed (not in the total yet)"], ["approved", "Approved (adds to the contract)"], ["rejected", "Rejected (hidden from the client)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cl.status ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
+          '<label class="f">Date<input type="date" name="date" value="' + esc(cl.date) + '"></label></div>' +
+          ((((d.project && d.project.billing_aud) || []).indexOf("client") > -1) && cl.status === "proposed" ? '<label class="co-agree" style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:2px 0 6px"><input type="checkbox" name="asksign"' + (m.id ? "" : " checked") + ' style="margin-top:3px"><span>Email the client to review and sign it in the portal<br><span class="muted small">They get a «Review & sign» button. Only while it\'s Proposed.</span></span></label>' : "") : "") +
         '<label class="f">Notes (team only)<textarea name="notes" maxlength="1000">' + esc(cl.notes) + "</textarea></label>" +
         '<div class="actions">' + (m.id ? '<button type="button" class="btn ghost" data-a="delLine" data-id="' + esc(m.id) + '" style="margin-right:auto">Delete</button>' : "") + '<button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save</button></div></form>';
     }
@@ -3088,10 +3152,11 @@
       if (kind === "changepin") { await call("setPin", { pin: v("pin") }); S.me.hasPin = true; f.reset(); toast("PIN saved 🔐"); return; }
       if (kind === "update") {
         var sentU = S.pending.slice();
-        var audU = fd.getAll("aud");
+        var audU = fd.getAll("aud"), fnU = S.fn && S.fn.pid === S.pid ? S.fn : null;
         await call("postUpdate", { projectId: S.pid, text: v("text"), photos: sentU, notify: !!fd.get("notify"), aud: audU });
+        var nCo = 0; if (fnU) { nCo = await fnSaveDrafts(fnU, fd); S.fn = null; }
         S.pending = S.pending.filter(function (x) { return sentU.indexOf(x) < 0; }); f.reset();
-        await refresh(true); toast(!staff() ? "Posted ✓ Blue Sierra will see it" : fd.get("notify") ? "Posted and emailed to the client" : "Posted"); return;
+        await refresh(true); toast((!staff() ? "Posted ✓ Blue Sierra will see it" : fd.get("notify") ? "Posted and emailed to the client" : "Posted") + (nCo ? " · " + nCo + " change-order draft" + (nCo > 1 ? "s" : "") + " saved in Contract & billing (only Blue Sierra sees them)" : "")); return;
       }
       if (kind === "contact") {
         await call("saveContact", { projectId: S.pid, contact: { id: S.modal && S.modal.id || undefined, name: v("name"), company: v("company"), role: v("role"), grp: v("grp"), email: v("email"), phone: v("phone"), notes: v("notes"), share: !!fd.get("share") } });
@@ -3158,7 +3223,7 @@
         await refresh(true); toast("Project saved"); return;
       }
       if (kind === "cline") {
-        await call("saveContractLine", { projectId: S.pid, line: { id: S.modal.id || undefined, kind: f.dataset.kind, number: v("number"), title: v("title"), amount: v("amount"), status: v("status"), date: v("date"), notes: v("notes") } });
+        await call("saveContractLine", { projectId: S.pid, line: { id: S.modal.id || undefined, kind: f.dataset.kind, number: v("number"), title: v("title"), amount: v("amount"), status: v("status"), date: v("date"), notes: v("notes") }, askSign: !!(f.querySelector("[name=asksign]") && f.querySelector("[name=asksign]").checked && v("status") === "proposed") });
         S.modal = null; await refresh(); toast("Contract updated"); return;
       }
       if (kind === "delInv") {
@@ -3170,6 +3235,7 @@
         var file = f.querySelector("[name=pdf]").files[0], pdf = file ? await readPdf(file) : null, lineVals = null;
         if (f.querySelector("[name^='line:']")) { lineVals = {}; f.querySelectorAll("[name^='line:']").forEach(function (x) { if (Number(x.value)) lineVals[x.name.slice(5)] = x.value; }); }
         var ri = await call("saveInvoice", { projectId: S.pid, notify: !!fd.get("notify"), qb: S.me.money ? !!fd.get("qb") : undefined, invoice: { id: S.modal.id || undefined, number: v("number"), title: v("title"), amount: v("amount"), issued: v("issued"), due: v("due"), status: v("status"), paid_date: v("paid_date"), pay_url: v("pay_url"), pdf: pdf, notes: v("notes"), retainage: fd.has("retainage") ? v("retainage") || 0 : undefined, lines: lineVals || undefined } });
+        var msId = S.modal && S.modal.ms; if (msId && ri && ri.id && !S.modal.id) { try { await call("psLink", { projectId: S.pid, milestone: msId, invoice: ri.id }); } catch (e) {} if (S.ps) S.ps[S.pid + "|" + (S.viewAs || "")] = null; }
         S.modal = null; S.qbp = null; if (S.money) S.money[S.pid] = null; await refresh(true);
         toast(ri.qbError ? "Saved here. QuickBooks: " + ri.qbError : ri.qb ? (ri.qb.voided ? "Voided in QuickBooks too" : "Saved · QuickBooks invoice #" + (ri.qb.number || ri.qb.id) + (ri.qb.payment ? " · payment recorded" : ri.qb.paidInQb ? " · already paid in QuickBooks" : "")) : "Invoice saved"); return;
       }
@@ -3206,8 +3272,8 @@
 
   /* New version published? Refresh by itself when nobody's typing or in a form (checked every 5 minutes and when you come back). */
   /* ================= Plasco skin (Jesús, 12-dic: «Me encanta esa versión de Plasco… que funcione igual») =================
-     Same portal, same data, same buttons: only the look changes. On for a device with ?skin=plasco (off again with ?skin=bs),
-     or for everyone once BSP_SETTINGS.skin = "plasco". The styles live in portal-plasco.css. */
+     Same portal, same data, same buttons: only the look changes. On for everyone since 15-dic (#539); ?skin=bs keeps the old look
+     on one device. The styles live in portal-plasco.css. */
   var SK_TILES = "9.0G8.0G7.0G6.0G5.0C4.0C3.0C2.0C9.1G8.1G7.1G6.1G5.1C4.1C3.1C2.1C9.2G8.2G1.2C0.2C9.3G8.3G1.3C0.3C9.4G8.4G1.4C0.4C9.5G8.5G1.5G0.5G9.6C8.6C1.6G0.6G9.7C8.7C1.7G0.7G9.8C8.8C1.8G0.8G9.9C8.9C7.9C6.9C5.9C1.9G0.9G9.10C8.10C7.10C6.10C5.10C1.10G0.10G4.11C1.11G0.11G4.12C3.11C3.12C2.11C2.12C1.12G0.12G";
   var SK_WORDS = ["M130 130.004V29.7039H147.13V38.9239C153.47 31.8639 162.22 28.0039 171.95 28.0039C192.56 28.0039 208.1 44.5139 208.1 66.4139C208.1 88.3139 192.56 104.824 171.95 104.824C162.22 104.824 153.48 100.964 147.13 93.9039V130.004H130ZM168.83 44.5739C156.46 44.5739 147.13 53.9639 147.13 66.4139C147.13 78.8639 156.46 88.2539 168.83 88.2539C181.2 88.2539 190.39 78.8639 190.39 66.4139C190.39 53.9639 181.12 44.5739 168.83 44.5739Z", "M216.781 -0.00012207V103.13H233.911V-0.00012207H216.781Z", "M321.179 80.5637V29.7137H304.049V38.9037C297.829 31.8637 289.129 28.0137 279.369 28.0137C258.759 28.0137 243.219 44.5236 243.219 66.4236C243.219 88.3236 258.759 104.834 279.369 104.834C289.839 104.834 299.049 100.434 305.449 92.4037C307.509 98.1637 312.149 101.694 319.049 102.774L326.189 86.8937C326.269 86.7137 326.149 86.5036 325.949 86.4836C322.899 86.0536 321.179 83.9537 321.179 80.5737V80.5637ZM282.479 88.2637C270.109 88.2637 260.779 78.8736 260.779 66.4236C260.779 53.9736 270.109 44.5737 282.479 44.5737C294.849 44.5737 304.049 53.9636 304.049 66.4236C304.049 78.8836 294.779 88.2637 282.479 88.2637Z", "M393.977 47.6239C387.967 42.8239 382.287 38.2839 380.427 30.2139L380.317 29.7139H361.287L355.227 43.1939L335.757 86.5639L328.507 102.714C328.417 102.914 328.567 103.134 328.777 103.134H346.137L350.707 92.6439C357.747 100.404 368.237 104.834 379.657 104.834C398.007 104.834 409.867 93.1439 409.867 75.0539C409.867 60.3339 401.787 53.8739 393.977 47.6239ZM376.687 88.2639C368.717 88.2639 361.227 84.4839 357.047 78.3839L370.547 47.8839C373.697 52.9639 378.097 56.5539 382.017 59.7539C387.537 64.2639 392.307 68.1539 392.307 74.7639C392.307 82.9639 386.177 88.2639 376.687 88.2639Z", "M455.428 44.5739C464.428 44.5739 472.138 49.8539 474.618 57.7039L474.758 58.1539H492.828L492.698 57.3939C489.668 40.0939 474.348 28.0039 455.428 28.0039C433.048 28.0039 416.168 44.5139 416.168 66.4139C416.168 88.3139 433.048 104.824 455.428 104.824C474.338 104.824 489.668 92.7439 492.698 75.4339L492.828 74.6839H474.758L474.618 75.1339C472.138 82.9839 464.428 88.2639 455.428 88.2639C443.058 88.2639 433.728 78.8739 433.728 66.4139C433.728 53.9539 443.058 44.5739 455.428 44.5739Z", "M538.537 28.0137C516.157 28.0137 499.277 44.5236 499.277 66.4236C499.277 88.3236 516.157 104.834 538.537 104.834C560.917 104.834 577.797 88.3236 577.797 66.4236C577.797 44.5236 560.917 28.0137 538.537 28.0137ZM538.537 88.2637C526.167 88.2637 516.837 78.8736 516.837 66.4136C516.837 53.9536 526.167 44.5737 538.537 44.5737C550.907 44.5737 560.097 53.9636 560.097 66.4136C560.097 78.8636 550.827 88.2637 538.537 88.2637Z", "M577.799 31.6441V29.7041H584.879V31.6441H582.559V39.1841H580.109V31.6441H577.789H577.799ZM586.309 39.1841V29.7041H589.489L592.069 36.2441L594.839 29.7041H597.799V39.1841H595.569V32.7241L592.819 39.1841H591.119L588.459 32.6741V39.1841H586.309Z"];
   var skLogoCache = "";
@@ -3223,7 +3289,9 @@
     SK_WORDS.forEach(function (d) { p += '<path d="' + d + '" fill="currentColor"/>'; });
     return (skLogoCache = '<svg class="sk-plasco" viewBox="0 0 598 130" role="img" aria-label="Plasco">' + p + "</svg>");
   }
-  function skPowered() { return '<div class="sk-pow">Powered by ' + skPlascoLogo() + "</div>"; }
+  /* #576 «Invitar = crecer»: the credit opens Plasco's early-access sign-up; with a src it also says «Run your jobs like this» (never to the team). */
+  function skPowered(src) { var s = src || "portal", h = ' href="#plasco&src=' + s + '" data-a="growJoin" data-src="' + s + '"';
+    return '<a class="sk-pow"' + h + ">Powered by " + skPlascoLogo() + "</a>" + (src && !(S.me && staff()) ? '<a class="sk-cta"' + h + ">Run your jobs like this →</a>" : ""); }
   var SK_DESC = { today: "What needs you today, across every job.", tt: "Who's working, where, and the hours to approve.", projects: "Every job, from design to closeout.", activity: "Everything that happened, newest first.",
     ls: "Maintenance properties, visits and routes.", gr: "Leads, estimates and follow-ups.", ox: "Firms to reach this week and what's due.", finance: "Cash, what we're owed and what we owe.", team: "Who's on the Blue Sierra team and what they can do.", ask: "Ask anything about the jobs, the hours or the money." };
   /* The projects list as a table, like Plasco's Takeoffs list: a row per job, numbers right-aligned. Same click: open the job. */
@@ -3582,7 +3650,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261212205717";
+  var BUILD = "20261215154635";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6403,8 +6471,271 @@
       toast(dec ? "Declined. Blue Sierra will follow up." : "Signed. " + (l ? coAmt(l.amount) + " is now part of your contract. " : "") + "A copy is on its way to your email.");
     });
   }, true);
+  /* Online payments (Stripe Checkout). The server says the mode: demo (no key yet: only Jesús / "Preview as client" see the button,
+     nothing is charged), test (Stripe test cards) or live. An invoice is marked paid only after the server asks Stripe. */
+  function payMode() { return (S.data && S.data.pay && S.data.pay.mode) || ""; }
+  VIEWABLE.payStart = 1;                                   // in a preview the server only answers "demo" (it never charges or saves)
+  VIEWABLE.payWire = 1;
+  function payOpts() { var pd = (S.data && S.data.pay) || {}, md = pd.mode, pv = !!S.viewAs;
+    return { wire: !!pd.wire || pv, stripe: (!!md && md !== "demo") || pv, pct: pd.cardPct == null ? 3 : pd.cardPct }; }
+  function payOn(i) { var o = payOpts(); return !!payMode() && !staff() && (i.status === "sent" || i.status === "overdue") && (i.amount - (i.retainage || 0)) >= 1 && (o.wire || o.stripe); }
+  function payBtn(i) { var pend = (S.data.pay.pending || []).indexOf(i.id) > -1;
+    return pend ? '<span class="pill gold" title="Blue Sierra marks it Paid when the money arrives">Payment on its way</span>' : '<button class="btn sm" data-a="payOpen" data-id="' + esc(i.id) + '">Pay</button>'; }
+  function payNote() {
+    var md = payMode(), pd = S.data.pay || {}; if (!md || !staff() || !(S.me.admin || S.me.money)) return "";
+    var t = { demo: "<b>Card and bank (ACH) payments: demo.</b> They turn on when the Stripe key is added to the server settings (STRIPE_SECRET).", test: "<b>Card and bank payments: Stripe test mode.</b> Only Stripe test cards work, no real money.", live: "<b>Card and bank payments: on.</b> Paid invoices are marked Paid by themselves." }[md];
+    t += " " + (pd.wire ? "<b>Wire:</b> clients see your bank details and the invoice reference; you mark it Paid when it arrives." : "<b>Wire:</b> add your bank details to the server settings (WIRE_INFO) and clients will see them.") + " Card fee the client pays: " + (pd.cardPct == null ? 3 : pd.cardPct) + "%. Try it with «Preview as client».";
+    return '<p class="muted small pay-note" style="margin-top:10px">' + t + "</p>"; }
+  function payInv(id) { return ((S.data && S.data.invoices) || []).filter(function (x) { return x.id === id; })[0]; }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^pay(Open|Go|WireSent|Back)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    var a = b.dataset.a, m = S.modal;
+    if (a === "payOpen") { coCss(); S.modal = { type: "lsxPay", id: b.dataset.id, step: "pick" }; return keepScroll(render); }
+    if (a === "payBack") { m.step = "pick"; return keepScroll(render); }
+    if (a === "payGo") {
+      var pick = (root.querySelector("input[name=pm]:checked") || {}).value || "wire"; m.method = pick;
+      return run(b, async function () {
+        if (pick === "wire") { var w = await call("payWire", { projectId: S.pid, invoiceId: m.id }); m.wire = w; m.step = "wire"; return keepScroll(render); }
+        var r = await call("payStart", { projectId: S.pid, invoiceId: m.id, method: pick });
+        if (r.mode === "demo") { m.step = "done"; return keepScroll(render); }
+        if (r.url) location.href = r.url;                     // Stripe's own secure page; it comes back here with &pay=
+      });
+    }
+    if (a === "payWireSent") return run(b, async function () { await call("wireSent", { projectId: S.pid, invoiceId: m.id }); S.modal = null; await refresh(); toast("Thank you! We'll mark it Paid as soon as the wire arrives."); });
+  }, true);
+  async function payReturn(sid) {
+    toast("Checking your payment…");
+    try { var r = await call("payCheck", { projectId: S.pid, sessionId: sid }); S.data = null; await route();
+      toast(r.status === "paid" ? "Payment received. Thank you!" : r.status === "processing" ? "Bank payment started. It clears in a few business days." : "The payment wasn't finished."); }
+    catch (er) { toast(er.message); }
+  }
+  /* Links from emails: &co=<id> opens «Review & sign», &pay=<session> confirms a payment, right after the project loads. */
+  var _routeCo = route;
+  route = async function () {
+    var h = location.hash, co = (h.match(/[&#]co=([\w-]+)/) || [])[1], pay = (h.match(/[&#]pay=(cs_\w+)/) || [])[1];
+    if (co || pay) history.replaceState(null, "", h.replace(/&(co|pay)=[^&]*/g, ""));
+    var res = await _routeCo.apply(this, arguments);
+    if (co && S.data && asClient()) { coCss(); S.modal = { type: "lsxCoSign", id: co }; keepScroll(render); }
+    if (pay && S.data) payReturn(pay);
+    return res;
+  };
+  /* ---------- Paquete 3 · Field note: talk or type on site (any language) → English update for the client + change-order drafts ---------- */
+  function fnRec() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
+  function fnLang() { try { return localStorage.getItem("bs_fn_lang") === "es" ? "es" : "en"; } catch (e) { return "en"; } }
+  function fnBar(fn) {
+    var can = !!fnRec(), on = !!S.fnListening, lg = fnLang();
+    var bar = '<div class="fn-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px">' +
+      (can ? '<button type="button" class="btn sm' + (on ? "" : " ghost") + '" data-a="fnTalk" aria-pressed="' + on + '">' + (on ? "■ Stop" : "🎙 Talk") + "</button>" +
+        '<button type="button" class="btn sm ghost" data-a="fnLang" title="Language you\'ll speak in">' + (lg === "es" ? "Speaking: Español" : "Speaking: English") + "</button>" : "") +
+      '<button type="button" class="btn sm ghost" data-a="fnMake" title="Turns your note into a clean update in English and finds extra work">✨ Write it up</button>' +
+      '<span class="muted small">' + (on ? "Listening… talk like you would to the office." : can ? "Talk or type what happened, in English or Spanish." : "Type what happened (or use your keyboard\'s mic), in English or Spanish.") + "</span></div>";
+    if (!fn || !fn.done) return bar;
+    var cos = fn.cambios || [];
+    return bar + '<div class="fn-box" style="border:1px solid var(--line);padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px">' +
+      '<div class="muted small">✨ ' + (fn.engine === "ai" ? "Written by your AI" : fn.translated ? "Translated to English" : "Cleaned up") + ". Read it before posting; edit anything." +
+      (fn.original && fn.original !== fn.text ? ' <button type="button" class="btn sm ghost" data-a="fnUndo">Back to my words</button>' : "") + "</div>" +
+      (cos.length ? '<div><b>Extra work found</b> <span class="muted small">Saved as change-order drafts that only Blue Sierra sees. Price them, then propose them to the client.</span></div>' +
+        cos.map(function (c, i) { return '<div class="fn-co" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;padding-top:8px;border-top:1px solid var(--line)"><input type="checkbox" name="fnOn' + i + '" checked aria-label="Save this draft">' +
+          '<input name="fnT' + i + '" value="' + esc(c.titulo) + '" aria-label="Change order title" style="width:100%"><span></span>' +
+          '<label class="muted small" style="display:flex;gap:8px;align-items:center">Price <input name="fnA' + i + '" inputmode="decimal" placeholder="$ to price" value="' + (c.monto ? esc(String(c.monto)) : "") + '" aria-label="Price" style="max-width:140px"></label>' +
+          (c.detalle ? '<span></span><span class="muted small">«' + esc(c.detalle) + '»</span>' : "") + "</div>"; }).join("")
+        : '<div class="muted small">No extra work found in this note.</div>') + "</div>";
+  }
+  async function fnSaveDrafts(fn, fd) {
+    var n = 0, cos = fn.cambios || [];
+    for (var i = 0; i < cos.length; i++) {
+      if (!fd.get("fnOn" + i)) continue; var t = String(fd.get("fnT" + i) || "").trim(); if (!t) continue;
+      var a = Number(String(fd.get("fnA" + i) || "").replace(/[^\d.\-]/g, "")) || 0;
+      try { await call("saveContractLine", { projectId: S.pid, line: { kind: "change", status: "draft", title: t, amount: a, date: (function (d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })(new Date()), notes: "From a field note: " + (cos[i].detalle || "") } }); n++; } catch (e) { toast("Couldn't save a draft: " + e.message); }
+    }
+    return n;
+  }
+  function fnPut() { var t = root.querySelector("form[data-form=update] textarea[name=text]"); if (t && S.fn) t.value = S.fn.text || ""; }   // render() puts back what was typed; the written-up text wins
+  function fnStop() { try { if (S.fnRecObj) S.fnRecObj.stop(); } catch (e) {} S.fnRecObj = null; S.fnListening = false; }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^fn(Talk|Lang|Make|Undo)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    var a = b.dataset.a, form = b.closest("form"), ta = form && form.querySelector("textarea[name=text]");
+    var keep = function () { S.fn = Object.assign(S.fn && S.fn.pid === S.pid ? S.fn : { pid: S.pid }, { text: ta ? ta.value : "" }); };
+    if (a === "fnLang") { keep(); try { localStorage.setItem("bs_fn_lang", fnLang() === "es" ? "en" : "es"); } catch (x) {} if (S.fnListening) fnStop(); return keepScroll(render); }
+    if (a === "fnUndo") { keep(); S.fn.text = S.fn.original; S.fn.done = false; keepScroll(render); return fnPut(); }
+    if (a === "fnTalk") {
+      if (S.fnListening) { keep(); fnStop(); return keepScroll(render); }
+      var R = fnRec(); if (!R) return toast("Talking isn't available in this browser. Use your keyboard's mic.");
+      keep(); var rec = new R(), base = (S.fn.text ? S.fn.text.replace(/\s+$/, "") + " " : "");
+      rec.lang = fnLang() === "es" ? "es-MX" : "en-US"; rec.continuous = true; rec.interimResults = true;
+      rec.onresult = function (ev) { var fin = "", tmp = ""; for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) fin += ev.results[i][0].transcript; else tmp += ev.results[i][0].transcript; }
+        var t = root.querySelector("form[data-form=update] textarea[name=text]"); var val = base + fin + (tmp ? " " + tmp : ""); if (t) t.value = val; S.fn.text = base + fin; };
+      rec.onerror = function (ev) { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("Allow the microphone for this site to talk."); };
+      rec.onend = function () { if (S.fnRecObj === rec) { S.fnRecObj = null; S.fnListening = false; var t = root.querySelector("form[data-form=update] textarea[name=text]"); if (t) S.fn.text = t.value; keepScroll(render); } };
+      S.fnRecObj = rec; S.fnListening = true; try { rec.start(); } catch (x) { S.fnListening = false; S.fnRecObj = null; return toast("Couldn't start the mic."); }
+      return keepScroll(render);
+    }
+    if (a === "fnMake") {
+      keep(); if (S.fnListening) fnStop();
+      if ((S.fn.text || "").trim().length < 3) return toast("Say or type what happened first.");
+      return run(b, async function () {
+        var r = await call("fieldNote", { projectId: S.pid, text: S.fn.text });
+        S.fn = { pid: S.pid, done: true, original: S.fn.text, text: r.update || S.fn.text, cambios: r.cambios || [], engine: r.engine, translated: r.translated };
+        keepScroll(render); fnPut();
+      });
+    }
+  }, true);
+
+  /* ---------- Paquete 4 · Snap a receipt in «Log a cost» ---------- */
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.name !== "receipt" || !t.files || !t.files[0] || !S.modal || S.modal.type !== "lsxJcAdd") return;
+    var m = S.modal, file = t.files[0]; m.rc = { busy: 1 }; keepScroll(render);
+    resize(file, 1800).then(function (ph) { return call("jcReadReceipt", { projectId: S.pid, photo: ph }); }).then(function (r) {
+      if (S.modal !== m) return;
+      m.rc = r; keepScroll(render);
+      var f = root.querySelector('form[data-form="jcAdd"]'); if (!f) return;
+      var set = function (n, v) { var el = f.querySelector('[name="' + n + '"]'); if (el && v != null && v !== "") el.value = v; };
+      set("amount", r.amount != null ? String(r.amount) : ""); set("date", r.date); set("vendor", r.vendor); set("kind", r.kind); set("paid_with", "card");
+      toast(r.read ? "Receipt read · check the amount before logging" : "Photo saved · we couldn't read it, fill in the amount");
+    }).catch(function (er) { if (S.modal === m) { m.rc = null; keepScroll(render); } toast(er.message); });
+  });
+
+  /* ---------- Paquete 4 · Budgets and «Import estimate» (Job costs tab) ---------- */
+  function jcCur() { return (S.jc || {})[jcKey(S.pid)] || null; }
+  function jcMoneyIn(v) { var t = String(v == null ? "" : v).trim(); if (!t) return null; var neg = /^\(.*\)$/.test(t) || /^-/.test(t); t = t.replace(/[^\d.]/g, ""); if (!t || isNaN(Number(t))) return null; return (neg ? -1 : 1) * Number(t); }
+  function jcSplitRow(line) {
+    if (line.indexOf("\t") > -1) return line.split("\t");
+    if (/,/.test(line) && !/\s{2,}/.test(line)) { var out = [], cur = "", q = false; for (var i = 0; i < line.length; i++) { var c = line[i]; if (c === '"') { q = !q; continue; } if (c === "," && !q) { out.push(cur); cur = ""; } else cur += c; } out.push(cur); return out; }
+    return line.split(/\s{2,}/);
+  }
+  function jcImpParse(text) {
+    var grid = String(text || "").split(/\r?\n/).map(function (l) { return l.replace(/\s+$/, ""); }).filter(function (l) { return l.trim(); }).map(jcSplitRow).map(function (r) { return r.map(function (c) { return String(c).trim(); }); });
+    if (!grid.length) return null;
+    var w = Math.max.apply(null, grid.map(function (r) { return r.length; })); grid = grid.map(function (r) { while (r.length < w) r.push(""); return r; });
+    var isNum = function (c) { return c !== "" && jcMoneyIn(c) != null && /^[\s($-]*[\d,]+(\.\d+)?[\s)%]*$/.test(c.replace(/\$/g, "")); };
+    var head = grid[0].every(function (c) { return !isNum(c); }) && grid.length > 1 && grid.slice(1).some(function (r) { return r.some(isNum); }) ? grid[0] : null, body = head ? grid.slice(1) : grid;
+    var cols = []; for (var j = 0; j < w; j++) {
+      var vals = body.map(function (r) { return r[j]; }).filter(Boolean), nums = vals.filter(isNum).length, h = head ? head[j].toLowerCase() : "", avg = vals.reduce(function (a, v) { return a + v.length; }, 0) / Math.max(1, vals.length);
+      var guess = "skip";
+      if (/desc|item(?! *(no|#))|scope|work|name|title|line/.test(h)) guess = "title"; else if (/cost|budget|our|buy/.test(h)) guess = "cost"; else if (/price|total|amount|sell|bid|extended|ext/.test(h)) guess = "price"; else if (/^(#|no\.?|num|number|code|item *(no|#)|csi|ref)$/.test(h)) guess = "number";
+      cols.push({ guess: guess, nums: nums, n: vals.length, avg: avg });
+    }
+    var used = function (k) { return cols.some(function (c) { return c.guess === k; }); };
+    if (!used("title")) { var best = -1, bl = 0; cols.forEach(function (c, j) { if (c.guess === "skip" && c.nums < c.n / 2 && c.avg > bl) { best = j; bl = c.avg; } }); if (best > -1) cols[best].guess = "title"; }
+    if (!used("price")) { for (var k = w - 1; k >= 0; k--) if (cols[k].guess === "skip" && cols[k].nums >= cols[k].n / 2 && cols[k].n) { cols[k].guess = "price"; break; } }
+    if (!used("number")) { var ti = cols.map(function (c) { return c.guess; }).indexOf("title"); if (ti > 0 && cols[ti - 1].guess === "skip" && cols[ti - 1].avg <= 8) cols[ti - 1].guess = "number"; }
+    return { head: head, body: body, map: cols.map(function (c) { return c.guess; }) };
+  }
+  function jcImpRows(g) {
+    var at = function (k) { return g.map.indexOf(k); }, iT = at("title"), iP = at("price"), iC = at("cost"), iN = at("number");
+    return g.body.map(function (r) {
+      var title = iT > -1 ? r[iT] : "", price = iP > -1 ? jcMoneyIn(r[iP]) : null, cost = iC > -1 ? jcMoneyIn(r[iC]) : null, why = "";
+      if (!title) why = "no description"; else if (/^(sub)?total\b|^grand total|^tax\b/i.test(title)) why = "total row"; else if (!(price > 0)) why = "no price";
+      return { number: iN > -1 ? r[iN] : "", title: title, price: price, cost: cost, skip: why };
+    });
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^jc(Budget|BudgetSave|BudgetFill|Import|ImpRead|ImpGo|ImpBack)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    var a = b.dataset.a, m = S.modal, box = b.closest(".modal") || root, r = jcCur();
+    if (a === "jcBudget") { S.modal = { type: "lsxJcBudget" }; return keepScroll(render); }
+    if (a === "jcImport") { S.modal = { type: "lsxJcImport", step: "paste" }; return keepScroll(render); }
+    if (a === "jcBudgetFill") {
+      var mk = Number((box.querySelector("[name=mk]") || {}).value) || 0; if (!(mk >= 0 && mk < 95)) return toast("Use a margin between 0 and 95%.");
+      var n = 0; [].forEach.call(box.querySelectorAll("input[data-price]"), function (inp) { if (inp.value.trim()) return; inp.value = String(Math.round(Number(inp.dataset.price) * (1 - mk / 100) * 100) / 100); n++; });
+      return toast(n ? "Filled " + n + " empty line" + (n > 1 ? "s" : "") + " at " + mk + "% margin. Adjust any, then save." : "Every line already has a budget.");
+    }
+    if (a === "jcBudgetSave") {
+      var budgets = {}; [].forEach.call(box.querySelectorAll("input[data-line]"), function (inp) { budgets[inp.dataset.line] = inp.value.trim(); });
+      var labor = (box.querySelector("[name=labor]") || {}).value;
+      return run(b, async function () { var res = await call("jcSetBudget", { projectId: S.pid, budgets: budgets, labor_budget: labor == null ? undefined : String(labor).trim() }); S.modal = null; await jcLoad(S.pid, true); toast(res.changed ? "Budgets saved" : "Nothing changed"); });
+    }
+    if (a === "jcImpRead") {
+      var txt = (box.querySelector("textarea[name=paste]") || {}).value || ""; var g = jcImpParse(txt);
+      if (!g || !g.body.length) return toast("Paste at least one row from your estimate.");
+      m.paste = txt; m.grid = g; m.step = "map"; return keepScroll(render);
+    }
+    if (a === "jcImpBack") { m.step = "paste"; return keepScroll(render); }
+    if (a === "jcImpGo") {
+      var rows = jcImpRows(m.grid).filter(function (x) { return !x.skip; }); if (!rows.length) return toast("No rows with a description and a price yet. Check the columns.");
+      return run(b, async function () {
+        var res = await call("jcImport", { projectId: S.pid, rows: rows.map(function (x) { return { number: x.number, title: x.title, price: x.price, cost: x.cost }; }) });
+        S.modal = null; await refresh(true); await jcLoad(S.pid, true);
+        toast("Added " + res.added + " contract line" + (res.added > 1 ? "s" : "") + " · " + money(res.total) + (res.budgets ? " · " + res.budgets + " with a budget" : ""));
+      });
+    }
+  }, true);
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || !t.dataset || t.dataset.jcCol == null || !S.modal || S.modal.type !== "lsxJcImport" || !S.modal.grid) return;
+    var j = Number(t.dataset.jcCol), v = t.value, map = S.modal.grid.map; if (v !== "skip") map.forEach(function (x, i) { if (x === v && i !== j) map[i] = "skip"; }); map[j] = v; keepScroll(render);
+  });
+  var _lsModalJc = lsModal;
+  lsModal = function (m) {
+    if (m.type === "lsxJcBudget") {
+      var r = jcCur(); if (!r || !r.budget) return '<h2>Budgets</h2><p class="muted">Budgets are for people who see labor dollars and the contract.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
+      var ls = (r.lines || []).filter(function (l) { return l.amount != null; });
+      return "<h2>Budgets · what you expect it to cost</h2><p class=\"muted small\">Your cost for each line (materials, subs, equipment), not the client's price. Only people who see labor dollars see budgets.</p>" +
+        (ls.length ? '<div class="jc-bud">' + ls.map(function (l) {
+          return '<label class="jc-bud-r"><span class="jc-bud-t"><b>' + esc((l.number ? l.number + " · " : "") + l.title) + "</b><small class=\"muted\">" + (l.kind === "change" ? "change order · " : "") + "price " + money(l.amount) + '</small></span><input data-line="' + esc(l.id) + '" data-price="' + esc(String(l.amount)) + '" inputmode="decimal" placeholder="$ cost" value="' + (l.budget != null ? esc(String(l.budget)) : "") + '"></label>'; }).join("") +
+          '<label class="jc-bud-r"><span class="jc-bud-t"><b>Labor</b><small class="muted">compared with the Hours clock</small></span><input name="labor" inputmode="decimal" placeholder="$ cost" value="' + (r.budget.labor != null ? esc(String(r.budget.labor)) : "") + '"></label></div>' +
+          '<style>.jc-bud{display:flex;flex-direction:column;gap:0;max-height:52vh;overflow:auto;border-top:1px solid var(--line,#e5e5e5)}.modal .jc-bud-r{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;margin:0;border-bottom:1px solid var(--line,#e5e5e5)}.modal .jc-bud-t{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}.modal .jc-bud-t b{font-weight:600;overflow-wrap:break-word;word-break:normal}.modal .jc-bud-r input{width:112px!important;min-width:0;flex:0 0 112px!important;text-align:right;margin:0}</style>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><span class="muted small">No costs in your estimate? Fill the empty lines at</span><input name="mk" value="30" inputmode="numeric" style="width:60px;text-align:right"><span class="muted small">% margin</span><button type="button" class="btn ghost sm" data-a="jcBudgetFill">Fill</button></div>'
+          : '<p class="muted">This project has no contract lines yet. Use «Import estimate» first.</p>') +
+        '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button>' + (ls.length ? '<button type="button" class="btn" data-a="jcBudgetSave">Save budgets</button>' : "") + "</div>";
+    }
+    if (m.type === "lsxJcImport") {
+      if (m.step === "map" && m.grid) {
+        var g = m.grid, rows = jcImpRows(g), ok = rows.filter(function (x) { return !x.skip; }), tot = ok.reduce(function (a, x) { return a + x.price; }, 0), hasCost = g.map.indexOf("cost") > -1;
+        var opts = [["skip", "Skip"], ["number", "Number"], ["title", "Description"], ["price", "Price"], ["cost", "Cost"]];
+        var sel = function (j) { return '<select data-jc-col="' + j + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (g.map[j] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; };
+        return "<h2>Import estimate · check the columns</h2><p class=\"muted small\">Tell the portal what each column is. Total and subtotal rows are skipped.</p>" +
+          '<div class="tt-tbl" style="overflow:auto;max-height:40vh"><table><thead><tr>' + g.map.map(function (x, j) { return "<th>" + sel(j) + (g.head ? '<br><small class="muted">' + esc(g.head[j] || "") + "</small>" : "") + "</th>"; }).join("") + "</tr></thead><tbody>" +
+          g.body.slice(0, 12).map(function (rw, i) { return '<tr class="' + (rows[i].skip ? "muted-row" : "") + '">' + rw.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" +
+          (g.body.length > 12 ? '<p class="muted small">…and ' + (g.body.length - 12) + " more rows.</p>" : "") +
+          '<p><b>' + ok.length + " line" + (ok.length === 1 ? "" : "s") + " · " + money(tot) + "</b>" + (rows.length - ok.length ? ' <span class="muted small">(' + (rows.length - ok.length) + " skipped: " + rows.filter(function (x) { return x.skip; }).map(function (x) { return x.skip; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + ")</span>" : "") +
+          (hasCost ? '<br><span class="muted small">Costs become each line\'s budget (only #money sees them).</span>' : '<br><span class="muted small">No cost column: you can set budgets after.</span>') + "</p>" +
+          '<p class="muted small">They\'re added to the contract as approved lines. The client sees descriptions and prices in Contract & billing (when billing is shared), never the costs.</p>' +
+          '<div class="actions"><button type="button" class="btn ghost" data-a="jcImpBack">Back</button><button type="button" class="btn" data-a="jcImpGo"' + (ok.length ? "" : " disabled") + ">Add " + ok.length + " line" + (ok.length === 1 ? "" : "s") + "</button></div>";
+      }
+      return "<h2>Import estimate</h2><p class=\"muted small\">Copy the rows from your estimate in Excel or Google Sheets (description and price, plus your cost if you have it) and paste them here. Each row becomes a line of this project's contract.</p>" +
+        '<textarea name="paste" rows="9" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px" placeholder="Description	Price	Cost&#10;Demo and haul-off	4,800	3,100&#10;Concrete patio 420 SF	14,700	9,950">' + esc(m.paste || "") + "</textarea>" +
+        '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button type="button" class="btn" data-a="jcImpRead">Next</button></div>';
+    }
+    return _lsModalJc(m);
+  };
+
+  var _lsModalPs = lsModal;
+  lsModal = function (m) {
+    if (m.type !== "lsxPs") return _lsModalPs(m);
+    var total = contractMath().total || 0, amts = psAmounts(m.items.map(function (x) { return { unit: x.unit, value: x.value }; }), total), sum = amts.reduce(function (a, v) { return a + v; }, 0);
+    var unitSel = function (u) { return '<select data-k="unit">' + [["pct", "%"], ["usd", "$"], ["rest", "the rest"]].map(function (o) { return '<option value="' + o[0] + '"' + (u === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; };
+    return "<h2>Payment schedule</h2><p class=\"muted small\">Contract total " + money(total) + ". Each payment is a % of the contract, a fixed amount, or the rest. The client sees the names, when they're due and the amounts.</p>" +
+      '<div class="ps-ed">' + m.items.map(function (x, i) {
+        return '<div class="ps-row"><span class="ps-n">' + (i + 1) + '</span><div class="ps-f"><input data-k="title" maxlength="120" placeholder="Payment name (e.g. Rough-in)" value="' + esc(x.title || "") + '"><input data-k="when" maxlength="80" placeholder="When it\'s due (e.g. framing passed)" value="' + esc(x.when || "") + '"></div>' +
+          '<div class="ps-v"><input data-k="value" inputmode="decimal" placeholder="' + (x.unit === "rest" ? "" : "0") + '" value="' + esc(x.unit === "rest" ? "" : x.value || "") + '"' + (x.unit === "rest" ? " disabled" : "") + ">" + unitSel(x.unit) + (x.billed ? '<span class="pill ok" title="Already billed">Billed</span>' : '<button type="button" class="icon-btn" data-a="psDel" data-i="' + i + '" aria-label="Remove">✕</button>') + '<small class="muted">' + money(amts[i]) + "</small></div></div>";
+      }).join("") + "</div>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button type="button" class="btn ghost sm" data-a="psAdd">＋ Add a payment</button><button type="button" class="btn ghost sm" data-a="psTpl">Use the usual 5 payments</button><span class="muted small" style="margin-left:auto">Scheduled ' + money(sum) + " of " + money(total) + "</span></div>" +
+      '<style>.modal .ps-ed{display:flex;flex-direction:column;gap:0;max-height:52vh;overflow:auto}.modal .ps-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#e5e5e5)}.modal .ps-n{flex:none;width:20px;color:var(--muted,#888)}.modal .ps-f{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0}.modal .ps-v{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;flex:0 0 220px}.modal .ps-v input{width:72px!important;flex:none;text-align:right}.modal .ps-v select{width:100px!important;flex:none}.modal .ps-v small{flex-basis:100%;text-align:right}@media(max-width:560px){.modal .ps-row{flex-wrap:wrap}.modal .ps-v{flex:1 1 100%}}</style>' +
+      '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button type="button" class="btn" data-a="psSave">Save schedule</button></div>';
+  };
   var _lsModalTd = lsModal;
   lsModal = function (m) {
+    if (m.type === "lsxPay") {
+      var inv = payInv(m.id); if (!inv) return '<h2>Pay</h2><p class="muted">This invoice is no longer open.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
+      var due = inv.amount - (inv.retainage || 0), o = payOpts(), fee = Math.round(due * o.pct) / 100, demo = payMode() === "demo";
+      var head = '<div class="co-doc"><span class="eyebrow">' + esc(S.data.project.name) + " · invoice " + esc(inv.number) + '</span><div class="co-rows"><div class="co-new"><span>Amount due</span><b>' + money(due) + "</b></div></div></div>";
+      var opt = function (v, t, sub, on) { return '<label class="co-agree" style="border:1px solid var(--line);padding:12px;margin:0"><input type="radio" name="pm" value="' + v + '"' + (on ? " checked" : "") + "><span><b>" + t + '</b><br><span class="muted small">' + sub + "</span></span></label>"; };
+      if (m.step === "wire") {
+        var w = m.wire || {}, lines = (w.lines || []).length ? w.lines : [{ k: "Bank", v: "(your bank details show here)" }, { k: "Account name", v: "Blue Sierra Construction" }, { k: "Routing / Account", v: "(added by the office)" }];
+        return "<h2>Pay by wire</h2>" + head + '<div class="co-rows" style="margin:0 0 10px">' + lines.map(function (l) { return "<div><span>" + esc(l.k) + "</span><b style='user-select:all'>" + esc(l.v) + "</b></div>"; }).join("") +
+          '<div><span>Reference / memo</span><b style="user-select:all">' + esc(w.memo || "Invoice " + inv.number) + "</b></div><div><span>Amount</span><b>" + money(due) + "</b></div></div>" +
+          '<p class="small" style="padding:10px 12px;background:var(--surf-h,#f3f1ec)">⚠️ Before your first wire, call our office to confirm these details. Blue Sierra will never change bank details by email.</p>' +
+          ((w.lines || []).length ? "" : '<p class="muted small">Sample: the office hasn\'t added the bank details yet.</p>') +
+          '<div class="actions"><button type="button" class="btn ghost" data-a="payBack">Back</button><button type="button" class="btn" data-a="payWireSent">I sent the wire</button></div>';
+      }
+      if (m.step === "done") return '<h2>Demo finished</h2><p>With the Stripe key in place, the client pays on Stripe\'s own secure page' + (m.method === "card" ? " (amount + card fee)" : " (bank account, no fee for the client)") + ' and comes back here. The portal checks with Stripe, marks the invoice <b>Paid</b> and tells the office.</p><p class="muted small">Nothing was charged and nothing changed.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
+      return "<h2>Pay invoice " + esc(inv.number) + "</h2>" + head + '<div class="pay-opts" style="display:flex;flex-direction:column;gap:8px;margin:4px 0 12px">' +
+        (o.wire ? opt("wire", "Wire transfer", "No fee from us. Send it from your bank with the reference we show you.", true) : "") +
+        (o.stripe ? opt("ach", "Bank account (ACH)", "No fee. Connect your bank securely through Stripe. Clears in a few business days.", !o.wire) +
+          opt("card", "Card", o.pct > 0 ? "A " + o.pct + "% card fee is added: " + money(fee) + ", total " + money(due + fee) + "." : "Visa, Mastercard, Amex.", false) : "") + "</div>" +
+        (o.stripe ? '<p class="muted small">🔒 Bank and card payments are processed by Stripe. Blue Sierra never sees your card or bank login.</p>' : "") +
+        (demo && o.stripe ? '<p class="small" style="padding:10px 12px;background:var(--surf-h,#f3f1ec)"><b>Demo mode:</b> the Stripe key isn\'t set yet, so bank and card payments charge nothing.</p>' : "") +
+        '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button type="button" class="btn" data-a="payGo">Continue</button></div>';
+    }
     if (m.type === "lsxCoSign") {
       var l = (S.data && S.data.contract && S.data.contract.lines || []).filter(function (x) { return x.id === m.id; })[0];
       if (!l || l.status !== "proposed") return '<h2>Change order</h2><p class="muted">This change order is no longer open.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
@@ -7875,24 +8206,32 @@
     var pid = S.pid, r = (S.jc || {})[jcKey(pid)];
     if (!r) { jcLoad(pid); return '<div class="loading" style="min-height:30vh">Adding up the costs…</div>'; }
     if (r.err) return '<div class="empty">' + esc(r.err) + "</div>";
-    var t = r.totals || {}, can = r.can || {}, lab = r.labor || {};
+    var t = r.totals || {}, can = r.can || {}, lab = r.labor || {}, bud = r.budget || null;
     var head = '<div class="section-title" style="margin-top:0"><div><h2>Job costs</h2><span class="muted small">What this job really costs, line by line. Each cost counts once accounting checks it against the card, bank or bill.</span></div>' +
-      (can.add ? '<button class="btn sm" data-a="jcNew">＋ Log a cost</button>' : "") + "</div>";
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (bud && can.budget ? '<button class="btn ghost sm" data-a="jcBudget">' + (bud.has ? "Edit budgets" : "Set budgets") + "</button>" : "") +
+      (can.add && staff() && can.contract ? '<button class="btn ghost sm" data-a="jcImport">Import estimate</button>' : "") + (can.add ? '<button class="btn sm" data-a="jcNew">＋ Log a cost</button>' : "") + "</div></div>";
     var tiles = '<div class="grid g4 jc-kpis">' +
       (can.contract ? stat("Contract", money(t.contract), "base + approved change orders") : "") +
       stat("Costs approved", money(t.approved), t.pending ? money(t.pending) + " waiting for accounting" : "nothing waiting") +
       stat("Labor", can.labor_money ? money(t.labor) : jcHm(lab.approved_min), can.labor_money ? jcHm(lab.approved_min) + " approved" + (lab.pending_min ? " · " + jcHm(lab.pending_min) + " not approved yet" : "") : (lab.pending_min ? jcHm(lab.pending_min) + " not approved yet" : "approved hours")) +
-      (t.margin != null ? stat("Left on the contract", money(t.margin), t.margin < 0 ? "over the contract" : "contract − costs − labor") : "") + "</div>";
-    var row = function (name, sub, amount, approved, pending, left) {
-      return "<tr><td><b>" + esc(name) + "</b>" + (sub ? '<br><small class="muted">' + esc(sub) + "</small>" : "") + "</td>" + (can.contract ? '<td class="num">' + (amount == null ? "" : money(amount)) + "</td>" : "") +
+      (t.margin != null ? stat("Left on the contract", money(t.margin), t.margin < 0 ? "over the contract" : "contract − costs − labor") : "") +
+      (bud && bud.has ? stat("Expected profit", money(bud.expected_profit), (bud.expected_pct != null ? bud.expected_pct + "% · " : "") + "contract − budgets") +
+        stat("If the rest stays on budget", money(bud.projected_profit), (bud.projected_pct != null ? bud.projected_pct + "% · " : "") + (bud.over.length ? bud.over.length + " over budget" : "nothing over budget so far")) : "") + "</div>" +
+      (bud && !bud.has && can.budget ? '<div class="card" style="padding:12px 14px;margin:10px 0"><b>Know your profit before the job ends.</b> <span class="muted small">Add what you expect each line to cost (from your estimate) and a labor budget. The portal then shows the profit you planned and where the job is heading.</span> <button class="btn sm" data-a="jcBudget" style="margin-left:6px">Set budgets</button></div>' : "") +
+      (bud && bud.over.length ? '<div class="card" style="padding:10px 14px;margin:10px 0;border-left:3px solid var(--bad,#c0392b)"><b>Over budget:</b> ' + bud.over.map(function (o) { return esc(o.title) + " (+" + money(o.by) + ")"; }).join(" · ") + "</div>" : "");
+    var bcell = function (l) { if (!bud) return ""; if (!l || l.budget == null) return '<td class="num"><span class="muted">—</span></td>';
+      var pc = l.budget_pct, cls = l.approved > l.budget ? "bad" : pc >= 90 ? "gold" : "";
+      return '<td class="num">' + money(l.budget) + (pc != null && (l.approved || l.pending) ? '<br><small class="' + (cls ? "pill " + cls : "muted") + '">' + (l.approved > l.budget ? "over " + money(l.approved - l.budget) : pc + "% used") + "</small>" : "") + "</td>"; };
+    var row = function (name, sub, amount, approved, pending, left, l) {
+      return "<tr><td><b>" + esc(name) + "</b>" + (sub ? '<br><small class="muted">' + esc(sub) + "</small>" : "") + "</td>" + (can.contract ? '<td class="num">' + (amount == null ? "" : money(amount)) + "</td>" : "") + (bud ? (l === undefined ? "<td></td>" : bcell(l)) : "") +
         '<td class="num">' + (approved ? money(approved) : '<span class="muted">—</span>') + '</td><td class="num">' + (pending ? '<span class="pill gold">' + money(pending) + "</span>" : "") + "</td>" +
         (can.contract ? '<td class="num' + (left < 0 ? " neg" : "") + '">' + (left == null ? "" : money(left)) + "</td>" : "") + "</tr>";
     };
-    var lines = (r.lines || []).map(function (l) { return row((l.number ? l.number + " · " : "") + l.title, l.kind === "base" ? "" : "change order", l.amount, l.approved, l.pending, l.left); }).join("");
+    var lines = (r.lines || []).map(function (l) { return row((l.number ? l.number + " · " : "") + l.title, l.kind === "base" ? "" : "change order", l.amount, l.approved, l.pending, l.left, l); }).join("");
     if (r.general.approved || r.general.pending) lines += row("General (no line)", "", null, r.general.approved, r.general.pending, null);
-    if (lab.approved_min || lab.pending_min) lines += "<tr><td><b>Labor</b><br><small class=\"muted\">from the Hours clock" + (lab.pending_min ? " · " + jcHm(lab.pending_min) + " not approved yet" : "") + "</small></td>" + (can.contract ? "<td></td>" : "") +
+    if (lab.approved_min || lab.pending_min || (bud && bud.labor != null)) lines += "<tr><td><b>Labor</b><br><small class=\"muted\">from the Hours clock" + (lab.pending_min ? " · " + jcHm(lab.pending_min) + " not approved yet" : "") + "</small></td>" + (can.contract ? "<td></td>" : "") + (bud ? '<td class="num">' + (bud.labor != null ? money(bud.labor) + (lab.cost > bud.labor ? '<br><small class="pill bad">over ' + money(lab.cost - bud.labor) + "</small>" : lab.cost ? '<br><small class="muted">' + (bud.labor > 0 ? Math.round(lab.cost / bud.labor * 100) : 0) + "% used</small>" : "") : '<span class="muted">—</span>') + "</td>" : "") +
       '<td class="num">' + (can.labor_money ? money(lab.cost) : jcHm(lab.approved_min)) + "</td><td></td>" + (can.contract ? "<td></td>" : "") + "</tr>";
-    var table = '<div class="card tt-tbl jc-tbl"><table><thead><tr><th>Contract line</th>' + (can.contract ? '<th class="num">Contract</th>' : "") + '<th class="num">Spent</th><th class="num">Waiting</th>' + (can.contract ? '<th class="num">Left</th>' : "") + "</tr></thead><tbody>" +
+    var table = '<div class="card tt-tbl jc-tbl"><table><thead><tr><th>Contract line</th>' + (can.contract ? '<th class="num">Contract</th>' : "") + (bud ? '<th class="num">Budget</th>' : "") + '<th class="num">Spent</th><th class="num">Waiting</th>' + (can.contract ? '<th class="num">Left</th>' : "") + "</tr></thead><tbody>" +
       (lines || '<tr><td colspan="5" class="muted">This project has no contract lines yet. Costs can still go under General.</td></tr>') + "</tbody></table></div>";
     var labPeople = (lab.people || []).length ? '<details class="card jc-lab"><summary><b>Labor by person</b> <span class="muted small">' + (can.labor_money ? "approved weeks × pay rate, overtime included" : "hours on this job") + "</span></summary><ul>" +
       lab.people.map(function (p) { return "<li><b>" + esc(p.name) + "</b> · " + jcHm(p.approved_min) + " approved" + (p.pending_min ? " · " + jcHm(p.pending_min) + " waiting" : "") + (can.labor_money ? " · " + money(p.cost) + (p.rate_missing ? ' <span class="pill bad">no pay rate</span>' : "") : "") + "</li>"; }).join("") + "</ul></details>" : "";
@@ -7900,7 +8239,7 @@
       var st = JC_ST[c.status] || ["", c.status];
       var acts = c.status === "submitted" ? ((can.review && (!c.mine || S.me.admin) ? '<button class="btn sm" data-a="jcOk" data-id="' + esc(c.id) + '">' + (r.qb_connected ? "Approve…" : "Approve") + '</button><button class="btn ghost sm" data-a="jcNo" data-id="' + esc(c.id) + '">Reject</button>' : "") +
         (c.mine ? '<button class="link small" data-a="jcDel" data-id="' + esc(c.id) + '">Withdraw</button>' : "")) : "";
-      return '<div class="jc-item ' + esc(c.status) + '"><div class="jc-i-main"><div class="jc-i-top"><b>' + money(c.amount) + "</b> · " + esc(c.vendor) + ' <span class="pill ' + st[0] + '">' + st[1] + "</span>" + (c.qb ? ' <span class="pill ok">In QuickBooks</span>' : "") + "</div>" +
+      return '<div class="jc-item ' + esc(c.status) + '"><div class="jc-i-main"><div class="jc-i-top"><b>' + money(c.amount) + "</b> · " + esc(c.vendor) + ' <span class="pill ' + st[0] + '">' + st[1] + "</span>" + (c.qb ? ' <span class="pill ok">In QuickBooks</span>' : "") + (c.receipt ? ' <a class="pill" href="https://drive.google.com/file/d/' + encodeURIComponent(c.receipt) + '/view" target="_blank" rel="noopener">🧾 Receipt</a>' : "") + "</div>" +
         '<div class="small">' + esc(c.line) + " · " + esc(c.kind_label) + (c.paid_label ? " · " + esc(c.paid_label) : "") + " · " + esc(c.date) + "</div>" + (c.notes ? '<div class="small muted">' + esc(c.notes) + "</div>" : "") +
         '<div class="small muted">Logged by ' + esc(c.by) + " · " + esc(jcWhen(c.at)) + (c.reviewed_by && c.status !== "withdrawn" ? " · " + (c.status === "approved" ? "approved" : "reviewed") + " by " + esc(c.reviewed_by) + " · " + esc(jcWhen(c.reviewed_at)) : "") + (c.review_note && c.status !== "withdrawn" ? " · “" + esc(c.review_note) + "”" : "") + "</div></div>" +
         (acts ? '<div class="jc-i-acts">' + acts + "</div>" : "") + "</div>";
@@ -7915,9 +8254,10 @@
   async function jcSumLoad() { if (S.jcSumBusy) return; S.jcSumBusy = 1; if (!S.jcSum) swrFill("jcs", function (c) { S.jcSum = c; }); try { S.jcSum = await call("jcSummary", {}); cacheSet("jcs", S.jcSum); } catch (e) { S.jcSum = { err: e.message }; } S.jcSumBusy = 0; if (S.home === "finance") keepScroll(render); }
   function jcFinCard() {
     var s = S.jcSum; if (!s) { jcSumLoad(); return '<div class="card jc-fin"><div class="loading" style="min-height:80px">Adding up job costs…</div></div>'; } if (s.err || !(s.projects || []).length) return "";
-    return '<div class="card jc-fin"><div class="section-title" style="margin-top:0"><div><h2>Job costing</h2><span class="muted small">Approved costs and labor from approved hours, per project. Click a project to see each line.</span></div></div><div class="tt-tbl"><table><thead><tr><th>Project</th><th class="num">Contract</th><th class="num">Costs</th><th class="num">Labor</th>' + (s.labor_money ? '<th class="num">Left</th>' : "") + "<th>To verify</th></tr></thead><tbody>" +
+    return '<div class="card jc-fin"><div class="section-title" style="margin-top:0"><div><h2>Job costing</h2><span class="muted small">Approved costs and labor from approved hours, per project. Click a project to see each line.</span></div></div><div class="tt-tbl"><table><thead><tr><th>Project</th><th class="num">Contract</th><th class="num">Costs</th><th class="num">Labor</th>' + (s.labor_money ? '<th class="num">Left</th>' : "") + (s.budgets ? '<th class="num">Profit · planned</th><th class="num">Heading to</th>' : "") + "<th>To verify</th></tr></thead><tbody>" +
       s.projects.map(function (p) { return '<tr class="jc-fin-r" data-a="jcGo" data-id="' + esc(p.id) + '"><td><b>' + esc(p.name) + '</b></td><td class="num">' + money(p.contract) + '</td><td class="num">' + money(p.approved) + (p.pending ? '<br><small class="muted">+' + money(p.pending) + " waiting</small>" : "") + '</td><td class="num">' + (s.labor_money ? money(p.labor) : jcHm(p.labor_min)) + (p.labor_pending_min ? '<br><small class="muted">' + jcHm(p.labor_pending_min) + " not approved</small>" : "") + "</td>" +
-        (s.labor_money ? '<td class="num' + (p.left < 0 ? " neg" : "") + '">' + money(p.left) + "</td>" : "") + "<td>" + (p.to_review ? '<span class="pill gold">' + p.to_review + "</span>" : '<span class="muted small">—</span>') + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
+        (s.labor_money ? '<td class="num' + (p.left < 0 ? " neg" : "") + '">' + money(p.left) + "</td>" : "") +
+        (s.budgets ? (p.expected_profit == null ? '<td class="num"><span class="muted small">no budget</span></td><td></td>' : '<td class="num">' + money(p.expected_profit) + '<br><small class="muted">' + p.expected_pct + '%</small></td><td class="num' + (p.projected_profit < p.expected_profit ? " neg" : "") + '">' + money(p.projected_profit) + '<br><small class="' + (p.over ? "pill bad" : "muted") + '">' + (p.over ? p.over + " over budget" : p.projected_pct + "%") + "</small></td>") : "") + "<td>" + (p.to_review ? '<span class="pill gold">' + p.to_review + "</span>" : '<span class="muted small">—</span>') + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
   }
   var _homeFinanceJc = homeFinance; homeFinance = function () { return jcFinCard() + _homeFinanceJc(); };
   /* Hours → Settings: pay rates (only Jesús / pay-rate permission). */
@@ -7951,7 +8291,7 @@
     var f = e.target; if (!f.matches || !/^(jcAdd|jcNo)$/.test(f.dataset.form || "")) return; e.preventDefault(); e.stopImmediatePropagation();
     var fd = new FormData(f), g = function (k) { return String(fd.get(k) || "").trim(); }, btn = f.querySelector("[type=submit]");
     if (f.dataset.form === "jcAdd") return run(btn, async function () {
-      await call("jcAdd", { projectId: S.pid, cost: { line_id: g("line_id"), kind: g("kind"), vendor: g("vendor"), amount: g("amount"), date: g("date"), paid_with: g("paid_with"), notes: g("notes") } });
+      await call("jcAdd", { projectId: S.pid, cost: { line_id: g("line_id"), kind: g("kind"), vendor: g("vendor"), amount: g("amount"), date: g("date"), paid_with: g("paid_with"), notes: g("notes"), receipt: (S.modal && S.modal.rc && S.modal.rc.receipt) || "" } });
       S.modal = null; S.jcSum = null; await jcLoad(S.pid, true); toast("Logged · accounting will check it");
     });
     if (f.dataset.form === "jcNo") return run(btn, async function () { await call("jcReview", { id: S.modal.id, decision: "reject", note: g("note") }); S.modal = null; S.jcSum = null; await jcLoad(S.pid, true); toast("Rejected"); });
@@ -7961,7 +8301,13 @@
     var cancel = '<button type="button" class="btn ghost" data-a="close">Cancel</button>', r = (S.jc || {})[jcKey(S.pid)] || {};
     if (m.type === "lsxJcAdd") {
       var today = new Date(); today = today.getFullYear() + "-" + ("0" + (today.getMonth() + 1)).slice(-2) + "-" + ("0" + today.getDate()).slice(-2);
+      var rc = m.rc || null;
       return '<h2>Log a cost</h2><p class="muted small">Accounting checks it against the card, bank or bill. Your name and the time are saved with it.</p><form class="form" data-form="jcAdd">' +
+        '<div class="jc-rc">' + (rc && rc.thumb ? '<img src="' + esc(rc.thumb) + '" alt="Receipt">' : '<span class="jc-rc-ic" aria-hidden="true">🧾</span>') +
+        '<div class="jc-rc-t"><b>' + (rc ? (rc.busy ? "Reading the receipt…" : rc.read ? "Read from the receipt · check it" : "Photo saved · fill in the rest") : "Snap the receipt") + '</b><small class="muted">' +
+        (rc ? (rc.busy ? "Saving the photo and reading the total, date and store." : rc.read ? "The amount, date and store came from the photo. Fix anything that's off." : "We couldn't read the text. The photo still goes with the cost.") : "We fill in the amount, date and store for you. The photo goes with the cost.") + "</small></div>" +
+        '<label class="btn ghost sm jc-rc-b">' + (rc ? "Retake" : "📷 Photo") + '<input type="file" name="receipt" accept="image/*" capture="environment" hidden></label></div>' +
+        '<style>.modal .jc-rc{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 12px;border:1px dashed var(--line,#d9d9d9);border-radius:10px}.modal .jc-rc img{width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none}.modal .jc-rc-ic{font-size:28px;flex:none}.modal .jc-rc-t{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}.modal .jc-rc-b{flex:none;cursor:pointer;margin:0}</style>' +
         '<label class="f">Contract line<select name="line_id">' + (r.lines || []).map(function (l) { return '<option value="' + esc(l.id) + '">' + esc((l.number ? l.number + " · " : "") + l.title) + "</option>"; }).join("") + '<option value="">General (no line)</option></select></label>' +
         '<div class="row2"><label class="f">Amount<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00"></label><label class="f">Date<input name="date" type="date" required max="' + today + '" value="' + today + '"></label></div>' +
         '<label class="f">Paid to<input name="vendor" required maxlength="120" placeholder="Store, subcontractor, rental…"></label>' +
@@ -9462,6 +9808,153 @@
       await call("oxSaveOpp", { opp: { firm_id: fid, project_id: m.pid, stage: g("stage"), scope: g("scope"), due: g("due") } }); jbRefresh(m.pid, "Buyer added");
     });
     if (f.dataset.form === "jbHand") return run(btn, function () { return call("oxHandoff", { opp_id: m.id, to: g("to"), note: g("note") }).then(function () { jbRefresh(m.pid, "📦 Handed to estimating. They got the sheet by email."); }); });
+  }, true);
+
+  /* ================= #576 «Invitar = crecer» (Jesús, 15-dic: «Acepto el #576, hazlo») =================
+     1) #sub=<link>: a sub sends a price, days, notes and photos. No login. The office asked for it from the project's Costs tab.
+     2) #plasco: anyone (clients, architects, subs, people from the emails) signs up for Plasco's early access, in English.
+     Both pages use the sign-in layout, so they look right in either look. */
+  var GROW = (function () { var h = location.hash || ""; return { sub: (h.match(/^#sub=([a-f0-9]{32})/) || [])[1] || "", join: /^#plasco\b/.test(h), src: ((h.match(/[&#]src=([\w-]{1,40})/) || [])[1]) || "" }; })();
+  var GROW_TRADES = ["Landscape", "Hardscape", "Pools", "General contractor", "Remodeling", "Architect or designer", "Subcontractor", "Homeowner", "Other"];
+  function growShell(inner) {
+    var lp = loginPhoto();
+    root.innerHTML = '<section class="login grow"><div class="login-photo" style="' + bg(lp[0]) + '"><div class="lp-tag">Crafting sites, one space at a time.</div></div>' +
+      '<div class="login-side">' + inner + (SKIN ? '<div class="sk-foot sk-foot-in">' + skPowered(GROW.sub ? "sub" : "join") + "</div>" : '<p class="muted small" style="margin-top:24px">Powered by <b>Plasco</b></p>') + "</div></section>";
+  }
+  function growJoinHtml(done) {
+    if (done) return '<div class="eyebrow">Plasco · early access</div><h1>You\'re on the list.</h1><p class="muted">We\'ll email you before Plasco opens on January 11, 2027. Early sign-ups keep their launch price.</p>' +
+      (GROW.sub || S.me ? '<button class="btn ghost" data-a="growBack" style="margin-top:14px">' + (GROW.sub ? "Back to my price" : "Back to the portal") + "</button>" : "");
+    return '<div class="eyebrow">Plasco · early access</div><h1>Run your jobs like this.</h1>' +
+      '<p class="muted">This portal runs on Plasco. Estimates from your plans in minutes, a portal like this one for your clients, change orders signed online, payments, crew hours and daily logs. Opens January 11, 2027.</p>' +
+      '<form class="form" data-form="growJoin" style="margin-top:14px"><div class="row2"><label class="f">Your name<input type="text" name="name" required maxlength="120" autocomplete="name"></label><label class="f">Company<input type="text" name="company" maxlength="120" autocomplete="organization"></label></div>' +
+      '<label class="f">Email<input type="email" name="email" required maxlength="200" autocomplete="email"></label>' +
+      '<div class="row2"><label class="f">What you do<select name="trade"><option value="">Pick one</option>' + GROW_TRADES.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="f">ZIP<input type="text" name="zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></label></div>' +
+      '<label class="f">Phone (optional)<input type="tel" name="phone" maxlength="40" autocomplete="tel"></label>' +
+      '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+      '<button class="btn" type="submit">Get early access</button></form>' +
+      (S.me || GROW.sub ? '<button class="link" data-a="growBack">' + (GROW.sub ? "Back to my price" : "Back to the portal") + "</button>" : "");
+  }
+  function growSubHtml() {
+    var r = S.growSub;
+    if (!r) { growSubLoad(); return '<div class="eyebrow">Price request</div><h1>Opening…</h1>'; }
+    if (r.err) return '<div class="eyebrow">Price request</div><h1>This link doesn\'t open.</h1><p class="muted">' + esc(r.err) + "</p>";
+    var head = '<div class="eyebrow">Price request · ' + esc(r.company) + "</div><h1>" + esc(r.project) + "</h1>" + (r.city ? '<p class="muted" style="margin-top:-6px">' + esc(r.city) + "</p>" : "") +
+      '<div class="card" style="padding:12px 14px;margin:12px 0;white-space:pre-wrap"><div class="eyebrow" style="margin-bottom:4px">What we need priced</div>' + esc(r.scope) + "</div>" + (r.due ? '<p class="small">Needed by <b>' + esc(r.due) + "</b></p>" : "");
+    var plug = '<div class="card grow-plug" style="padding:14px;margin-top:18px"><b>Running your own jobs?</b> <span class="muted small">Blue Sierra uses Plasco for estimates, clients, change orders and payments.</span><br><a class="btn sm" href="#plasco&src=sub" data-a="growJoin" data-src="sub" style="margin-top:10px;display:inline-block">Get early access</a></div>';
+    if (r.thanks || (r.mine && (r.status === "accepted" || r.status === "declined")))
+      return head + '<h2 style="margin-top:14px">' + (r.thanks ? "Thanks, " + esc((r.sub_name || "").split(" ")[0]) + ". Blue Sierra has your price." : "Blue Sierra already decided on this price.") + "</h2>" +
+        (r.mine ? '<p class="muted">' + money(r.mine.amount) + (r.mine.days ? " · " + esc(r.mine.days) : "") + (r.mine.photos ? " · " + r.mine.photos + " photo" + (r.mine.photos === 1 ? "" : "s") : "") + "</p>" : "") +
+        (r.status !== "accepted" && r.status !== "declined" ? '<button class="link" data-a="growEdit">Change my price</button>' : "") + plug;
+    var m = r.mine || {}, ph = S.growPhotos || [];
+    return head + (r.mine && !r.edit ? '<p class="small"><span class="pill ok">Sent</span> ' + money(m.amount) + " · you can change it until Blue Sierra decides.</p>" : "") +
+      '<form class="form" data-form="growSub"><div class="row2"><label class="f">Your price (USD)<input type="text" name="amount" inputmode="decimal" required placeholder="$0.00" value="' + (m.amount ? esc(m.amount) : "") + '"></label>' +
+      '<label class="f">How long it takes<input type="text" name="days" maxlength="40" placeholder="e.g. 3 days" value="' + esc(m.days || "") + '"></label></div>' +
+      '<label class="f">Notes (what\'s included, what isn\'t)<textarea name="notes" rows="4" maxlength="3000">' + esc(m.notes || "") + "</textarea></label>" +
+      '<label class="f">Photos (optional, up to 8)<input type="file" name="photos" accept="image/*" multiple data-grow-photos></label>' +
+      (ph.length ? '<p class="small muted">' + ph.length + " photo" + (ph.length === 1 ? "" : "s") + " ready</p>" : "") +
+      '<button class="btn" type="submit">' + (r.mine ? "Update my price" : "Send my price") + "</button></form>" + plug;
+  }
+  async function growSubLoad() {
+    if (S.growSubBusy) return; S.growSubBusy = 1;
+    try { S.growSub = await call("subOpen", { t: GROW.sub }); } catch (e) { S.growSub = { err: e.message }; }
+    S.growSubBusy = 0; render();
+  }
+  function growPage() {
+    if (GROW.join) { growShell(growJoinHtml(S.growJoined)); document.title = "Plasco · early access"; return true; }
+    if (GROW.sub) { growShell(growSubHtml()); return true; }
+    return false;
+  }
+  var _renderGrow = render;
+  render = function () {
+    if ((GROW.sub || (GROW.join && !S.me)) && growPage()) return;
+    var r = _renderGrow.apply(this, arguments);
+    if (GROW.join && S.me && !S.growJoinShown) { S.growJoinShown = 1; S.modal = { type: "lsxGrowJoin" }; keepScroll(_renderGrow); }
+    return r;
+  };
+  /* The office: «Prices from subs» under the Costs tab. */
+  function growKey(pid) { return pid + "|" + (S.viewAs || ""); }
+  async function growBidsLoad(pid, force) {
+    S.growBids = S.growBids || {}; S.growBidsBusy = S.growBidsBusy || {}; var k = growKey(pid); if (S.growBidsBusy[k] && !force) return; S.growBidsBusy[k] = 1;
+    try { S.growBids[k] = await call("subBids", { projectId: pid }); } catch (e) { S.growBids[k] = { err: e.message }; }
+    S.growBidsBusy[k] = 0; if (S.pid === pid && S.tab === "costs") keepScroll(render);
+  }
+  var GROW_ST = { requested: ["", "Waiting for their price"], submitted: ["gold", "Price in"], accepted: ["ok", "Accepted"], declined: ["bad", "Declined"], cancelled: ["", "Cancelled"] };
+  function growBidsCard() {
+    if (!staff() || S.viewAs) return "";
+    var pid = S.pid, r = (S.growBids || {})[growKey(pid)];
+    if (!r) { growBidsLoad(pid); return ""; }
+    if (r.err) return "";
+    var list = (r.bids || []).filter(function (x) { return x.status !== "cancelled"; });
+    var item = function (x) {
+      var st = GROW_ST[x.status] || ["", x.status];
+      var acts = (x.status === "submitted" ? '<button class="btn sm" data-a="growOk" data-id="' + esc(x.id) + '">Accept</button><button class="btn ghost sm" data-a="growNo" data-id="' + esc(x.id) + '">Decline</button>' : "") +
+        (x.status === "accepted" || x.status === "declined" ? '<button class="link small" data-a="growUndo" data-id="' + esc(x.id) + '">Undo</button>' : "") +
+        (x.status === "requested" || x.status === "submitted" ? '<button class="link small" data-a="copyText" data-v="' + esc(x.link) + '">Copy link</button><button class="link small" data-a="growCancel" data-id="' + esc(x.id) + '">Cancel</button>' : "");
+      return '<div class="jc-item ' + esc(x.status) + '"><div class="jc-i-main"><div class="jc-i-top">' + (x.amount != null ? "<b>" + money(x.amount) + "</b> · " : "") + esc(x.company || x.sub_name) + ' <span class="pill ' + st[0] + '">' + st[1] + "</span>" + (x.days ? ' <span class="muted small">' + esc(x.days) + "</span>" : "") + "</div>" +
+        '<div class="small" style="white-space:pre-wrap">' + esc(String(x.scope).slice(0, 400)) + "</div>" + (x.notes ? '<div class="small muted" style="white-space:pre-wrap">“' + esc(x.notes) + "”</div>" : "") +
+        ((x.files || []).length ? '<div class="small">' + x.files.map(function (f, i) { return '<a class="pill" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + esc(f) + '/view">Photo ' + (i + 1) + "</a>"; }).join(" ") + "</div>" : "") +
+        '<div class="small muted">' + esc(x.sub_name) + (x.company ? " · " + esc(x.company) : "") + " · asked by " + esc(x.created_by) + (x.sent ? " · link emailed" : " · link not emailed") + (x.submitted_at ? " · price in " + esc(x.submitted_at) : "") + (x.decided_by ? " · " + esc(x.status) + " by " + esc(x.decided_by) : "") + (x.due ? " · needed by " + esc(x.due) : "") + "</div></div>" +
+        (acts ? '<div class="jc-i-acts">' + acts + "</div>" : "") + "</div>";
+    };
+    return '<div class="section-title"><div><h2>Prices from subs</h2><span class="muted small">Send a sub a link to price part of the work. They answer with a price, days and photos, no account needed.</span></div><button class="btn sm" data-a="growAsk">＋ Ask a sub for a price</button></div>' +
+      (list.length ? '<div class="card jc-list">' + list.map(item).join("") + "</div>" : '<div class="empty">No price requests yet.</div>');
+  }
+  var _tabCostsGrow = tabCosts;
+  tabCosts = function () { var h = _tabCostsGrow.apply(this, arguments); return /class="loading"/.test(h.slice(0, 80)) ? h : h + growBidsCard(); };
+  var _lsModalGrow = lsModal;
+  lsModal = function (m) {
+    var cancel = '<button type="button" class="btn ghost" data-a="close">Cancel</button>';
+    if (m.type === "lsxGrowAsk") {
+      if (m.made) return "<h2>Price request ready</h2><p>" + (m.made.sent ? "We emailed the link to <b>" + esc(m.made.sub_email) + "</b>." : "Send this link to <b>" + esc(m.made.sub_name) + "</b> by text or email:") + '</p><div class="card" style="padding:10px 12px;word-break:break-all;font-size:13px">' + esc(m.made.link) + "</div>" +
+        '<p class="muted small">They open it on their phone, type a price, days and notes, and add photos. No account. You\'ll get an email when it comes in.</p><div class="actions"><button class="btn ghost" data-a="copyText" data-v="' + esc(m.made.link) + '">Copy link</button><button class="btn" data-a="close">Done</button></div>';
+      return '<h2>Ask a sub for a price</h2><form class="form" data-form="growAsk"><div class="row2"><label class="f">Their name<input type="text" name="name" required maxlength="120"></label><label class="f">Company<input type="text" name="company" maxlength="120"></label></div>' +
+        '<label class="f">Their email<input type="email" name="email" maxlength="200"></label>' +
+        '<label class="f">What you need priced<textarea name="scope" rows="5" required maxlength="3000" placeholder="e.g. Supply and install 120 LF of 3\' steel edging along the front beds. Remove the old edging."></textarea></label>' +
+        '<div class="row2"><label class="f">Needed by<input type="date" name="due"></label><label class="f" style="align-self:end"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="send" checked style="width:auto"> Email the link to them</span></label></div>' +
+        '<p class="muted small">They see the project name, the city and what you write here. Not the address, the client or any prices.</p><div class="actions">' + cancel + '<button class="btn" type="submit">Create the link</button></div></form>';
+    }
+    if (m.type === "lsxGrowJoin") return S.growJoined ? growJoinHtml(true).replace('data-a="growBack"', 'data-a="close"') : growJoinHtml(false).replace(/<button class="link" data-a="growBack">[^<]*<\/button>/, '<div class="actions">' + cancel + "</div>");
+    return _lsModalGrow(m);
+  };
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t.matches || !t.matches("[data-grow-photos]")) return; e.stopImmediatePropagation();
+    var files = [].slice.call(t.files || []).slice(0, 8);
+    Promise.all(files.map(function (f) { return resize(f, 1600); })).then(function (list) { S.growPhotos = list; var n = t.closest("form").querySelector("[data-grow-n]"); toast(list.length + " photo" + (list.length === 1 ? "" : "s") + " ready"); }).catch(function (er) { toast(er.message); });
+  }, true);
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a]"); if (!b || !/^grow[A-Z]/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    var a = b.dataset.a;
+    if (a === "growJoin") {
+      GROW.src = GROW.src || b.dataset.src || "portal";
+      if (S.me && !GROW.sub) { S.growJoined = false; S.modal = { type: "lsxGrowJoin" }; return keepScroll(render); }
+      GROW.join = true; S.growJoined = false; try { history.pushState(null, "", "#plasco&src=" + GROW.src); } catch (er) {} return render();
+    }
+    if (a === "growBack") { GROW.join = false; if (!GROW.sub) { try { history.replaceState(null, "", location.pathname + location.search); } catch (er) {} } return render(); }
+    if (a === "growEdit") { S.growSub.thanks = false; S.growSub.edit = true; S.growSub.status = "submitted"; return render(); }
+    if (a === "growAsk") { S.modal = { type: "lsxGrowAsk" }; return keepScroll(render); }
+    var setSt = function (st, msg) { return run(b, async function () { await call("subBidSet", { id: b.dataset.id, status: st }); await growBidsLoad(S.pid, true); toast(msg); }); };
+    if (a === "growOk") return setSt("accepted", "Accepted");
+    if (a === "growNo") return setSt("declined", "Declined");
+    if (a === "growUndo") return setSt("submitted", "Back to open");
+    if (a === "growCancel") return setSt("cancelled", "Cancelled · the link no longer works");
+  }, true);
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || !/^grow(Join|Sub|Ask)$/.test(f.dataset.form || "")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var fd = new FormData(f), g = function (k) { return String(fd.get(k) || "").trim(); }, btn = f.querySelector("[type=submit]");
+    if (f.dataset.form === "growJoin") return run(btn, async function () {
+      await call("plascoLead", { name: g("name"), company: g("company"), email: g("email"), trade: g("trade"), zip: g("zip"), phone: g("phone"), website: g("website"), src: GROW.src || "portal", ref: GROW.sub ? "sub" : S.me ? (S.me.role || "") : "" });
+      S.growJoined = true; if (S.modal && S.modal.type === "lsxGrowJoin") keepScroll(render); else render();
+    });
+    if (f.dataset.form === "growSub") return run(btn, async function () {
+      var amt = g("amount").replace(/[$,\s]/g, "");
+      await call("subSubmit", { t: GROW.sub, amount: amt, days: g("days"), notes: g("notes"), photos: S.growPhotos || [] });
+      S.growPhotos = []; var mine = { amount: Number(amt), days: g("days"), notes: g("notes"), photos: ((S.growSub.mine || {}).photos || 0) };
+      S.growSub = Object.assign(S.growSub, { thanks: true, edit: false, status: "submitted", mine: mine }); render(); window.scrollTo(0, 0);
+    });
+    if (f.dataset.form === "growAsk") return run(btn, async function () {
+      var res = await call("subRequest", { projectId: S.pid, name: g("name"), company: g("company"), email: g("email"), scope: g("scope"), due: g("due"), send: !!fd.get("send") });
+      S.modal = { type: "lsxGrowAsk", made: res.bid }; await growBidsLoad(S.pid, true); keepScroll(render);
+    });
   }, true);
   liveLoop();
   if (S.token) { render(); route(); } else render();

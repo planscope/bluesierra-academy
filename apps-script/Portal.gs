@@ -922,7 +922,7 @@ var ACTIONS = {
   saveContractLine: function (me, b) {
     needStaff(me); var p = needProject(me, b.projectId), f = b.line || {}, kind = f.kind === "change" ? "change" : "base";
     var patch = { kind: kind, number: clean(f.number, 20), title: clean(f.title, 200), amount: String(cents(f.amount)), date: dateOrEmpty(f.date),
-      status: kind === "base" ? "approved" : (["proposed", "approved", "rejected"].indexOf(f.status) > -1 ? f.status : "proposed") };
+      status: kind === "base" ? "approved" : (["draft", "proposed", "approved", "rejected"].indexOf(f.status) > -1 ? f.status : "proposed") };   // draft = only Blue Sierra sees it (Paquete 3)
     if (f.notes != null) patch.notes = clean(f.notes, 1000);
     if (!patch.title) throw new Error("Give the line a name.");
     if (kind === "base" && num(patch.amount) <= 0) throw new Error("A contract line needs an amount above zero.");
@@ -930,11 +930,16 @@ var ACTIONS = {
       var it = findBy("ContractLines", "id", f.id); if (!it || it.project_id !== p.id) throw new Error("Line not found.");
       if (patch.status === "rejected" && billedOn(p.id, it.id)) throw new Error("Invoices already bill this change order, so it can't be rejected.");
       update("ContractLines", "id", f.id, patch);
-      if (kind === "change" && patch.status !== it.status && patch.status !== "rejected") coEvent(p, me, patch, f.id, patch.status === "approved" ? "approved" : "proposed");
+      if (kind === "change" && patch.status !== it.status && patch.status !== "rejected" && patch.status !== "draft") coEvent(p, me, patch, f.id, patch.status === "approved" ? "approved" : "proposed");
     } else {
       patch.id = newId("c"); patch.project_id = p.id; patch.sort = String(Date.now()); if (patch.notes == null) patch.notes = ""; insert("ContractLines", patch);
-      if (kind === "change" && patch.status !== "rejected") coEvent(p, me, patch, patch.id, patch.status === "approved" ? "added an approved" : "proposed a");
+      if (kind === "change" && patch.status !== "rejected" && patch.status !== "draft") coEvent(p, me, patch, patch.id, patch.status === "approved" ? "added an approved" : "proposed a");
     }
+    var lid = f.id || patch.id;
+    if (b.askSign && kind === "change" && patch.status === "proposed" && billChannel(p) === "client") safeMail(function () {
+      emailClients(p, "Change order to sign · " + p.name, "<p>There is a change order for your review:</p><p><b>" + esc(patch.title) + "</b>" + (patch.number ? " (" + esc(patch.number) + ")" : "") + "<br>" +
+        (num(patch.amount) < 0 ? "−$" + money(-num(patch.amount)) : "+$" + money(patch.amount)) + " to your contract</p><p>You can review it and sign it in the portal in a minute.</p>" + button("Review & sign", deep(p.id, "overview") + "&co=" + encodeURIComponent(lid)));
+    }, "Saved, but the email to the client couldn't be sent.");
     return {};
   },
   /* The client approves and signs a proposed change order in the portal (typed full name + "I agree"), or declines it with a reason.
@@ -956,11 +961,12 @@ var ACTIONS = {
     var name = clean(b.name, 120); if (name.length < 3 || !b.agree) throw new Error("Type your full name and check the box to sign.");
     var at = now(), h = coHash(it);
     update("ContractLines", "id", it.id, { status: "approved", signed_name: name, signed_at: at, signed_by: me.email, signed_hash: h, declined_reason: "" });
+    var pdfOk = false; try { coSignedPdf(p, it, name, me.email, at, h); pdfOk = true; } catch (e) {}   // a PDF problem never undoes the signature
     postEvent(p, me, "change", "signed and approved " + label, it.title + " · " + amt, "co:" + it.id, billChannel(p));
     var copy = "<p><b>" + esc(it.title) + "</b>" + (it.number ? " (" + esc(it.number) + ")" : "") + "<br>Amount: " + amt + "<br>Project: " + esc(p.name) + "</p>" +
       "<p>Signed by <b>" + esc(name) + "</b> (" + esc(me.email) + ") on " + esc(at) + ". Fingerprint " + h + ".</p>";
     notifyJesus(me.email, "Change order signed · " + p.name, copy + button("Open the project", "#p=" + p.id + "&t=money"));
-    sendMail(me.email, "Your signed change order · " + p.name, "<p>Thank you, " + esc(first(me.name || name)) + ". Here is your copy.</p>" + copy + "<p>It is now part of your contract with Blue Sierra.</p>" + button("See your contract", "#p=" + p.id + "&t=money"));
+    sendMail(me.email, "Your signed change order · " + p.name, "<p>Thank you, " + esc(first(me.name || name)) + ". Here is your copy.</p>" + copy + "<p>It is now part of your contract with Blue Sierra." + (pdfOk ? " A signed PDF copy is saved in your portal, under Contract & billing → Documents." : "") + "</p>" + button("See your contract", "#p=" + p.id + "&t=money"));
     return { status: "approved", signed_at: at };
   },
   deleteContractLine: function (me, b) {
@@ -2469,7 +2475,7 @@ function invoiceOut(i, staff, ppl) {
 }
 /* Clients and architects see the base contract and change orders that aren't rejected; team notes stay with the team. */
 function contractOut(list, p, staff) {
-  return { retainage_pct: num(p.retainage_pct), lines: list.filter(function (l) { return staff || l.status !== "rejected"; })
+  return { retainage_pct: num(p.retainage_pct), lines: list.filter(function (l) { return staff || (l.status !== "rejected" && l.status !== "draft"); })
     .sort(function (a, c) { return a.kind !== c.kind ? (a.kind === "base" ? -1 : 1) : Number(a.sort || 0) - Number(c.sort || 0); })
     .map(function (l) { var o = { id: l.id, kind: l.kind, number: l.number, title: l.title, amount: num(l.amount), status: l.status, date: l.date }; if (staff) o.notes = l.notes;
       if (l.signed_name) { o.signed_name = l.signed_name; o.signed_at = l.signed_at; o.signed_ok = l.signed_hash === coHash(l); }      // signed_ok false = edited after it was signed
@@ -2689,7 +2695,8 @@ function sendMailNow(to, subject, html) {
     from: from || undefined,
     name: CONFIG.COMPANY,
     htmlBody: "<div style='font-family:Arial,sans-serif;font-size:15px;color:#111;line-height:1.5;max-width:560px'>" + html +
-      "<p style='color:#999;font-size:12px;margin-top:28px'>" + CONFIG.COMPANY + " · Crafting sites, one space at a time.</p></div>"
+      "<p style='color:#999;font-size:12px;margin-top:28px'>" + CONFIG.COMPANY + " · Crafting sites, one space at a time.</p>" +
+      "<p style='color:#999;font-size:12px;margin-top:4px'>Powered by <a href='" + CONFIG.PORTAL_URL + "#plasco&src=email' style='color:#111;font-weight:bold;text-decoration:none'>Plasco</a> · <a href='" + CONFIG.PORTAL_URL + "#plasco&src=email' style='color:#999'>Run your jobs like this</a></p></div>"   // #576: every portal email carries it
   });
 }
 /* Email buttons open the portal right where the thing is: a chat, a private conversation, an invoice, an update. */
@@ -2882,6 +2889,65 @@ function permisos() {
   try { SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
   Logger.log("Done: the new server has permission. Go back to Claude.");
 }
+
+/* ======================================================================================================
+   Paquete 3 · Field note (Jesús, 12-dic-2026: «Si empieza»; the app is English-first, Spanish essential but not the main market).
+   The team talks or types what happened on site, in any language. The portal turns it into:
+     - a short update in English, ready for the client (the person reviews and posts it; nothing goes out by itself);
+     - possible extra work, as change-order DRAFTS that only Blue Sierra sees (price them, then propose them to the client).
+   Engine 1: Jesús's private AI (Hearth, same signed bridge as «Pregúntale»), which knows real prices from past bids.
+   Engine 2 (always there): Google's translation + simple rules. Read-only: it saves nothing.
+   ====================================================================================================== */
+var FN_EXTRA = /\b(extra|additional|change order|not (in|on) the (plans?|contract|scope|drawings)|(client|owner|homeowner|customer|architect)s? (asked|wants|requested|would like|added)|requested|upgrade|add(ed|ing)? (a|an|another|more))\b/i;
+function fnMoney(s) { var m = String(s).match(/\$\s?([\d,]+(?:\.\d{1,2})?)/) || String(s).match(/\b([\d,]{3,})(?:\.\d{1,2})?\s*(?:dollars|usd|d[oó]lares|dlls)\b/i); var v = m ? Number(m[1].replace(/,/g, "")) : 0; return v > 0 && v < 1e7 ? v : null; }
+function fnTidy(t) {
+  t = String(t || "").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
+  t = t.replace(/(^|[.!?]\s+|\n)([a-z])/g, function (m, a, c) { return a + c.toUpperCase(); });
+  return t && !/[.!?)]$/.test(t) ? t + "." : t;
+}
+function fieldNoteBasic(text) {
+  var en = text, tr = false;
+  try { var t = LanguageApp.translate(text, "", "en"); if (t && t.trim() && t.trim().toLowerCase() !== text.trim().toLowerCase()) { en = t; tr = true; } } catch (e) {}
+  en = fnTidy(en);
+  var cambios = [], keep = [], MONEY = /,?\s*(?:for\s+|about\s+|around\s+|approx(?:imately|\.)?\s+|like\s+)?\$\s?[\d,]+(?:\.\d{1,2})?|,?\s*(?:about\s+|around\s+)?\b[\d,]{3,}\s*(?:dollars|usd)\b/gi;
+  en.split(/\n/).forEach(function (para) {
+    var kept = [];
+    para.split(/(?<=[.!?])\s+/).forEach(function (sn) {
+      sn = sn.trim(); if (!sn) return;
+      if (!FN_EXTRA.test(sn) || cambios.length >= 5) { kept.push(sn.replace(MONEY, "").replace(/\s+([.,!?])/g, "$1")); return; }   // prices never go in the client's update
+      var title = sn.replace(MONEY, "").replace(/^(also|and|plus|then)\s*,?\s*/i, "").replace(/^(the\s+)?(client|owner|homeowner|customer|architect)s?\s+(asked|wants|requested|would like|added)(\s+us)?(\s+(to|for))?(\s+add)?\s+/i, "").replace(/[.!?]+$/, "").trim();
+      title = title.charAt(0).toUpperCase() + title.slice(1);
+      cambios.push({ titulo: title.length > 90 ? title.slice(0, 87).replace(/\s+\S*$/, "") + "…" : title, detalle: sn, monto: fnMoney(sn) });
+    });
+    if (kept.length) keep.push(kept.join(" "));
+  });
+  return { update: keep.join("\n") || en.replace(MONEY, ""), original: text, translated: tr, cambios: cambios, engine: "basic" };
+}
+function fieldNoteAI(me, p, text) {
+  var pr = PropertiesService.getScriptProperties(), url = pr.getProperty("BOT_URL"), sec = pr.getProperty("BOT_SECRET_ASK"); if (!url || !sec) return null;
+  var ask = "Field note from the job site (" + p.name + "). Rewrite it as a short, friendly, professional project update in English for the client: what was done, what's next. " +
+    "No prices, no internal notes, no crew names. Then list any extra work that may need a change order, with a price from our past bids if you can. " +
+    'Reply ONLY with JSON: {"update":"…","cambios":[{"titulo":"…","detalle":"…","monto":1234}]}. Field note: ' + text;
+  var who = findPerson(me.email) || me, conv = newId("c"), t0 = Date.now();
+  var body = JSON.stringify({ tarea: "nota_campo", pregunta: ask, texto: text, obra: { id: p.id, nombre: p.name }, usuario: { email: normEmail(me.email), nombre: who.name || "", rol: normEmail(me.email) === "jtoto@bluesierracorp.com" ? "jesus" : "oficina", rol_portal: who.role || "" }, conversacion_id: conv, ts: Date.now() })
+    .replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4); });
+  var log = { id: newId("bq"), at: now(), email: normEmail(me.email), name: who.name || "", role: who.role || "", conversacion_id: conv, pregunta: "Field note · " + p.name + ": " + text.slice(0, 1200), respuesta: "", fuentes: "", datos_usados: "", ms: "", status: "" };
+  try {
+    var r = UrlFetchApp.fetch(url.replace(/\/+$/, "") + "/api/bs-bot", { method: "post", contentType: "application/json; charset=utf-8", payload: body, headers: { "X-BS-Firma": hmacHex(sec, body) }, muteHttpExceptions: true });
+    var res = parseJson(r.getContentText(), null), j = res && (res.nota_campo || (function () { var m = String(res.respuesta || "").match(/\{[\s\S]*\}/); return m ? parseJson(m[0], null) : null; })());
+    log.ms = String(Date.now() - t0);
+    if (r.getResponseCode() !== 200 || !j || typeof j.update !== "string" || !j.update.trim()) { log.status = "nota de campo: sin JSON (" + r.getResponseCode() + ")"; botLog(log); return null; }
+    var cambios = (Array.isArray(j.cambios) ? j.cambios : []).slice(0, 5).map(function (c) { var m = Number(c && c.monto); return { titulo: clean(c && c.titulo, 120), detalle: clean(c && c.detalle, 600), monto: m > 0 && m < 1e7 ? Math.round(m * 100) / 100 : null }; }).filter(function (c) { return c.titulo; });
+    log.respuesta = String(j.update).slice(0, 4000); log.status = "ok · nota de campo"; botLog(log);
+    return { update: clean(j.update, 5000), original: text, translated: true, cambios: cambios, engine: "ai" };
+  } catch (e) { log.status = "nota de campo: " + String(e && e.message || e).slice(0, 150); botLog(log); return null; }
+}
+ACTIONS.fieldNote = function (me, b) {
+  needStaff(me); if (me.preview) throw new Error("You're previewing. Exit the preview to use field notes.");
+  var p = needProject(me, b.projectId), text = clean(b.text, 5000); if (text.length < 3) throw new Error("Say or type what happened on site first.");
+  return (b.engine !== "basic" && fieldNoteAI(me, p, text)) || fieldNoteBasic(text);
+};
+NO_LOCK.fieldNote = 1; NO_BUMP.fieldNote = 1;                                            // it only drafts; the person posts it with the normal buttons
 
 /* ======================================================================================================
    «Pregúntale» (Jesús, 24-nov-2026): the office asks in plain words and Jesús's private AI (Hearth, on the YERBAPC)
@@ -3716,3 +3782,217 @@ PUBLIC.syncCompare = function (b) {
 
 /* 30-nov: more reading screens for the Synology comparison (Sareli: Where?, Change place, hours by job, names). */
 ["ttCaseDetail", "ttPlaceOptions", "ttPlaceHours", "ttRenameInfo", "ttAssignInfo"].forEach(function (a) { if (ACTIONS[a]) SYNC_READS[a] = 1; });
+
+/* ---------- Signed change order as a PDF (Paquete 2, 12-dic): saved in Contract & billing → Documents. ---------- */
+function coSignedPdf(p, it, name, email, at, h) {
+  var amt = num(it.amount), lines = rows("ContractLines").filter(function (l) { return l.project_id === p.id && l.id !== it.id && (l.kind === "base" || l.status === "approved"); });
+  var before = lines.reduce(function (a, l) { return a + num(l.amount); }, 0), sgn = function (v) { return (v < 0 ? "−$" : "+$") + money(Math.abs(v)); };
+  var row = function (k, v, big) { return "<tr><td style='padding:9px 0;border-top:1px solid #ddd'>" + k + "</td><td style='padding:9px 0;border-top:1px solid #ddd;text-align:right;" + (big ? "font-size:17px;font-weight:700" : "font-weight:600") + "'>" + v + "</td></tr>"; };
+  var html = "<html><body style='font-family:Helvetica,Arial,sans-serif;color:#111;margin:40px'>" +
+    "<div style='font-size:20px;font-weight:800;letter-spacing:.14em'>BLUE SIERRA</div><div style='font-size:10px;letter-spacing:.3em;color:#666'>CONSTRUCTION</div>" +
+    "<h1 style='font-size:22px;margin:34px 0 4px'>Change order" + (it.number ? " " + esc(it.number) : "") + "</h1><div style='color:#555'>" + esc(p.name) + (p.address ? " · " + esc(p.address) : "") + "</div>" +
+    "<p style='font-size:16px;margin:24px 0 8px'><b>" + esc(it.title) + "</b></p>" +
+    "<table style='width:100%;border-collapse:collapse;font-size:14px'>" + row("Contract before this change", "$" + money(before)) + row("This change order", sgn(amt)) + row("New contract total", "$" + money(before + amt), true) + "</table>" +
+    "<div style='margin-top:36px;padding:16px;border:1px solid #ccc'><div style='color:#555;font-size:12px'>Approved and signed in the Blue Sierra client portal</div>" +
+    "<div style='font-family:\"Brush Script MT\",cursive;font-size:30px;margin:10px 0 4px'>" + esc(name) + "</div><div style='font-size:12px;color:#333'>" + esc(name) + " · " + esc(email) + " · " + esc(at) + " (" + esc(CONFIG.TZ) + ")</div>" +
+    "<div style='font-size:11px;color:#777;margin-top:8px'>The client typed their full name and checked “I approve this change order”. Fingerprint " + h + " covers the number, title and amount above.</div></div>" +
+    "<p style='font-size:11px;color:#777;margin-top:30px'>" + esc(CONFIG.COMPANY) + "</p></body></html>";
+  var fname = "Change order " + (it.number ? it.number + " " : "") + "signed · " + String(it.title).slice(0, 60) + ".pdf";
+  var blob = Utilities.newBlob(html, "text/html", "co.html").getAs("application/pdf").setName(fname);
+  var file = projectFolder(p).createFile(blob);                                         // private: no link sharing, served through the portal
+  insert("BillDocs", { id: newId("b"), project_id: p.id, name: fname, file_id: file.getId(), level: "contract", at: now(), by: name, size: String(blob.getBytes().length) });
+}
+
+/* ---------- Online payments with Stripe Checkout (Paquete 2, 12-dic).
+   The key lives only in Script Properties: STRIPE_SECRET = sk_test_… (test) or sk_live_… (real). Jesús pastes it himself.
+   Without a key the portal is in DEMO: Jesús (and "Preview as client") sees the whole flow, nothing is charged and nothing is marked paid,
+   and real clients don't see the button yet.
+   An invoice is marked paid only after the server asks Stripe itself (with the secret key) — never because a browser says so.
+   Pending payments are rechecked when someone opens the project (ACH bank payments take a few days). No webhook needed. ---------- */
+TABLES.Payments = ["id", "project_id", "invoice_id", "session_id", "amount", "status", "email", "at", "paid_at", "mode", "method", "fee"];
+READ_ONLY.payStart = 1; READ_ONLY.payCheck = 1; READ_ONLY.payWire = 1;   // they take the lock themselves only when they write
+/* How the client can pay (Jesús, 12-dic: «I'd prefer wire… if they pay with Stripe, they pay all the charges»):
+   - wire: Blue Sierra's bank details, typed by Jesús only in Script Properties (WIRE_INFO, "Label: value; Label: value").
+     Never in the code (public repo), never cached in the browser: they're fetched when the client opens Pay.
+   - ach: bank account through Stripe. No fee for the client (Stripe charges Blue Sierra 0.8%, max $5).
+   - card: through Stripe, plus a card fee the client sees before paying (CARD_FEE_PCT, default 3%). */
+function wireInfo() { return String(cfgProps().getProperty("WIRE_INFO") || "").split(/\s*[;\n]\s*/).map(function (x) { return x.trim(); }).filter(Boolean)
+  .map(function (x) { var k = x.indexOf(":"); return k > 0 ? { k: x.slice(0, k).trim(), v: x.slice(k + 1).trim() } : { k: "", v: x }; }); }
+function cardPct() { var v = cfgProps().getProperty("CARD_FEE_PCT"); v = v === null || v === undefined || v === "" ? 3 : Number(v); return isFinite(v) ? Math.max(0, Math.min(3, v)) : 3; }
+function cardFee(amount) { return cents(amount * cardPct() / 100); }
+function stripeKey() { return String(cfgProps().getProperty("STRIPE_SECRET") || "").trim(); }
+function payMode() { var k = stripeKey(); return /^(sk|rk)_live_/.test(k) ? "live" : /^(sk|rk)_test_/.test(k) ? "test" : "demo"; }
+function stripeApi(method, path, form) {
+  var o = { method: method, headers: { Authorization: "Bearer " + stripeKey() }, muteHttpExceptions: true }; if (form) o.payload = form;
+  var r = UrlFetchApp.fetch("https://api.stripe.com/v1/" + path, o), j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  if (r.getResponseCode() >= 300) throw new Error("The payment page couldn't open (" + ((j.error && j.error.message) || "Stripe didn't answer") + ").");
+  return j;
+}
+function invDue(inv) { return cents(num(inv.amount) - num(inv.retainage)); }
+function payable(inv) { return ["sent", "overdue"].indexOf(inv.status) > -1 && invDue(inv) >= 1; }
+ACTIONS.payStart = function (me, b) {
+  var p = needProject(me, b.projectId), mode = payMode();
+  if (!canBill(me, p) && !me.preview) throw new Error("Only people who see billing can pay.");
+  var inv = findBy("Invoices", "id", b.invoiceId); if (!inv || inv.project_id !== p.id || !payable(inv)) throw new Error("This invoice can't be paid online.");
+  var method = b.method === "card" ? "card" : "ach", fee = method === "card" ? cardFee(invDue(inv)) : 0;
+  if (mode === "demo") return { mode: "demo", amount: invDue(inv), number: inv.number, method: method, fee: fee };
+  if (me.preview) throw new Error("You're in preview. Exit the preview to pay.");
+  var back = CONFIG.PORTAL_URL + deep(p.id, "invoices");
+  var form = { mode: "payment", customer_email: me.email, client_reference_id: inv.id, success_url: back + "&pay={CHECKOUT_SESSION_ID}", cancel_url: back,
+    "payment_method_types[0]": method === "card" ? "card" : "us_bank_account",
+    "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": String(Math.round(invDue(inv) * 100)),
+    "line_items[0][price_data][product_data][name]": "Invoice " + inv.number + " · " + p.name,
+    "metadata[invoice_id]": inv.id, "metadata[project_id]": p.id, "payment_intent_data[metadata][invoice_id]": inv.id, "payment_intent_data[description]": "Blue Sierra · " + p.name + " · invoice " + inv.number };
+  if (fee > 0) { form["line_items[1][quantity]"] = "1"; form["line_items[1][price_data][currency]"] = "usd"; form["line_items[1][price_data][unit_amount]"] = String(Math.round(fee * 100)); form["line_items[1][price_data][product_data][name]"] = "Card processing fee (" + cardPct() + "%)"; }
+  var s = stripeApi("post", "checkout/sessions", form);
+  withLock(function () { _ROWS = {}; insert("Payments", { id: newId("pay"), project_id: p.id, invoice_id: inv.id, session_id: s.id, amount: String(invDue(inv)), status: "open", email: me.email, at: now(), paid_at: "", mode: mode, method: method, fee: String(fee) }); });
+  return { mode: mode, url: s.url };
+};
+ACTIONS.payWire = function (me, b) {
+  var p = needProject(me, b.projectId); if (!canBill(me, p) && !me.preview) throw new Error("Only people who see billing can pay.");
+  var inv = findBy("Invoices", "id", b.invoiceId); if (!inv || inv.project_id !== p.id || !payable(inv)) throw new Error("This invoice can't be paid now.");
+  return { lines: wireInfo(), memo: "Invoice " + inv.number + " · " + p.name, amount: invDue(inv) };
+};
+ACTIONS.wireSent = function (me, b) {
+  var p = needProject(me, b.projectId); if (!canBill(me, p)) throw new Error("Only people who see billing can pay.");
+  var inv = findBy("Invoices", "id", b.invoiceId); if (!inv || inv.project_id !== p.id || !payable(inv)) throw new Error("This invoice can't be paid now.");
+  if (rows("Payments").some(function (x) { return x.invoice_id === inv.id && x.method === "wire" && x.status === "wire_sent"; })) return {};
+  insert("Payments", { id: newId("pay"), project_id: p.id, invoice_id: inv.id, session_id: "", amount: String(invDue(inv)), status: "wire_sent", email: me.email, at: now(), paid_at: "", mode: "wire", method: "wire", fee: "0" });
+  postEvent(p, me, "invoice", "sent a wire for invoice " + inv.number, "$" + money(invDue(inv)) + " · Blue Sierra marks it Paid when it arrives", "invoice:" + inv.id, billChannel(p));
+  notifyJesus(me.email, "Wire on its way · " + p.name, "<p><b>" + esc(me.name) + "</b> says they sent a wire for <b>invoice " + esc(inv.number) + "</b>: $" + money(invDue(inv)) + ".</p><p>When it shows in the bank, mark the invoice Paid in the portal.</p>" + button("Open the project", deep(p.id, "invoices")));
+  return {};
+};
+/* Ask Stripe how a checkout went; mark the invoice paid when the money is in. Safe to call any number of times. */
+function paySettle(pay) {
+  var s = stripeApi("get", "checkout/sessions/" + encodeURIComponent(pay.session_id));
+  var st = s.payment_status === "paid" ? "paid" : s.status === "expired" ? "expired" : s.status === "complete" ? "processing" : "open";
+  if (st === pay.status) return st;
+  withLock(function () {
+    _ROWS = {}; var cur = findBy("Payments", "id", pay.id); if (!cur || cur.status === "paid") return;
+    update("Payments", "id", pay.id, { status: st, paid_at: st === "paid" ? now() : "" });
+    var inv = findBy("Invoices", "id", pay.invoice_id), p = findBy("Projects", "id", pay.project_id); if (!inv || !p) return;
+    var bot = { name: "Online payment", email: pay.email, role: "client" };
+    if (st === "processing") postEvent(p, bot, "invoice", "bank payment started for invoice " + inv.number, "$" + money(pay.amount) + " · it clears in a few business days", "invoice:" + inv.id, billChannel(p));
+    if (st === "paid" && inv.status !== "paid") {
+      update("Invoices", "id", inv.id, { status: "paid", paid_date: today(), updated_by: "stripe", updated_at: now() });
+      postEvent(p, bot, "paid", "paid invoice " + inv.number + " online", "$" + money(pay.amount) + " received. Thank you!", "invoice:" + inv.id, billChannel(p));
+      notifyJesus(pay.email, "💵 Paid online · " + p.name, "<p><b>Invoice " + esc(inv.number) + "</b> was paid online: $" + money(pay.amount) + " (" + (pay.mode === "live" ? "real money" : "Stripe test mode") + ").</p><p>It's marked Paid in the portal." + (inv.qb_id ? " Record the payment in QuickBooks too." : "") + "</p>" + button("Open the project", deep(p.id, "invoices")));
+    }
+  });
+  return st;
+}
+ACTIONS.payCheck = function (me, b) {
+  var p = needProject(me, b.projectId); if (payMode() === "demo") return { status: "demo" };
+  var pay = rows("Payments").filter(function (x) { return x.project_id === p.id && x.session_id === String(b.sessionId || ""); })[0];
+  if (!pay) throw new Error("Payment not found.");
+  return { status: paySettle(pay) };
+};
+var _getProjectPay = ACTIONS.getProject;
+ACTIONS.getProject = function (me, b) {
+  var r = _getProjectPay(me, b);
+  try {
+    var p = r && r.project && findBy("Projects", "id", r.project.id);
+    if (p && (canBill(me, p) || me.preview)) {
+      var mode = payMode(); r.pay = { mode: mode, wire: wireInfo().length > 0, cardPct: cardPct() };
+      if (mode !== "demo") rows("Payments").filter(function (x) { return x.project_id === p.id && (x.status === "open" || x.status === "processing"); }).slice(0, 3)
+        .forEach(function (x) { try { paySettle(x); } catch (e) {} });
+      r.pay.pending = rows("Payments").filter(function (x) { return x.project_id === p.id && (x.status === "processing" || x.status === "wire_sent"); }).map(function (x) { return x.invoice_id; });
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* ============ Invite = grow (Jesús, 15-dic, #576: «Acepto el #576, hazlo») ============
+   1) Subs: the office asks a sub for a price on a scope. The sub gets a link (no login, no account) to send the price, the days
+      it takes, notes and photos. The office sees it in the project's Costs tab and accepts or declines it.
+   2) Everyone outside the team who sees the portal (its pages, its emails, the sub link) sees «Powered by Plasco · Run your jobs
+      like this». It opens a short English sign-up for Plasco's early access; each lead is saved with where it came from (src). */
+TABLES.SubBids = ["id", "project_id", "token", "sub_name", "sub_email", "company", "scope", "due", "status", "amount", "days", "notes", "files", "sent", "created_by", "created_at", "submitted_at", "decided_by", "decided_at"];
+TABLES.PlascoLeads = ["id", "at", "name", "company", "email", "phone", "trade", "zip", "src", "ref"];
+var SUB_ST = ["requested", "submitted", "accepted", "declined", "cancelled"];
+function subByToken(t) {
+  t = String(t || ""); if (!/^[a-f0-9]{32}$/.test(t)) throw new Error("This link isn't valid. Ask Blue Sierra for a new one.");
+  var r = findBy("SubBids", "token", t); if (!r || r.status === "cancelled") throw new Error("This price request was closed. Ask Blue Sierra if you have questions.");
+  return r;
+}
+function subLink(t) { return CONFIG.PORTAL_URL + "#sub=" + t; }
+function subOut(r) {
+  return { id: r.id, sub_name: r.sub_name, sub_email: r.sub_email, company: r.company, scope: r.scope, due: r.due, status: r.status, amount: r.amount === "" ? null : num(r.amount),
+    days: r.days, notes: r.notes, files: parseJson(r.files, []), sent: isTrue(r.sent), created_by: r.created_by, created_at: r.created_at, submitted_at: r.submitted_at,
+    decided_by: r.decided_by, decided_at: r.decided_at, link: subLink(r.token) };
+}
+function subMailHtml(p, r) {
+  return "<p>Hi " + esc(first(r.sub_name)) + ",</p><p>" + esc(CONFIG.COMPANY) + " would like your price for this work on <b>" + esc(p.name) + "</b>" + (p.city ? " (" + esc(p.city) + ")" : "") + ":</p>" +
+    "<blockquote style='margin:12px 0;padding:10px 14px;border-left:3px solid #111;background:#f6f5f2'>" + nl2br(esc(r.scope)) + "</blockquote>" +
+    (r.due ? "<p>We'd like it by <b>" + esc(r.due) + "</b>.</p>" : "") +
+    "<p>Send your price, how many days it takes and any photos from this link. No account or password needed.</p>" +
+    "<p><a href='" + subLink(r.token) + "' style='display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none'>Send your price</a></p>";
+}
+ACTIONS.subBids = function (me, b) {
+  if (!isStaff(me)) throw new Error("Only the office sees sub prices.");
+  var p = needProject(me, b.projectId);
+  return { bids: rows("SubBids").filter(function (r) { return r.project_id === p.id; }).reverse().map(subOut) };
+};
+ACTIONS.subRequest = function (me, b) {
+  if (!isStaff(me) || me.preview) throw new Error("Only the office asks subs for prices.");
+  var p = needProject(me, b.projectId), email = normEmail(b.email), name = clean(b.name, 120), scope = clean(b.scope, 3000);
+  if (!name) throw new Error("Add the sub's name.");
+  if (!scope) throw new Error("Describe the work you need priced.");
+  if (email && (email.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) throw new Error("That email doesn't look right.");
+  if (b.send && !email) throw new Error("Add the sub's email to send the link, or uncheck “Email the link”.");
+  var due = /^\d{4}-\d{2}-\d{2}$/.test(String(b.due || "")) ? b.due : "";
+  var r = { id: newId("sb"), project_id: p.id, token: Utilities.getUuid().replace(/-/g, ""), sub_name: name, sub_email: email, company: clean(b.company, 120), scope: scope, due: due,
+    status: "requested", sent: b.send ? "yes" : "", created_by: me.name, created_at: now() };
+  insert("SubBids", r);
+  if (b.send) safeMail(function () { sendMail(email, "Price request from " + CONFIG.COMPANY + " · " + p.name, subMailHtml(p, r)); }, "Saved, but the email to " + email + " didn't go out. Copy the link and send it yourself.");
+  return { bid: subOut(r) };
+};
+ACTIONS.subBidSet = function (me, b) {
+  if (!isStaff(me) || me.preview) throw new Error("Only the office decides on sub prices.");
+  var r = findBy("SubBids", "id", b.id); if (!r) throw new Error("That price request isn't there anymore.");
+  needProject(me, r.project_id);
+  var st = String(b.status || ""); if (["accepted", "declined", "cancelled", "submitted", "requested"].indexOf(st) < 0) throw new Error("Pick accept or decline.");
+  if ((st === "accepted" || st === "declined") && r.status !== "submitted" && r.status !== "accepted" && r.status !== "declined") throw new Error("The sub hasn't sent a price yet.");
+  var undo = st === "submitted" || st === "requested";
+  update("SubBids", "id", r.id, { status: undo ? (r.amount === "" ? "requested" : "submitted") : st, decided_by: undo ? "" : me.name, decided_at: undo ? "" : now() });
+  return { bid: subOut(findBy("SubBids", "id", r.id)) };
+};
+PUBLIC.subOpen = function (b) {
+  var r = subByToken(b.t), p = findBy("Projects", "id", r.project_id) || {};
+  return { company: CONFIG.COMPANY, project: p.name || "", city: p.city || "", scope: r.scope, due: r.due, sub_name: r.sub_name, status: r.status,
+    mine: r.amount === "" ? null : { amount: num(r.amount), days: r.days, notes: r.notes, photos: parseJson(r.files, []).length, at: r.submitted_at } };
+};
+PUBLIC.subSubmit = function (b) {
+  var r = subByToken(b.t), p = findBy("Projects", "id", r.project_id);
+  if (!p) throw new Error("This price request was closed. Ask Blue Sierra if you have questions.");
+  if (r.status === "accepted" || r.status === "declined") throw new Error("Blue Sierra already decided on this price. Call the office if something changed.");
+  var cache = CacheService.getScriptCache(), ck = "sub:" + r.token, n = Number(cache.get(ck) || 0);
+  if (n >= 10) throw new Error("Too many tries. Wait an hour, or call Blue Sierra.");
+  cache.put(ck, String(n + 1), 3600);
+  var amount = num(b.amount); if (!(amount > 0) || amount > 10000000) throw new Error("Type your price in dollars.");
+  var photos = Array.isArray(b.photos) ? b.photos : []; if (photos.length > 8) throw new Error("Up to 8 photos.");
+  var files = parseJson(r.files, []);
+  photos.forEach(function (ph, i) { files.push(saveFile(p, ph, "Sub price · " + (r.company || r.sub_name) + " · " + (files.length + 1) + ".jpg", true)); });
+  update("SubBids", "id", r.id, { amount: String(Math.round(amount * 100) / 100), days: clean(b.days, 40), notes: clean(b.notes, 3000), files: JSON.stringify(files.slice(-24)), status: "submitted", submitted_at: now() });
+  notifyJesus(r.sub_email || r.token, "Price from " + (r.company || r.sub_name) + " · " + p.name,
+    "<p><b>" + esc(r.company || r.sub_name) + "</b> sent a price on <b>" + esc(p.name) + "</b>: <b>$" + money(amount) + "</b>" + (b.days ? " · " + esc(clean(b.days, 40)) : "") + "</p>" +
+    "<p style='color:#555'>" + nl2br(esc(r.scope.slice(0, 600))) + "</p>" + (b.notes ? "<p>" + nl2br(esc(clean(b.notes, 1500))) + "</p>" : "") + button("See it in Costs", deep(p.id, "costs")));
+  return { done: true };
+};
+PUBLIC.plascoLead = function (b) {
+  if (b.website) return { done: true };                                                   // a bot filled the hidden field
+  var email = normEmail(b.email), name = clean(b.name, 120);
+  if (!name) throw new Error("Add your name.");
+  if (!email || email.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("That email doesn't look right.");
+  var cache = CacheService.getScriptCache(), n = Number(cache.get("leads:h") || 0);
+  if (n >= 40) throw new Error("Too many sign-ups right now. Try again in an hour.");
+  cache.put("leads:h", String(n + 1), 3600);
+  if (rows("PlascoLeads").some(function (x) { return x.email === email; })) return { done: true, again: true };
+  var lead = { id: newId("pl"), at: now(), name: name, company: clean(b.company, 120), email: email, phone: clean(b.phone, 40), trade: clean(b.trade, 60), zip: clean(b.zip, 10),
+    src: clean(b.src, 40).replace(/[^\w-]/g, "") || "portal", ref: clean(b.ref, 60) };
+  insert("PlascoLeads", lead);
+  notifyJesus(email, "New Plasco sign-up from the portal · " + (lead.company || name),
+    "<p><b>" + esc(name) + "</b>" + (lead.company ? " · " + esc(lead.company) : "") + "<br>" + esc(email) + (lead.phone ? " · " + esc(lead.phone) : "") + "<br>" + esc(lead.trade || "trade not given") + (lead.zip ? " · ZIP " + esc(lead.zip) : "") + "</p>" +
+    "<p style='color:#555'>Came from: " + esc(lead.src) + ". Saved in the portal sheet, tab PlascoLeads.</p>");
+  return { done: true };
+};
