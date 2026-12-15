@@ -3650,7 +3650,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261215154635";
+  var BUILD = "20261215154815";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7401,6 +7401,14 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-15a", fecha: "Dec 15", puntos: [
+      "<b>Hours: fix any shift, even next to a long one.</b> An old shift that ran past 24 h (a forgotten check-out) no longer blocks changing the place or the times of other shifts. You can also fix the long shift itself: put its real check-out. Only a change that makes a problem worse is stopped.",
+      "<b>New look for everyone.</b> Same screens and buttons, cleaner design, dark mode on the phone.",
+      "<b>Field note:</b> in a project's Updates, talk or type what happened on site (English or Spanish). The portal writes a clean English update and, if you mention extra work, drafts the change order for you to review.",
+      "<b>Job costs:</b> set a budget per line or import it from the estimate, and snap a photo of a receipt in «Log a cost»: it fills the amount, vendor and date.",
+      "<b>Payment schedule:</b> deposit and milestones for each project; each one becomes an invoice when you send it.",
+      "<b>Prices from subs:</b> under Costs, send a sub a link to send their price, days and photos without an account. You accept or decline it there."
+    ] },
     { id: "2026-12-12a", fecha: "Dec 12", puntos: [
       "<b>Active / Inactive employees:</b> in Hours → Settings, «⏸ Set inactive» next to «✏️ Name». Someone who left no longer shows on the current Hours dashboard and can't clock in; the weeks they worked stay in the history. «▶ Set active» brings them back.",
       "<b>Architects who can write</b> (like Tom on Derynck) can now post updates for Blue Sierra and, if they choose, the client. The client never gets an email from them."
