@@ -3652,7 +3652,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261216081500";
+  var BUILD = "20261216103000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6817,6 +6817,9 @@
   function ttKey() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
   function ttQKey() { return "bsp_ttq_" + (S.me && S.me.key); }
   function ttQ(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(ttQKey()) || "[]"); localStorage.setItem(ttQKey(), JSON.stringify(v)); } catch (e) { return v === undefined ? (S.ttMemQ || []) : (S.ttMemQ = v); } }
+  /* 16-dic (audit): «The portal is busy» at 7 am used to undo the tap; a passing problem now keeps it on the phone and sends it later.
+     Only passing problems: a real «no» from the server (wrong action, clock off) still shows its reason. */
+  function ttPassing(e) { return e instanceof TypeError || /fetch|network|offline|didn't answer|can't reach|busy|ocupad|took too long|tard[oó] demasiado|timeout|timed out/i.test((e && e.message) || ""); }
   function ttCacheName() { return ttCrewUI() ? "ttc" : "tt"; }
   function ttSaveState() { if (S.tt && !S.viewAs) cacheSet(ttCacheName(), S.tt); }   // after each tap, so the next opening starts from the right button
   function ttLoad() {
@@ -6890,7 +6893,7 @@
       if (declared) await ttDeclare(r.event.id, declared, kind);
       if (job && job.ref_id) try { localStorage.setItem("bsp_tt_last_" + S.me.key, job.ref_type + "|" + job.ref_id); } catch (x) {}
     } catch (e) {
-      if (e instanceof TypeError || /fetch|network|offline/i.test(e.message)) {
+      if (ttPassing(e)) {
         ev.offline = true; var q = ttQ(); q.push(ev); ttQ(q); S.ttSync = { st: "pending", n: q.length };
         ttLocalApply(kind, job, ev, "queued");
         ttSaveState();                                                                     // saved without signal: the next opening shows it too
@@ -6922,7 +6925,7 @@
         if (r.summary) { if (ttSimple()) S.ttLast = { at: r.event.at, min: r.state.today_min, shift: r.summary.id, ask: !!r.summary.ask_meal }; else S.modal = { type: "lsxTtSum", s: r.summary }; }
         if (job && job.ref_id) try { localStorage.setItem("bsp_tt_last_" + S.me.key, job.ref_type + "|" + job.ref_id); } catch (x) {}
       } catch (e) {
-        if (e instanceof TypeError || /fetch|network|offline|didn't answer|can't reach/i.test(e.message)) {   // no signal or Google not answering: kept on the phone, sent later
+        if (ttPassing(e)) {   // no signal, Google not answering or busy: kept on the phone, sent later
           ev.offline = true; var q = ttQ(); q.push(ev); ttQ(q); S.ttSync = { st: "pending", n: q.length };
           if (S.tt && S.tt.presence && S.tt.presence.status === "sending") S.tt.presence = { status: "queued" }; ttSaveState();
         } else { S.tt = before; S.ttLast = prevLast; ttSaveState(); S.ttSync = { st: "err", msg: e.message }; }   // the server said no: back, with the reason
