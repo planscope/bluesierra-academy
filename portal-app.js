@@ -3421,6 +3421,7 @@
     return '<aside class="side sk-rail' + (skWide() ? " wide" : "") + '" data-lenis-prevent>' + skPlaces().map(it).join("") +
       (staff() ? it({ t: "More", ic: "more", a: 'data-a="skMore"', on: skMoreOn() || S.skMore }) : "") +
       '<div class="sk-rail-end">' + (news ? it({ t: "What's new", ic: "news", a: 'data-a="skNews"' }).replace('</span><span class="sk-rl">', '<i class="sk-ndot"></i></span><span class="sk-rl">') : "") +
+      it({ t: "Send feedback", ic: "flag", a: 'data-a="helpOpen"' }) +   /* 15-dic (Jesús: «da la opción de feedback»): the old floating Feedback tab is hidden in this look; here it's one click */
       it({ t: skWide() ? "Collapse" : "Expand", ic: "sidebar", a: 'data-a="skWide"' }) + "</div></aside>";
   }
   /* The bar: the mark · where you are (only inside a job) · search, the mic, you. Nothing else. */
@@ -3450,6 +3451,7 @@
   function skMore() {
     var v = S.pid ? "" : skEffView(), it = [], row = function (a, ic, t, on, cls, n) { return '<button class="' + (on ? "on " : "") + (cls || "") + '" ' + a + ">" + skIco(ic) + "<span>" + esc(t) + "</span>" + (n ? skNum(n) : "") + "</button>"; };
     if (staff()) {
+      it.push(row('data-a="helpOpen"', "flag", "Send feedback (with a screenshot)"));   // first on the phone too
       it.push(row('data-a="homeView" data-v="activity"', "pulse", "Activity", v === "activity"));
       [["ls", "Maintenance", "wrench"], ["gr", "Growth", "trend"], ["ox", "Outreach", "send"], ["team", "Team", "users"]].forEach(function (x) { if (S.viewAs && (x[0] === "gr" || x[0] === "ox")) return; it.push(row('data-a="homeView" data-v="' + x[0] + '"', x[2], x[1], v === x[0])); });
       it.push(row('data-a="chatDock"', "chat", "Messages, all jobs"));
@@ -3460,7 +3462,7 @@
     }
     var th = skTheme();
     it.push('<div class="sk-theme"><span>' + skIco("moon") + "Appearance</span><div class=\"sk-seg\">" + [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(function (o) { return '<button data-a="skTheme" data-v="' + o[0] + '" class="' + (th === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>");
-    it.push(row('data-a="modal" data-m="profile"', "user", "Profile and settings"), row('data-a="tour"', "help", "Take the tour"), row('data-a="helpOpen"', "flag", "Send feedback"), row('data-a="logout"', "out", "Log out"));
+    it.push(row('data-a="modal" data-m="profile"', "user", "Profile and settings"), row('data-a="tour"', "help", "Take the tour"), staff() ? "" : row('data-a="helpOpen"', "flag", "Send feedback"), row('data-a="logout"', "out", "Log out"));
     return '<div class="sk-more-bg" data-a="skMore"></div><div class="sk-more' + (S.skMoreTop ? " top" : "") + '" role="menu"><div class="sk-more-h"><span class="sk-ini sk-round">' + esc(skIni(S.me.name)) + "</span><div><b>" + esc(S.me.name) + "</b><small>" + esc(staff() ? (S.me.admin ? "Admin" : "Team") : crew() ? "Field crew" : roleName(S.me.role)) + "</small></div></div>" + it.join("") +
       '<div class="sk-more-pow">' + skPowered() + "</div></div>";
   }
@@ -3650,7 +3652,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261215154815";
+  var BUILD = "20261216081500";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6759,7 +6761,7 @@
       since: "desde", my: "Mis horas", fix: "Solicitar corrección", what: "¿Qué se registra?", saved: "Guardado", pending: "Pendiente de enviar", err: "No se guardó", retry: "Reintentar", locating: "Obteniendo ubicación…", saving: "Guardando…",
       pick: "¿En qué vas a trabajar?", route: "Tu ruta de hoy", acts: "Otra actividad", other: "Otro proyecto o propiedad", a_work: "Trabajo", a_load: "Carga / preparación en el yard", a_travel: "Traslado entre trabajos", a_materials: "Compra de materiales", a_disposal: "Basura / disposición", a_office: "Trabajo de oficina", a_unassigned: "Sin asignar (lo eliges después)", rest_seg: "Descanso pagado",
       today: "Hoy", total: "Pagado", mealt: "Comida", week: "Semana", confirm: "Mis horas están bien", mismatch: "Algo no cuadra", confirmed: "Confirmaste esta semana", discrep: "Dijiste que algo no cuadra", open: "Abierta: falta la salida",
-      corr: "Correcciones", c_pending: "En revisión", c_needs_info: "Te pidieron detalles", c_approved: "Aprobada", c_rejected: "Rechazada", c_withdrawn: "Retirada", approved_c: "Corrección aprobada", answer: "Responder", withdraw: "Retirar", question: "Cuestionar decisión",
+      corr: "Correcciones", c_pending: "En revisión", c_needs_info: "Te pidieron detalles", c_approved: "Aprobada", c_rejected: "Rechazada", c_withdrawn: "Retirada", c_applied: "Ya aplicada", approved_c: "Corrección aprobada", answer: "Responder", withdraw: "Retirar", question: "Cuestionar decisión",
       l_inside: "en el lugar", l_outside: "lejos del lugar", l_unknown: "ubicación no concluyente", l_none: "", l_nozone: "", loc_off: "sin ubicación", offline: "sin señal (hora del teléfono)", declared: "ubicación declarada",
       sumT: "Salida guardada", sumQ: "¿Falta registrar algo del día?", allgood: "Todo bien", items: "Pendientes de revisar", noitems: "Nada pendiente.", est: "Estimado, no es pago neto",
       r_missed_in: "Olvidé marcar entrada", r_no_signal: "No pude checar (sin señal)", r_no_location: "No pude checar (sin ubicación)", r_forgot_out: "Salida de un turno que quedó abierto", r_missed_out: "Olvidé marcar salida", r_wrong_job: "Trabajo equivocado", r_meal: "Comida no registrada", r_tech: "Problema técnico", r_other: "Otro", r_declared: "Hora indicada al marcar", explain: "¿Qué pasó?", place: "¿Dónde estabas? (opcional, queda como ubicación declarada)", send: "Enviar solicitud",
@@ -6782,7 +6784,7 @@
       since: "since", my: "My hours", fix: "Request a correction", what: "What gets recorded?", saved: "Saved", pending: "Waiting to send", err: "Not saved", retry: "Retry", locating: "Getting location…", saving: "Saving…",
       pick: "What are you working on?", route: "Today's route", acts: "Other activity", other: "Another project or property", a_work: "Job work", a_load: "Loading / yard prep", a_travel: "Travel between jobs", a_materials: "Buying materials", a_disposal: "Dump / disposal", a_office: "Office work", a_unassigned: "Not assigned (pick later)", rest_seg: "Paid rest",
       today: "Today", total: "Paid", mealt: "Meal", week: "Week", confirm: "My hours are right", mismatch: "Something's off", confirmed: "You confirmed this week", discrep: "You said something's off", open: "Open: check-out missing",
-      corr: "Corrections", c_pending: "In review", c_needs_info: "Details requested", c_approved: "Approved", c_rejected: "Rejected", c_withdrawn: "Withdrawn", approved_c: "Approved correction", answer: "Answer", withdraw: "Withdraw", question: "Question the decision",
+      corr: "Corrections", c_pending: "In review", c_needs_info: "Details requested", c_approved: "Approved", c_rejected: "Rejected", c_withdrawn: "Withdrawn", c_applied: "Already applied", approved_c: "Approved correction", answer: "Answer", withdraw: "Withdraw", question: "Question the decision",
       l_inside: "at the place", l_outside: "away from the place", l_unknown: "location inconclusive", l_none: "", l_nozone: "", loc_off: "no location", offline: "no signal (phone's clock)", declared: "declared location",
       sumT: "Check-out saved", sumQ: "Anything missing from today?", allgood: "All good", items: "To review", noitems: "Nothing to review.", est: "Estimate, not net pay",
       r_missed_in: "Forgot to check in", r_no_signal: "Couldn't clock (no signal)", r_no_location: "Couldn't clock (no location)", r_forgot_out: "Check-out of a shift left open", r_missed_out: "Forgot to check out", r_wrong_job: "Wrong job", r_meal: "Meal not recorded", r_tech: "Technical problem", r_other: "Other", r_declared: "Time given when clocking", explain: "What happened?", place: "Where were you? (optional, saved as a declared location)", send: "Send request",
@@ -7401,6 +7403,10 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-15b", fecha: "Dec 15 (evening)", puntos: [
+      "<b>Corrections to decide, shorter:</b> «The record now» shows each shift on one line (day, time → time, place, hours). Tap «details ▸» to see every check-in and location.",
+      "<b>Send feedback</b> is back in plain sight: the flag at the bottom of the left bar (on the phone, first in «More»). Same window as before, with the screenshot."
+    ] },
     { id: "2026-12-15a", fecha: "Dec 15", puntos: [
       "<b>Hours: fix any shift, even next to a long one.</b> An old shift that ran past 24 h (a forgotten check-out) no longer blocks changing the place or the times of other shifts. You can also fix the long shift itself: put its real check-out. Only a change that makes a problem worse is stopped.",
       "<b>New look for everyone.</b> Same screens and buttons, cleaner design, dark mode on the phone.",
@@ -7595,6 +7601,12 @@
     return out.join("");
   }
   function ttAddrLine(e) { return e && e.addr && !ttCrewUI() ? '<small class="tt-addr-l">📍 ' + (ttL() === "es" ? "Cerca de " : "Near ") + esc(e.addr) + (e.acc ? " (±" + Math.round(e.acc) + " m)" : "") + "</small>" : ""; }
+  /* #599 (Sareli, 15-dic): in «Corrections to decide» each shift is one line (day · time → time · place · hours); «details ▸» opens the rest. */
+  function ttShiftLine(s) {
+    var places = []; (s.segs || []).forEach(function (g) { if (g.kind !== "rest") { var n = g.ref_name || "No jobsite"; if (places.indexOf(n) < 0) places.push(n); } });
+    return '<details class="tt-sl"><summary><span class="tt-sl-d">' + ttDayName(s.day) + '</span> <b>' + (s.start ? ttHm(s.start) : "?") + " → " + (s.end ? ttHm(s.end) : '<span class="bad-t">' + tx("open") + "</span>") + "</b>" +
+      (places.length ? ' <span class="muted">· ' + esc(places.join(", ")) + "</span>" : "") + ' <span class="tt-sl-h">' + (s.voided ? "Voided" : ttDur(s.paid_min)) + '</span> <span class="tt-sl-m small muted">details ▸</span></summary>' + ttShiftHtml(s, false) + "</details>";
+  }
   function ttShiftHtml(s, rev) {
     var evs = s.events.filter(function (e) { return e.kind !== "in" && e.kind !== "out"; }), first = s.events.filter(function (e) { return e.kind === "in"; })[0], last = s.events.filter(function (e) { return e.kind === "out"; })[0];
     return '<div class="tt-shift' + (s.open ? " open" : "") + (s.voided ? " void" : "") + '"><div class="tt-sh-h"><b>' + ttHm(s.start) + " → " + (s.end ? ttHm(s.end) : '<span class="bad-t">' + tx("open") + "</span>") + "</b><span>" + (s.voided ? "Voided" : ttDur(s.paid_min)) + "</span></div>" +
@@ -7786,7 +7798,7 @@
     var cors = r.corrections.length ? '<h3 class="tt-h3">Corrections to decide</h3>' + r.corrections.map(function (k, i) {
       var ch = k.changes.map(function (c) { return "<li>" + esc(c.op === "add" ? "Add " + c.kind + " at " + c.at_local : c.op === "move" ? "Change " + (c.orig_kind ? TTX.en[c.orig_kind] + " " + ttHm(c.orig_at) : "the record") + " → " + c.at_local.slice(11) + (c.orig_local && c.orig_local.slice(0, 10) !== c.at_local.slice(0, 10) ? " on " + c.at_local.slice(0, 10) : "") : c.op === "retag" ? "Change the job" + (c.orig_job ? " from " + ttJobName(c.orig_job) : "") + " to " + ttJobName(c.job) : c.op + " the shift") + (c.job && c.op === "add" ? " · " + esc(ttJobName(c.job)) : "") + "</li>"; }).join("");
       return '<div class="card tt-dec"><div class="tt-dec-h"><b>' + esc(k.name) + "</b> · " + esc(k.date) + " · " + esc(TTX.en["r_" + k.reason] || "Office correction") + ' <span class="pill' + (k.delta_min > 0 ? " gold" : "") + '">' + (k.delta_min >= 0 ? "+" : "−") + ttDur(Math.abs(k.delta_min)) + "</span>" + (k.after_close ? ' <span class="pill bad">closed week</span>' : "") + (k.status === "needs_info" ? ' <span class="pill">waiting on their answer</span>' : "") + "</div>" +
-        '<div class="tt-side"><div><div class="eyebrow">The record now</div>' + (k.near.length ? k.near.map(function (s) { return "<small>" + ttDayName(s.day) + "</small>" + ttShiftHtml(s, false); }).join("") : '<p class="muted small">No shifts that day.</p>') + (k.assigned.length ? '<p class="small">Assigned that day: ' + k.assigned.map(function (a) { return esc(a.name) + " (" + esc(a.status) + ")"; }).join(", ") + "</p>" : "") + "</div>" +
+        '<div class="tt-side"><div><div class="eyebrow">The record now</div>' + (k.near.length ? k.near.map(ttShiftLine).join("") : '<p class="muted small">No shifts that day.</p>') + (k.assigned.length ? '<p class="small">Assigned that day: ' + k.assigned.map(function (a) { return esc(a.name) + " (" + esc(a.status) + ")"; }).join(", ") + "</p>" : "") + "</div>" +
         '<div><div class="eyebrow">What they ask</div><ul class="small">' + ch + "</ul><p>“" + esc(k.explain) + "”</p>" + (k.declared_place ? '<p class="small">Declared location: ' + esc(k.declared_place) + "</p>" : "") + '<p class="muted small">Requested by ' + esc(k.requested_by) + " · " + esc(String(k.requested_at).slice(0, 16).replace("T", " ")) + " UTC</p>" +
         k.history.slice(1).map(function (h) { return '<p class="small muted">' + esc(h.what) + (h.note ? ": “" + esc(h.note) + "”" : "") + "</p>"; }).join("") + "</div></div>" +
         (k.can_decide ? '<div class="tt-dec-a"><input class="tt-note" data-i="' + i + '" placeholder="Note (required to reject or ask)"><button class="btn" data-a="ttDecide" data-i="' + i + '" data-d="approve">Approve</button><button class="btn ghost" data-a="ttDecide" data-i="' + i + '" data-d="ask">Ask</button><button class="btn ghost" data-a="ttDecide" data-i="' + i + '" data-d="reject">Reject</button></div>' : '<p class="muted small">Another reviewer has to decide this one' + (k.after_close ? " (closed week: accounting)" : "") + ".</p>") + "</div>";

@@ -840,3 +840,17 @@ body:has(.modal-bg) .sk-tabbar { display: none !important; }
 #bs-portal[data-skin=plasco] .sk-cta:hover,#bs-portal[data-skin=plasco] a.sk-pow:hover{color:var(--ink)}
 #bs-portal[data-skin=plasco] .sk-foot-in .sk-cta{color:inherit;opacity:.85}
 #bs-portal[data-skin=plasco] .login.grow .login-side h1{font-size:clamp(28px,4vw,40px)}
+
+/* #599: one line per shift in «Corrections to decide» */
+#bs-portal .tt-sl{border-top:1px solid var(--line);padding:6px 0}
+#bs-portal .tt-sl:first-of-type{border-top:0}
+#bs-portal .tt-sl>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;font-size:14px}
+#bs-portal .tt-sl>summary::-webkit-details-marker{display:none}
+#bs-portal .tt-sl-d{color:var(--muted);min-width:84px}
+#bs-portal .tt-sl-h{margin-left:auto;font-variant-numeric:tabular-nums}
+#bs-portal .tt-sl[open] .tt-sl-m{visibility:hidden}
+#bs-portal .tt-sl[open]>.tt-shift{margin-top:6px}
+/* Feedback window: it's always a light card, so in dark mode its chips and box keep dark text (they came out white on white) */
+.hp-panel{color-scheme:light}
+.hp-chips .chip{color:#111}
+.hp-chips .chip.on{color:#fff}
