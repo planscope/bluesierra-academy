@@ -623,16 +623,17 @@ var ACTIONS = {
     var important = !!b.important || kind === "question";
     if (dmTo) {
       emailed[dmTo.email] = 1;
-      if (shouldEmail(dmTo.email, p.id, important)) try { if (MailApp.getRemainingDailyQuota() >= CONFIG.MAIL_RESERVE) safeMail(function () { sendMail(dmTo.email, me.name + " sent you a private message · " + p.name, "<p>Hi " + esc(first(dmTo.name)) + ",</p><p><b>" + esc(me.name) + "</b> sent you a private message on " + esc(p.name) + ". Only the two of you can see it.</p><blockquote style='border-left:3px solid #ddd;margin:0;padding-left:12px;color:#333'>" + nl2br(esc(text)) + "</blockquote>" + button("Open the portal", deep(p.id, "messages", channel))); }, ""); } catch (e) {}
+      if (shouldEmail(dmTo.email, p.id, important)) try { if (MailApp.getRemainingDailyQuota() >= CONFIG.MAIL_RESERVE) safeMail(function () { sendMail(dmTo.email, me.name + " sent you a private message · " + p.name, mailHead(p.name, me.name + " sent you a private message") + mailChat(me.name, "", text, "") + "<p style='" + MAIL_FONT + "margin:0 0 16px;font-size:13px;color:#8C877F'>Only the two of you can see it.</p>" + button("Open the conversation", deep(p.id, "messages", channel)) + mailWhere(false)); }, ""); } catch (e) {}
     } else if (isStaff(me) && (channel === "client" || channel === "architect")) {
       // Client channel: the client and the architect. Architect channel: only the architect. Replies by email come back into the same place.
       var who = membersOf(p).filter(function (x) { return isOutside(x) && (channel === "client" || x.role === "architect") && shouldEmail(x.email, p.id, important); });
       var subj = (kind === "question" ? "Question about " : "Message about ") + p.name + " " + tag(p.id, id);
-      safeMail(function () { who.forEach(function (x) { emailed[x.email] = 1; sendMail(x.email, subj, "<p>Hi " + esc(first(x.name)) + ",</p>" + body +
-        (kind === "question" ? "<p><b>You can answer by replying to this email</b>, or in the portal.</p>" : "<p>You can reply to this email or in the portal.</p>" + (important ? "" : "<p style='color:#888;font-size:13px'>Chat is live in the portal, so we only email when you're away (at most once every few hours per project).</p>")) + button("Open the portal", deep(p.id, "messages", channel))); }); },
+      safeMail(function () { who.forEach(function (x) { emailed[x.email] = 1; sendMail(x.email, subj, mailHead(p.name, kind === "question" ? "Blue Sierra has a question for you" : "New message from Blue Sierra") +
+        mailChat(me.name, channel, text, "") + (files.length ? "<p style='margin:0;font-size:13px;color:#7A766F'>" + files.length + " attachment" + (files.length > 1 ? "s" : "") + " in the portal.</p>" : "") +
+        button(kind === "question" ? "Answer in the portal" : "Open the chat", deep(p.id, "messages", channel)) + mailWhere(true) + (important || kind === "question" ? "" : "<p style='margin:8px 0 0;color:#8C877F;font-size:12px'>Chat is live in the portal, so we only email when you're away (at most once every few hours per project).</p>")); }); },
         "Saved, but the email couldn't be sent.");
     } else if (!isTeam(me) && shouldEmail(CONFIG.NOTIFY_EMAIL, p.id, important)) notifyJesus(me.email, "New message from " + me.name + " · " + p.name, "<p>" + nl2br(esc(text)) + "</p>" + button("Open the portal", deep(p.id, "messages", channel)));
-    if (!dmTo) notifyMentions(p, me, text, channel, emailed, important);
+    if (!dmTo) notifyMentions(p, me, text, channel, emailed, important, id);
     markReadNow(me, p.id, channel, id);
     return { id: id, emailed: Object.keys(emailed).length };
   },
@@ -835,6 +836,17 @@ var ACTIONS = {
   },
 
   /* ---------- Plans: revisions of the drawing set, with what changed sheet by sheet ---------- */
+  /* Jesús only: hand the browser a PDF (or a photo, turned into a PDF) from Blue Sierra's own Drive, so a package already in Drive
+     goes into a project's Files through the normal upload (17-dic, 307 N Clark). Read-only; only files the portal's account owns. */
+  driveFileForPlan: function (me, b) {
+    if (me.role !== "admin") throw new Error("Only Jesús can bring files in from Drive.");
+    var f; try { f = DriveApp.getFileById(String(b.fileId || "")); } catch (e) { throw new Error("That Drive file wasn't found."); }
+    var owner = f.getOwner(); if (!owner || owner.getEmail() !== Session.getEffectiveUser().getEmail()) throw new Error("Only files in Blue Sierra's own Drive.");
+    var mime = f.getMimeType(), blob;
+    if (mime === "application/pdf") blob = f.getBlob(); else if (/^image\/(jpeg|png)$/.test(mime)) blob = f.getBlob().getAs("application/pdf"); else throw new Error("PDFs and photos only.");
+    var bytes = blob.getBytes(); if (bytes.length > 30 * 1024 * 1024) throw new Error("That file is over 30 MB.");
+    return { name: f.getName().replace(/\.(jpe?g|png)$/i, "") + (mime === "application/pdf" ? "" : ".pdf"), mime: "application/pdf", size: bytes.length, data: Utilities.base64Encode(bytes) };
+  },
   planStart: function (me, b) {
     needStaff(me); var p = needProject(me, b.projectId);
     var origin = String(b.origin || ""); if (PLAN_ORIGINS.indexOf(origin) < 0) throw new Error("Uploads only work from the portal page.");
@@ -2373,7 +2385,7 @@ function checkEmailReplies() {
         if (isAutoReply(msg)) return mark("auto-reply");
         if (!verifiedSender(msg, from)) return mark("not verified");
         var person = findPerson(from);
-        if (!person || !isTrue(person.active) || !isOutside(person) || splitIds(person.project_ids).indexOf(p.id) < 0) return mark("not a client on this project");
+        if (!person || !isTrue(person.active) || !(isTeam(person) || (isOutside(person) && splitIds(person.project_ids).indexOf(p.id) > -1))) return mark("not on this project");   // 17-dic: the team's email replies to a mention land in the chat too
         var text = replyText(msg.getPlainBody()); if (!text) return mark("empty");
         var at = Utilities.formatDate(msg.getDate(), CONFIG.TZ, "yyyy-MM-dd HH:mm");
         // Record the import first, so a failed notice can't make the same reply import again.
@@ -2593,13 +2605,13 @@ function purgeOrphans() {
 function membersOf(p) { return rows("People").filter(function (x) { return isTrue(x.active) && (isStaff(x) || splitIds(x.project_ids).indexOf(p.id) > -1); }); }
 function mentions(text, name) { return !!name && String(text || "").toLowerCase().indexOf("@" + String(name).toLowerCase()) > -1; }
 /* "@Full Name" emails that person if they can see the channel (and didn't already get the message by email). */
-function notifyMentions(p, me, text, channel, emailed, important) {
+function notifyMentions(p, me, text, channel, emailed, important, mid) {
   if (String(text).indexOf("@") < 0) return;
   membersOf(p).forEach(function (x) {
     if (x.email === me.email || emailed[x.email] || !mentions(text, x.name) || channelsFor(x).indexOf(channel) < 0) return;
     if (!important && isLive(x.email)) return;                                   // they're in the portal: they see it live
     try { if (MailApp.getRemainingDailyQuota() < CONFIG.MAIL_RESERVE) return; } catch (e) {}
-    safeMail(function () { sendMail(x.email, me.name + " mentioned you · " + p.name + " #" + channel, "<p>Hi " + esc(first(x.name)) + ",</p><p><b>" + esc(me.name) + "</b> mentioned you in <b>#" + channel + "</b> on " + esc(p.name) + ":</p><blockquote style='border-left:3px solid #ddd;margin:0;padding-left:12px;color:#333'>" + nl2br(esc(text)) + "</blockquote>" + button("Open the portal", deep(p.id, "messages", channel))); }, "");
+    safeMail(function () { sendMail(x.email, me.name + " mentioned you · " + p.name + " #" + channel + (mid ? " " + tag(p.id, mid) : ""), mailHead(p.name, me.name + " mentioned you in #" + channel) + mailChat(me.name, channel, text, "") + button("Open the chat", deep(p.id, "messages", channel)) + mailWhere(!!mid)); }, "");
   });
 }
 function saveAttachments(p, list) {
@@ -2749,17 +2761,50 @@ function sendMail(to, subject, html, notice) {
 }
 function sendMailNow(to, subject, html) {
   var from = fromAddress();
-  GmailApp.sendEmail(to, subject, html.replace(/<[^>]+>/g, " "), {
-    from: from || undefined,
-    name: CONFIG.COMPANY,
-    htmlBody: "<div style='font-family:Arial,sans-serif;font-size:15px;color:#111;line-height:1.5;max-width:560px'>" + html +
-      "<p style='color:#999;font-size:12px;margin-top:28px'>" + CONFIG.COMPANY + " · Crafting sites, one space at a time.</p>" +
-      "<p style='color:#999;font-size:12px;margin-top:4px'>Powered by <a href='" + CONFIG.PORTAL_URL + "#plasco&src=email' style='color:#111;font-weight:bold;text-decoration:none'>Plasco</a> · <a href='" + CONFIG.PORTAL_URL + "#plasco&src=email' style='color:#999'>Run your jobs like this</a></p></div>"   // #576: every portal email carries it
-  });
+  GmailApp.sendEmail(to, subject, html.replace(/<[^>]+>/g, " "), { from: from || undefined, name: CONFIG.COMPANY, htmlBody: mailShell(html) });
+}
+/* 17-dic (Jesús): every portal email looks like the portal, comes from the portal (info@, "Blue Sierra Construction"), never from Jesús,
+   says where to answer, and ends with "Powered by Plasco". Tables and inline styles only, so Gmail, Outlook and iPhone Mail draw it the same. */
+var MAIL_FONT = "font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;";
+var MAIL_IMG = "https://planscope.github.io/bluesierra-academy/email/";   // PNG logos: Gmail and Outlook don't show SVG
+function mailShell(html) {
+  var F = MAIL_FONT, plas = CONFIG.PORTAL_URL + "#plasco&src=email";
+  return "<div style='background:#F7F6F1;padding:28px 12px 32px;" + F + "'>" +
+    "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='max-width:600px;margin:0 auto;border-collapse:separate;border-spacing:0'>" +
+    // Blue Sierra on black, like the top of the portal
+    "<tr><td style='background:#10100F;border-radius:18px 18px 0 0;padding:22px 26px 20px'>" +
+      "<a href='" + CONFIG.PORTAL_URL + "' style='text-decoration:none'><img src='" + MAIL_IMG + "bs-logo-white.png' width='150' height='19' alt='Blue Sierra' style='display:block;border:0;width:150px;height:19px'></a></td></tr>" +
+    "<tr><td style='background:#80DFFF;height:3px;line-height:3px;font-size:0'>&nbsp;</td></tr>" +
+    "<tr><td style='background:#FFFFFD;border:1px solid #E8E6DF;border-top:0;border-radius:0 0 18px 18px;padding:28px 26px 26px;" + F + "font-size:15px;line-height:1.55;color:#141413'>" + html + "</td></tr>" +
+    // Powered by Plasco, nothing else
+    "<tr><td align='center' style='padding:22px 0 0'><a href='" + plas + "' style='text-decoration:none;color:#8C877F'>" +
+      "<table role='presentation' cellpadding='0' cellspacing='0' align='center'><tr>" +
+      "<td style='" + F + "font-size:11px;letter-spacing:.14em;color:#8C877F;padding-right:8px;vertical-align:middle'>POWERED BY</td>" +
+      "<td style='vertical-align:middle'><img src='" + MAIL_IMG + "plasco-logo-dark.png' width='74' height='16' alt='Plasco' style='display:block;border:0;width:74px;height:16px'></td></tr></table></a></td></tr>" +   // #576: every portal email carries it
+    "</table></div>";
+}
+/* The top of each email: project, then what happened in one line. */
+function mailHead(project, line) {
+  return "<p style='" + MAIL_FONT + "margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8C877F'>" + esc(project) + "</p>" +
+    "<p style='" + MAIL_FONT + "margin:0;font-size:22px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:#141413'>" + esc(line) + "</p>";
+}
+/* One chat message drawn like the portal: initials, name, channel, and @mentions in gold. */
+function mailChat(name, channel, text, when) {
+  var ini = String(name || "?").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+  var body = nl2br(esc(text)).replace(/(^|[\s(>])@([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ.'-]*(?: [A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ.'-]*)?)/g, "$1<span style='background:#F6E7BF;color:#6B4E00;border-radius:4px;padding:0 3px;font-weight:600'>@$2</span>");
+  return "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin:20px 0 22px;background:#F7F6F1;border-radius:14px'><tr>" +
+    "<td width='46' valign='top' style='padding:16px 0 16px 16px'><div style='" + MAIL_FONT + "width:34px;height:34px;border-radius:17px;background:#10100F;color:#fff;font-size:12px;font-weight:700;line-height:34px;text-align:center'>" + esc(ini) + "</div></td>" +
+    "<td valign='top' style='" + MAIL_FONT + "padding:15px 18px 16px 12px;font-size:15px;line-height:1.55;color:#141413'>" +
+      "<div style='font-size:13px;color:#8C877F;margin-bottom:4px'><b style='color:#141413;font-size:14px'>" + esc(name) + "</b>" + (channel ? " &nbsp;<span style='color:#8C877F'>#" + esc(channel) + "</span>" : "") + (when ? " &nbsp;·&nbsp; " + esc(when) : "") + "</div>" +
+      body + "</td></tr></table>";
+}
+/* The line under every button: where to answer, said plainly. */
+function mailWhere(byEmail) {
+  return "<p style='" + MAIL_FONT + "margin:16px 0 0;font-size:13px;color:#8C877F'>" + (byEmail ? "Or just reply to this email. It goes straight into the chat." : "Answer in the portal so the whole project sees it.") + "</p>";
 }
 /* Email buttons open the portal right where the thing is: a chat, a private conversation, an invoice, an update. */
 function deep(pid, tab, ch) { return "#p=" + encodeURIComponent(pid) + (tab ? "&t=" + tab : "") + (ch ? "&c=" + encodeURIComponent(ch) : ""); }
-function button(label, hash) { return "<p><a href='" + CONFIG.PORTAL_URL + (hash || "") + "' style='display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none'>" + esc(label) + "</a></p>"; }
+function button(label, hash) { return "<table role='presentation' cellpadding='0' cellspacing='0' style='margin:4px 0 0'><tr><td style='background:#80DFFF;border-radius:999px'><a href='" + CONFIG.PORTAL_URL + (hash || "") + "' style='" + MAIL_FONT + "display:inline-block;color:#10100F;padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px'>" + esc(label) + " &rarr;</a></td></tr></table>"; }
 function tag(pid, mid) { return "[" + CONFIG.TAG + "-" + pid + "-" + mid + "]"; }
 
 /* ============================ tiny sheet "database" ============================ */
