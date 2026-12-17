@@ -14,7 +14,7 @@
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
   /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
   var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
-  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq4"; document.head.appendChild(skl); } }
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq5"; document.head.appendChild(skl); } }
   /* 17-dic (Jesús «Acepto», #632, after a 7-person panel): «toques» over the Plasco look — the job's latest photo as its cover, calmer cards, state-only colors.
      ?tq=off turns them off on that device; ?tq=on brings them back. */
   var TQ = !!SKIN && (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("tq"); if (q === "on") localStorage.removeItem("bsp-tq"); else if (q === "off") localStorage.setItem("bsp-tq", "off"); v = localStorage.getItem("bsp-tq") || ""; } catch (e) {} return v !== "off"; })();
@@ -706,12 +706,17 @@
     if (crew()) return [];
     return S.data.checklist.filter(function (c) { return !isDone(c.done) && (c.mine || (asClient() && c.owner === "client" && !(c.assignees || []).length)); });   // to-dos assigned to me, and the client's own
   }
+  /* 17-dic (swarm): the number box started empty; suggest the next one after the highest INV-#### on this project. */
+  function nextInvNo() {
+    var best = null; ((S.data && S.data.invoices) || []).forEach(function (x) { var mt = String(x.number || "").match(/^(.*?)(\d+)\s*$/); if (mt && (!best || +mt[2] > best.n)) best = { p: mt[1], n: +mt[2], w: mt[2].length }; });
+    return best ? best.p + String(best.n + 1).padStart(best.w, "0") : "";
+  }
   function visibleInvoices() { return S.data.invoices.filter(function (i) { return staff() || (i.status !== "draft" && i.status !== "void"); }); }
 
   function renderProject() {
     var d = S.data, p = d.project, oq = openQuestions().length, todo = clientTodo().length;
     var idx = PHASES.indexOf(p.phase);
-    var tabs = [["overview", "Overview", 0], ["schedule", "Schedule", 0], ["updates", "Updates", 0], ["photos", "Photos", 0], ["messages", "Chat", (function () { var n = 0; myChannels().forEach(function (c) { n += unreadIn(c); }); return n || oq; })()], ["invoices", S.data && S.data.contract && S.data.contract.lines && S.data.contract.lines.length ? "Contract & billing" : "Invoices", 0], ["checklist", "Checklist", staff() ? 0 : todo]];
+    var tabs = [["overview", "Overview", 0], ["schedule", "Schedule", 0], ["updates", "Updates", 0], ["photos", "Photos", 0], ["messages", "Chat", (function () { var n = 0; myChannels().forEach(function (c) { n += unreadIn(c); }); return n || (staff() || asClient() ? oq : 0); })()], ["invoices", S.data && S.data.contract && S.data.contract.lines && S.data.contract.lines.length ? "Contract & billing" : "Invoices", 0], ["checklist", "Checklist", staff() ? 0 : todo]];
     if (team() || (d.plans || []).length) tabs.splice(2, 0, ["plans", "Plans", (d.plans || []).filter(function (x) { return x.status === "ready"; }).length ? 0 : 0]);
     if (((crew() && !d.billing) || d.billing === false) && !d.contract_view) tabs = tabs.filter(function (t) { return t[0] !== "invoices"; });
     else if (!d.billing) tabs = tabs.map(function (t) { return t[0] === "invoices" ? ["invoices", "Contract", 0] : t; });
@@ -720,6 +725,7 @@
     if (team() || (d.contacts || []).length) tabs.push(["contacts", "Contacts", 0]);
     if (staff()) tabs.push(["people", "People", 0]);
     var body = { overview: tabOverview, plans: tabPlans, schedule: tabSchedule, updates: tabUpdates, photos: tabPhotos, messages: tabMessages, invoices: tabInvoices, checklist: tabChecklist, costs: (staff() || (crew() && !S.me.labor)) ? tabCosts : tabOverview, money: S.me.money && !S.viewAs ? tabMoney : tabOverview, people: staff() ? tabPeople : tabOverview, contacts: tabContacts }[S.tab] || tabOverview;
+    if (S.tab === "invoices" && !tabs.some(function (t) { return t[0] === "invoices"; })) body = tabOverview;   // 17-dic (swarm): no billing tab = no "$0.00, no invoices" page
     if (SKIN) return skProject(p, idx, tabs, body);
     return (staff() || (S.projects || []).length > 1 ? '<button class="crumb link" data-a="home">← All projects</button>' : "") +
       '<section class="phead' + (p.lat != null ? " has-map" : "") + '" style="' + (p.lat != null ? "" : bg(p.cover)) + '">' + mapHtml(p) + todayHtml(p) + '<div class="phead-flex"><div><div class="eyebrow">' + esc([p.city, p.phase].filter(Boolean).join(" · ")) + "</div><h1>" + esc(p.name) + "</h1>" +
@@ -995,7 +1001,7 @@
     if (S.me && S.me.viewOnly && !S.viewAs) return '<div class="card muted small" style="padding:12px 14px">👁 You have view-only access to this project. Blue Sierra will keep you posted here.</div>';
     var key = root ? "th:" + root : "main", pend = (S.att && S.att[key]) || [];
     var ph = root ? "Reply in thread…" : isDm(ch) ? "Private message to " + dmWith(ch).name + " (only the two of you see this)" : !staff() ? (ch === "architect" ? "Message Blue Sierra (the client doesn't see this)" : "Message Blue Sierra") : ch === "team" ? "Message the team (only Blue Sierra sees this)" : ch === "crew" ? "Message the crew (the client and architect don't see this)" : ch === "architect" ? "Message the architect" : "Message the client and architect";
-    return '<form class="card composer" data-form="chat" data-ch="' + ch + '"' + (root ? ' data-root="' + esc(root) + '"' : "") + '><div class="mention-wrap"><div class="m-back" aria-hidden="true"></div><textarea name="text" data-chat placeholder="' + esc(ph) + '"></textarea></div>' +
+    return '<form class="card composer" data-form="chat" data-ch="' + ch + '"' + (root ? ' data-root="' + esc(root) + '"' : "") + '><div class="mention-wrap"><div class="m-back" aria-hidden="true"></div><textarea name="text" data-chat data-k="' + esc(ch + "|" + (root || "")) + '" placeholder="' + esc(ph) + '"></textarea></div>' +
       (pend.length ? '<div class="att-list">' + pend.map(function (f, i) { return '<span class="att">' + (f.mime === "application/pdf" ? "PDF · " : "") + esc(f.name) + '<button type="button" data-a="unatt" data-k="' + key + '" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join("") + "</div>" : "") +
       '<div class="actions" style="justify-content:space-between;align-items:center"><div class="c-left"><label class="btn ghost sm attach">Attach<input type="file" data-att="' + key + '" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden></label>' +
       (staff() && ch === "client" && !root && !isDm(ch) ? '<label class="check-line small"><input type="checkbox" name="question"> Ask as a question</label>' : "") +
@@ -1083,10 +1089,15 @@
     if (DOCK) dockPaint(true);
   }
   /* Who can be called from this channel: everyone who can read it, except you. */
+  /* Who can see a channel: same rule as the server's channelsFor. #crew = office + crew, #team = office only,
+     #architect = office + architect, #client = everyone but the crew, a DM = that one person. */
+  function chanSees(ch, mb) {
+    return isDm(ch) ? mb.key === dmWith(ch).key : ch === "crew" ? ["admin", "staff", "crew"].indexOf(mb.role) > -1 : ch === "team" ? ["admin", "staff"].indexOf(mb.role) > -1 : ch === "architect" ? ["admin", "staff", "architect"].indexOf(mb.role) > -1 : mb.role !== "crew";
+  }
   function callable(ch) {
     return ((S.data && S.data.members) || []).filter(function (mb) {
       if (!mb.key || mb.key === S.me.key) return false;
-      return isDm(ch) ? mb.key === dmWith(ch).key : ch === "team" ? ["admin", "staff", "crew"].indexOf(mb.role) > -1 : ch === "architect" ? ["admin", "staff", "architect"].indexOf(mb.role) > -1 : mb.role !== "crew";
+      return chanSees(ch, mb);   // 17-dic: Call in #crew rang the client and architect and left the crew out
     });
   }
   /* Open the call window right away (browsers only allow pop-ups straight from a click), then point it at the Meet link. */
@@ -1151,7 +1162,7 @@
     var who = ((S.data && S.data.members) || []).filter(function (mb) {
       /* 17-dic (Jesús: «podría yo hacerle tag a Demetrio y a Juan»): #crew listed the client and the architect and left the crew out.
          Same rule as the server's channelsFor: #crew = office + crew, #team = office only, #architect = office + architect, #client = everyone but crew. */
-      var ok = isDm(ch) ? mb.key === dmWith(ch).key : ch === "crew" ? ["admin", "staff", "crew"].indexOf(mb.role) > -1 : ch === "team" ? ["admin", "staff"].indexOf(mb.role) > -1 : ch === "architect" ? ["admin", "staff", "architect"].indexOf(mb.role) > -1 : mb.role !== "crew";
+      var ok = chanSees(ch, mb);
       return ok && mb.name && mb.name !== S.me.name && mb.name.toLowerCase().indexOf(q) > -1;
     }).slice(0, 6);
     if (!who.length) return;
@@ -1236,14 +1247,15 @@
       (on.length ? '<span class="faces">' + on.slice(0, 3).map(function (x) { return av(x.name, x.avatar, x.role, "xs", ""); }).join("") + '</span><b>' + on.length + "</b>" : ICON.people) + '<i class="live"></i></button>';
   }
   function hereNow() {
-    var here = ((S.presence && S.presence.people) || []).filter(function (x) { return x.pid === S.pid && x.state !== "offline"; });
-    return '<div class="here-now">' + (here.length ? here.slice(0, 5).map(function (x) { return '<button class="hn" data-a="person" data-k="' + esc(x.key) + '" title="' + esc(x.name + " · " + STATE_TXT[x.state] + (x.tab ? " · on " + (TABN[x.tab] || x.tab) : "")) + '">' + av(x.name, x.avatar, x.role, "sm", x.key) + "</button>"; }).join("") + '<span>here now</span>' : "") + "</div>";
+    var here = ((S.presence && S.presence.people) || []).filter(function (x) { return x.pid === S.pid && x.state !== "offline" && (staff() || x.role !== "crew"); });
+    return '<div class="here-now">' + (here.length ? here.slice(0, 5).map(function (x) { return '<button class="hn" data-a="person" data-k="' + esc(x.key) + '" title="' + esc(x.name + " · " + STATE_TXT[x.state] + (x.tab && staff() ? " · on " + (TABN[x.tab] || x.tab) : "")) + '">' + av(x.name, x.avatar, x.role, "sm", x.key) + "</button>"; }).join("") + '<span>here now</span>' : "") + "</div>";
   }
   function sharedPid(x) { return x.shared.indexOf(S.pid) > -1 ? S.pid : x.shared[0]; }
   function ppList() {
-    var list = ((S.presence && S.presence.people) || []).slice().sort(function (a, b) { var o = { online: 0, busy: 1, away: 2, offline: 3 }; return o[a.state] - o[b.state] || b.last - a.last; });
+    var list = ((S.presence && S.presence.people) || []).filter(function (x) { return staff() || x.role !== "crew"; }).slice().sort(function (a, b) { var o = { online: 0, busy: 1, away: 2, offline: 3 }; return o[a.state] - o[b.state] || b.last - a.last; });
     var row = function (x) {
-      var pid = sharedPid(x), where = x.state !== "offline" && x.project ? (x.pid === S.pid ? "here" : x.project) + (x.tab ? " · " + (TABN[x.tab] || x.tab) : "") : "";
+      /* 17-dic (swarm): clients and architects only reach Blue Sierra privately (same as the Private message picker), and only the office sees which page people are on. */
+      var pid = dmOk(x.role) ? sharedPid(x) : null, where = staff() && x.state !== "offline" && x.project ? (x.pid === S.pid ? "here" : x.project) + (x.tab ? " · " + (TABN[x.tab] || x.tab) : "") : "";
       var st = x.inCall ? "In a call" : STATE_TXT[x.state] + (x.state === "offline" && x.last ? " · " + ago(x.last) : "");
       return '<div class="pp-row s-' + x.state + (S.peopleFocus === x.key ? " focus" : "") + '" id="pp-' + esc(x.key) + '">' + av(x.name, x.avatar, x.role, "", x.key) +
         '<div class="pp-who"><b>' + esc(x.name) + '</b><small><span class="pp-role">' + esc(roleName(x.role)) + "</span> · " + esc(st) + (where ? ' · <span class="pp-where">' + esc(where) + "</span>" : "") + "</small></div>" +
@@ -1334,9 +1346,9 @@
       var n = p.needs || {}, where = (S.projects || []).length > 1 ? p.name : "";
       var add = function (g, x) { x.key = "need:" + (x.ref || g + p.id) + ":" + td; if (!dis[x.key]) groups[g].push(x); };
       (n.invoices || []).forEach(function (i) { if (!staff() || i.overdue) add("pay", { tone: i.overdue ? "red" : "green", text: "Invoice " + i.number + " · " + money(i.amount) + (i.due ? (i.overdue ? " · overdue since " : " · due ") + day(i.due) : ""), ref: "invoice:" + i.id, p: p.id, where: where }); });
-      if (p.openQuestions) add("ask", { tone: "gold", text: staff() ? p.openQuestions + " question" + (p.openQuestions > 1 ? "s" : "") + " waiting on the client" : "Blue Sierra asked you " + (p.openQuestions > 1 ? p.openQuestions + " questions" : "a question"), chat: true, p: p.id, where: where });
-      if (!staff() && !crew()) (n.todos || []).forEach(function (c) { add("todo", { tone: "purple", text: c.item + (c.due ? " · by " + day(c.due) : ""), ref: "check:" + c.id, p: p.id, where: where }); });
-      (n.mine || []).forEach(function (c) { if ((n.todos || []).some(function (t) { return t.id === c.id; }) && !staff() && !crew()) return; add("todo", { tone: "purple", text: c.item + (c.due ? " · by " + day(c.due) : "") + (c.by ? "" : ""), ref: "check:" + c.id, p: p.id, where: where }); });
+      if (p.openQuestions && (staff() || asClient())) add("ask", { tone: "gold", text: staff() ? p.openQuestions + " question" + (p.openQuestions > 1 ? "s" : "") + " waiting on the client" : "Blue Sierra asked you " + (p.openQuestions > 1 ? p.openQuestions + " questions" : "a question"), chat: true, p: p.id, where: where });
+      if (asClient()) (n.todos || []).forEach(function (c) { add("todo", { tone: "purple", text: c.item + (c.due ? " · by " + day(c.due) : ""), ref: "check:" + c.id, p: p.id, where: where }); });
+      (n.mine || []).forEach(function (c) { if ((n.todos || []).some(function (t) { return t.id === c.id; }) && asClient()) return; add("todo", { tone: "purple", text: c.item + (c.due ? " · by " + day(c.due) : "") + (c.by ? "" : ""), ref: "check:" + c.id, p: p.id, where: where }); });
       (n.dates || []).filter(function (x) { return team() || x.owner === "client" || ["decision", "meeting", "payment", "inspection"].indexOf(x.kind) > -1; }).forEach(function (x) {
         add("soon", { tone: "blue", ico: { decision: "🤔", meeting: "🤝", payment: "💵", inspection: "🔎", milestone: "🏁", deadline: "⏰" }[x.kind] || "📅", text: day(x.start) + " · " + x.title, ref: "sched:" + x.id, p: p.id, where: where });
       });
@@ -1957,7 +1969,7 @@
     var base = lines.filter(function (l) { return l.kind === "base"; }), cos = lines.filter(function (l) { return l.kind === "change"; });
     var approved = cos.filter(function (l) { return l.status === "approved"; }), proposed = cos.filter(function (l) { return l.status === "proposed"; });
     var inv = visibleInvoices().filter(function (i) { return i.status !== "draft" && i.status !== "void"; })
-      .sort(function (a, b) { return (a.issued || "") < (b.issued || "") ? -1 : (a.issued || "") > (b.issued || "") ? 1 : String(a.number).localeCompare(String(b.number)); });
+      .sort(function (a, b) { var x = a.issued || "9999", y = b.issued || "9999"; return x < y ? -1 : x > y ? 1 : String(a.number).localeCompare(String(b.number)); });   // 17-dic: undated invoices go last, not first
     var due = function (i) { return i.amount - (i.retainage || 0); };
     var m = { pct: Number(c.retainage_pct || 0), base: base, cos: cos, original: sum(base, function (l) { return l.amount; }), changes: sum(approved, function (l) { return l.amount; }),
       proposed: sum(proposed, function (l) { return l.amount; }), inv: inv, billed: sum(inv, function (i) { return i.amount; }), held: sum(inv, function (i) { return i.retainage || 0; }),
@@ -2692,10 +2704,10 @@
       var made = m.id && i.created_by ? '<p class="inv-by">' + av(i.created_by, i.cby_avatar, "staff", "xs", i.cby_key) + " Created by <b>" + esc(i.created_by) + "</b>" + (i.created_at ? " · " + day(i.created_at) : "") + (i.updated_by && i.updated_at && i.updated_at !== i.created_at ? " · last edited by " + esc(i.updated_by) + " · " + day(i.updated_at) : "") + "</p>"
         : !m.id ? '<p class="inv-by">' + av(S.me.name, S.me.avatar, S.me.role, "xs", S.me.key) + " Created by <b>" + esc(S.me.name) + "</b> · today</p>" : "";
       body = "<h2>" + (m.id ? "Edit invoice" : "New invoice") + "</h2>" + made + '<form class="form" data-form="invoice" data-pct="' + cm2.pct + '" data-auto="' + (auto ? 1 : 0) + '">' +
-        '<div class="row2"><label class="f">Invoice number<input type="text" name="number" required value="' + esc(i.number) + '"></label><label class="f">Description<input type="text" name="title" value="' + esc(i.title) + '" placeholder="e.g. Pay application 2"></label></div>' +
+        '<div class="row2"><label class="f">Invoice number<input type="text" name="number" required value="' + esc(i.number || (m.id ? "" : nextInvNo())) + '"></label><label class="f">Description<input type="text" name="title" value="' + esc(i.title) + '" placeholder="e.g. Pay application 2"></label></div>' +
         (billable.length ? '<fieldset class="lines"><legend>Work billed this period, by contract line</legend>' + billable.map(function (l) {
           var left = l.amount - (cm2.byLine[l.id] || 0) + (cm2.after[i.id] != null && i.lines ? Number(i.lines[l.id] || 0) : 0);
-          return '<label class="lrow"><span>' + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + '<small>Left to bill ' + money(left) + " of " + money(l.amount) + '</small></span><input type="number" step="0.01" name="line:' + esc(l.id) + '" value="' + esc(i.lines && i.lines[l.id] ? i.lines[l.id] : "") + '" placeholder="0.00"></label>';
+          return '<label class="lrow"><span>' + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + '<small>Left to bill ' + money(left) + " of " + money(l.amount) + '</small></span><input type="number" step="0.01" data-left="' + left + '" name="line:' + esc(l.id) + '" value="' + esc(i.lines && i.lines[l.id] ? i.lines[l.id] : "") + '" placeholder="0.00"></label>';
         }).join("") + "</fieldset>" : "") +
         '<div class="row2"><label class="f">Work billed (USD)' + (billable.length ? " · or fill in the lines above" : "") + '<input type="number" name="amount" step="0.01" required value="' + esc(i.amount == null ? "" : i.amount) + '"' + (i.lines && Object.keys(i.lines).length ? " readonly" : "") + "></label>" +
         '<label class="f">Retainage held (USD)' + (cm2.pct ? " · " + cm2.pct + "%" : "") + '<input type="number" name="retainage" step="0.01" value="' + esc(i.retainage || "") + '" placeholder="0.00"></label></div>' +
@@ -3175,13 +3187,23 @@
       e.preventDefault(); e.target.form.requestSubmit();
     }
   });
+  /* 17-dic (swarm): the photo viewer closes when you tap the dark area around the photo, and a swipe goes to the next / previous one. */
+  root.addEventListener("click", function (e) { if (S.lb && e.target.classList && e.target.classList.contains("lightbox")) { S.lb = null; keepScroll(render); } });
+  var lbX = null;
+  root.addEventListener("touchstart", function (e) { lbX = S.lb && e.target.closest && e.target.closest(".lightbox") && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  root.addEventListener("touchend", function (e) {
+    if (!lbX || !S.lb) return; var t = e.changedTouches[0], dx = t.clientX - lbX[0], dy = t.clientY - lbX[1]; lbX = null;
+    var n = lbList().length; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && n > 1) { S.lb.i = (S.lb.i + (dx < 0 ? 1 : -1) + n) % n; keepScroll(render); }
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) { S.lb = null; keepScroll(render); }   // swipe down to close, like Photos
+  }, { passive: true });
   root.addEventListener("scroll", function (e) { if (e.target.matches && e.target.matches("[data-chat]")) { var bk = e.target.parentNode.querySelector(".m-back"); if (bk) bk.scrollTop = e.target.scrollTop; } }, true);
   root.addEventListener("focusout", function (e) { if (e.target.matches && e.target.matches("[data-chat]")) setTimeout(function () { var pp = e.target.parentNode && e.target.parentNode.querySelector(".mention-pop"); if (pp) pp.remove(); }, 150); });
   document.addEventListener("keydown", function (e) {
     if (S.lb && !(S.data && S.data.photos.length)) { S.lb = null; return; }
     if (S.lb && e.key === "ArrowRight") { S.lb.i = (S.lb.i + 1) % lbList().length; keepScroll(render); }
     else if (S.lb && e.key === "ArrowLeft") { S.lb.i = (S.lb.i - 1 + lbList().length) % lbList().length; keepScroll(render); }
-    else if (e.key === "Escape" && (S.lb || S.modal)) { if (S.lb) S.lb = null; else S.modal = null; keepScroll(render); }   // a photo opened from a thread closes back to the thread
+    else if (e.key === "Escape" && (S.lb || S.modal)) { if (S.lb) S.lb = null; else S.modal = null; keepScroll(render); }
+    else if (e.key === "Escape" && (S.peopleOpen || S.bell)) { S.peopleOpen = false; S.bell = false; keepScroll(render); }   // 17-dic (swarm): Escape also closes "Who's around" and the Inbox   // a photo opened from a thread closes back to the thread
   });
 
   root.addEventListener("submit", function (e) {
@@ -3224,7 +3246,7 @@
         await call("postUpdate", { projectId: S.pid, text: v("text"), photos: sentU, notify: !!fd.get("notify"), aud: audU });
         var nCo = 0; if (fnU) { nCo = await fnSaveDrafts(fnU, fd); S.fn = null; }
         S.pending = S.pending.filter(function (x) { return sentU.indexOf(x) < 0; }); f.reset();
-        await refresh(true); toast((!staff() ? "Posted ✓ Blue Sierra will see it" : fd.get("notify") ? "Posted and emailed to the client" : "Posted") + (nCo ? " · " + nCo + " change-order draft" + (nCo > 1 ? "s" : "") + " saved in Contract & billing (only Blue Sierra sees them)" : "")); return;
+        await refresh(true); toast((!staff() ? "Posted ✓ Blue Sierra will see it" : fd.get("notify") && (!fd.getAll("aud").length || fd.getAll("aud").indexOf("client") > -1) ? "Posted and emailed to the client" : "Posted") + (nCo ? " · " + nCo + " change-order draft" + (nCo > 1 ? "s" : "") + " saved in Contract & billing (only Blue Sierra sees them)" : "")); return;
       }
       if (kind === "contact") {
         await call("saveContact", { projectId: S.pid, contact: { id: S.modal && S.modal.id || undefined, name: v("name"), company: v("company"), role: v("role"), grp: v("grp"), email: v("email"), phone: v("phone"), notes: v("notes"), share: !!fd.get("share") } });
@@ -3300,6 +3322,11 @@
         toast(rd.qb ? (rd.qb.gone ? "Deleted (it was already gone from QuickBooks)" : "Deleted here and in QuickBooks" + (rd.qb.payments ? ", with its payment" : "")) : "Deleted here. It stays in QuickBooks."); return;
       }
       if (kind === "invoice") {
+        /* 17-dic (swarm): nothing stopped billing more than a contract line had left, or a second invoice with the same number. */
+        var overL = [].filter.call(f.querySelectorAll("[name^='line:']"), function (x) { return x.dataset.left != null && Number(x.value) > Number(x.dataset.left) + 0.005; });
+        if (overL.length && !window.confirm("This bills more than what's left on " + overL.length + " contract line" + (overL.length > 1 ? "s" : "") + " (" + overL.map(function (x) { return x.closest("label").querySelector("span").firstChild.textContent.trim(); }).join(", ") + "). Save it anyway?")) return;
+        var dupNo = ((S.data && S.data.invoices) || []).filter(function (x) { return x.id !== (S.modal && S.modal.id) && String(x.number || "").trim().toLowerCase() === String(v("number") || "").trim().toLowerCase(); })[0];
+        if (dupNo && !window.confirm("There's already an invoice " + dupNo.number + " on this project. Save a second one with the same number?")) return;
         var file = f.querySelector("[name=pdf]").files[0], pdf = file ? await readPdf(file) : null, lineVals = null;
         if (f.querySelector("[name^='line:']")) { lineVals = {}; f.querySelectorAll("[name^='line:']").forEach(function (x) { if (Number(x.value)) lineVals[x.name.slice(5)] = x.value; }); }
         var ri = await call("saveInvoice", { projectId: S.pid, notify: !!fd.get("notify"), qb: S.me.money ? !!fd.get("qb") : undefined, invoice: { id: S.modal.id || undefined, number: v("number"), title: v("title"), amount: v("amount"), issued: v("issued"), due: v("due"), status: v("status"), paid_date: v("paid_date"), pay_url: v("pay_url"), pdf: pdf, notes: v("notes"), retainage: fd.has("retainage") ? v("retainage") || 0 : undefined, lines: lineVals || undefined } });
@@ -3377,6 +3404,7 @@
   }
   /* Plasco uses thin line icons, never emojis: the portal's own labels swap their emojis for icons (what people write is left alone). */
   var SK_ICONS = {
+    thumb: '<path d="M7.5 10.5v9h-3v-9z"/><path d="M7.5 10.5 11 4c1.6 0 2.6 1.1 2.3 2.7l-.6 3.3h5.6a2 2 0 0 1 2 2.4l-1.3 5.8a2 2 0 0 1-2 1.3H7.5"/>',
     folder: '<path d="M3.5 6.5h6l2 2h9v10h-17z"/>', pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>', wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0-5.6 5.6L4 15v5h5l4.9-4.9a4.5 4.5 0 0 0 5.6-5.6l-2.8 2.8-2.8-.7-.7-2.8z"/>',
     trend: '<path d="m3.5 17 6-6 4 4 7-7.5"/><path d="M15 7.5h5.5V13"/>', send: '<path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/>', wallet: '<path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17M15.5 15h2"/>',
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.2 19.5c.7-3.3 3-5 5.8-5s5.1 1.7 5.8 5"/><circle cx="16.8" cy="9.3" r="2.6"/><path d="M16.2 14.6c2.4.1 4 1.7 4.6 4.9"/>',
@@ -3396,7 +3424,7 @@
     truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>', video: '<path d="M3.5 6.5h12v11h-12zM15.5 10.5l5-3v9l-5-3"/>'
   };
   function skIco(n) { return '<svg class="sk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SK_ICONS[n] || "") + "</svg>"; }
-  var SK_EMOJI = { "🎱": "spark", "✨": "spark", "📞": "phone", "☎": "phone", "📱": "mobile", "✉": "mail", "📧": "mail", "📨": "mail", "💬": "chat", "🗨": "chat", "✏": "pen", "✍": "pen", "📝": "pen", "📍": "pin", "🗺": "pin",
+  var SK_EMOJI = { "👍": "thumb", "📌": "pin", "🎱": "spark", "✨": "spark", "📞": "phone", "☎": "phone", "📱": "mobile", "✉": "mail", "📧": "mail", "📨": "mail", "💬": "chat", "🗨": "chat", "✏": "pen", "✍": "pen", "📝": "pen", "📍": "pin", "🗺": "pin",
     "📄": "file", "📃": "file", "📎": "link", "🔗": "link", "📷": "camera", "📸": "camera", "🖼": "image", "🔐": "lock", "🔒": "lock", "📅": "cal", "🗓": "cal", "📆": "cal", "🌧": "cloud", "☁": "cloud", "⛅": "cloud", "☀": "sun",
     "💲": "money", "💵": "money", "💰": "money", "⏸": "pause", "▶": "play", "✅": "check", "✔": "check", "⚑": "flag", "🚩": "flag", "⏰": "clock", "🕐": "clock", "⏱": "clock", "🔔": "bell", "🔎": "search", "🔍": "search", "📐": "ruler", "🚚": "truck", "🎥": "video", "📹": "video",
     "⚠": "alert", "🎤": "mic", "🛠": "wrench", "🔧": "wrench", "👥": "users", "👷": "users", "🏠": "home", "🏡": "home", "📊": "trend", "📈": "trend", "🧾": "receipt", "📁": "folder", "📂": "folder", "🗂": "folder", "📥": "inbox", "🌙": "moon" };
@@ -3741,7 +3769,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217160000";
+  var BUILD = "20261217170000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3991,7 +4019,7 @@
             onBeforeElUpdated: function (from, to) {
               if (from.isEqualNode(to)) return false;
               if (from.hasAttribute && from.hasAttribute("data-keep")) return false;
-              if (from === document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(from.tagName) && from.tagName === to.tagName && (from.getAttribute("name") || "") === (to.getAttribute("name") || "") && (from.getAttribute("type") || "") === (to.getAttribute("type") || "")) return false;   // same field you're typing in: leave it alone (a different field in the same spot gets replaced)
+              if (from === document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(from.tagName) && from.tagName === to.tagName && (from.getAttribute("name") || "") === (to.getAttribute("name") || "") && (from.getAttribute("type") || "") === (to.getAttribute("type") || "") && (!from.matches("[data-chat]") || from.getAttribute("data-k") === to.getAttribute("data-k"))) return false;   // 17-dic: a chat box only survives if it's the same conversation (a #team draft was sent to #client)   // same field you're typing in: leave it alone (a different field in the same spot gets replaced)
               return true;
             } });
         } catch (e) { desc.set.call(root, html); }
@@ -4012,12 +4040,15 @@
   var _render0 = render;
   render = function () {
     var keep = [], act = document.activeElement, actKey = null, sel = null;
-    root.querySelectorAll("textarea[data-chat], input[data-sp-q]").forEach(function (t) { if (t.closest("#bsp-dock")) return; var k = draftKey(t); keep.push([k, t.value]); if (t === act) { actKey = k; sel = [t.selectionStart, t.selectionEnd]; } });
+    S.drafts = S.drafts || {};   // one draft per conversation, so switching channels never carries text from one to another
+    root.querySelectorAll("textarea[data-chat], input[data-sp-q]").forEach(function (t) { if (t.closest("#bsp-dock")) return; var k = draftKey(t); keep.push([k, t.value]); S.drafts[k] = t.value; if (t === act) { actKey = k; sel = [t.selectionStart, t.selectionEnd]; } });
     var r = _render0.apply(this, arguments);
     var find = function (k) { var hit = null; root.querySelectorAll("textarea[data-chat], input[data-sp-q]").forEach(function (t) { if (!hit && !t.closest("#bsp-dock") && draftKey(t) === k) hit = t; }); return hit; };
-    keep.forEach(function (kv) { var t = find(kv[0]); if (t && !t.value && kv[1]) t.value = kv[1]; });
+    root.querySelectorAll("textarea[data-chat], input[data-sp-q]").forEach(function (t) { if (t.closest("#bsp-dock")) return; var d = S.drafts[draftKey(t)] || ""; if (t.value !== d) t.value = d; });   // each box shows only its own conversation's draft
     if (actKey) { var t = find(actKey); if (t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
     root.querySelectorAll("textarea[data-chat]").forEach(paintMentions);
+    var tabOn = root.querySelector("nav.tabs button.on"), strip = tabOn && tabOn.parentNode;   // 17-dic (swarm): keep the tab you're on in view on the phone
+    if (strip && strip.scrollWidth > strip.clientWidth + 4 && S.tabSeen !== S.pid + S.tab) { S.tabSeen = S.pid + S.tab; strip.scrollLeft = Math.max(0, tabOn.offsetLeft - (strip.clientWidth - tabOn.offsetWidth) / 2); }
     mountFloat(); showTyping(); if (root.querySelector("#ls-map")) setTimeout(lsMapInit, 0);
     return r;
   };
@@ -7496,6 +7527,14 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-17e", fecha: "Dec 17 (evening)", puntos: [
+      "<b>Change orders and contract lines save again</b> (Add change order, Add line and ✎ did nothing).",
+      "<b>Each chat keeps its own draft</b>: text you start in #team no longer follows you into #client.",
+      "<b>Call in #crew</b> calls the crew and the office, never the client or the architect.",
+      "<b>Invoices</b>: the next number is filled in for you, and you're asked before billing more than a line has left or reusing a number.",
+      "On the phone: the photo viewer sits above the bottom bar, closes with a tap outside or a swipe down, the Check in button stays above the bar, and the tab you're on stays in view.",
+      "Dark mode: Ask Plasco, #team, your status and your own @mention are readable again. Tasks show the Like and Pin icons."
+    ] },
     { id: "2026-12-17d", fecha: "Dec 17 (later)", puntos: [
       "<b>Replies open right under the message</b>, like Slack: tap \"Reply in thread\" or \"2 replies\" and the conversation drops down with its own reply box. Tap again to fold it.",
       "<b>@names light up while you type</b>, so you can see who will get it before you send.",
@@ -8321,7 +8360,7 @@
     if (a === "ttsAskNew") { S.ask = null; S.askDraft = ""; return keepScroll(render); }
     if (a === "ttsAskOpen") return askOpenSet(true);
     if (a === "ttsAskClose") return askOpenSet(false);
-    if (a === "ttsGateLater") { if (S.locLock) { S.locLock = 2; S.modal = { type: "lsxLocGate", denied: 1 }; locVideoShow(); return keepScroll(render); } S.modal = null; return keepScroll(render); }
+    if (a === "ttsGateLater") { if (S.locLock) { S.modal = { type: "lsxLocGate", denied: 0 }; keepScroll(render); toast(ttL() === "es" ? "El portal necesita tu ubicación para marcar entrada y salida. Toca Sí para permitirla." : "The portal needs your location to clock in and out. Tap Yes to allow it."); return; } S.modal = null; return keepScroll(render); }   // 17-dic (swarm): "No" is not the phone refusing; ask again instead of the "turned off in Settings" screen
     if (a === "ttsLocView") { S.locView = S.locView === "anim" ? "" : "anim"; return keepScroll(render); }
     if (a === "ttsStepGo") { S.locStep = Math.max(1, (S.locStep || 1) + (+b.dataset.v || 0)); return keepScroll(render); }
     if (a === "ttsStepOS") { S.locOS = b.dataset.v; S.locStep = 1; locStepMedia(); return keepScroll(render); }
@@ -9876,7 +9915,7 @@
     m.f = m.f || {}; m.f[t.name] = t.type === "checkbox" ? t.checked : t.value; if (t.name === "contact") { delete m.f.email; keepScroll(render); }
   });
   root.addEventListener("submit", function (e) {
-    var f = e.target; if (!f.matches || !/^cl/.test(f.dataset.form || "") || f.dataset.form === "clMail") return; e.preventDefault(); e.stopImmediatePropagation();
+    var f = e.target; if (!f.matches || !/^cl[A-Z]/.test(f.dataset.form || "") || f.dataset.form === "clMail") return;   // 17-dic: /^cl/ also caught "cline" (contract lines + change orders) and their Save did nothing e.preventDefault(); e.stopImmediatePropagation();
     var m = S.modal || {}, fd = new FormData(f), g = function (k) { return String(fd.get(k) || "").trim(); }, btn = f.querySelector("[type=submit]"), x = m.x;
     var after = function (r, msg) { S.modal = null; toast(msg); if (S.cl && r && r.stats) S.cl.stats = r.stats; if (S.cl) S.cl.queue = S.cl.queue.filter(function (q) { return q.firm_id !== m.firm_id; }); S.clBusy = 0; clLoad(); if (S.ox) { S.oxBusy = 0; oxLoad(); } keepScroll(render); };
     if (f.dataset.form === "clLog" && CL_WINS.some(function (q) { return q[0] === m.out; })) {

@@ -999,3 +999,37 @@ body:has(.modal-bg) .sk-tabbar { display: none !important; }
   #bs-portal .th-inline .composer .c-left{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
   #bs-portal .th-inline .composer .btn[type=submit]{flex:none}
 }
+
+/* ---- 17-dic: fixes from the agents that used the app (swarm) ---- */
+/* Photo viewer: above the phone's bottom bar, big white controls, the page behind doesn't scroll */
+#bs-portal[data-skin=plasco] .lightbox{z-index:200}
+#bs-portal[data-skin=plasco] .lightbox .icon-btn{color:#fff!important;background:rgba(255,255,255,.14)!important;border:0!important;width:44px!important;height:44px!important;font-size:24px!important;border-radius:999px!important}
+#bs-portal[data-skin=plasco] .lightbox .icon-btn:hover{background:rgba(255,255,255,.26)!important}
+html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
+/* Select mode: the Delete / Cancel bar sits under the sticky tabs and channels instead of behind them */
+#bs-portal[data-skin=plasco] .sel-bar{top:152px;z-index:16}
+@media (max-width:760px){#bs-portal[data-skin=plasco] .sel-bar{top:96px}}
+#bs-portal[data-skin=plasco]:not([data-theme=dark]) .sel-bar .btn.ghost{color:#fff!important;border-color:rgba(255,255,255,.45)!important;background:transparent!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .sel-bar .btn.ghost{color:#10100F!important;border-color:rgba(16,16,15,.4)!important;background:transparent!important}
+/* Check in: the big button stays above the bottom bar on the phone */
+@media (max-width:760px){#bs-portal[data-skin=plasco] .sk-clk .sk-go{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18)}}
+/* Phone: one bottom space for the bar, not three stacked */
+@media (max-width:760px){#bs-portal[data-skin=plasco] .sk-foot{padding:28px 0 8px}}
+/* Dark mode: Ask Plasco panel was white text on white */
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-head,#bs-portal[data-skin=plasco][data-theme=dark] .ak-sug{background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-body{background:var(--paper)!important;color:var(--ink)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-sug-i,#bs-portal[data-skin=plasco][data-theme=dark] .ak-mic,#bs-portal[data-skin=plasco][data-theme=dark] .ak-dots{background:var(--surf-h)!important;color:var(--ink)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-sug *{color:inherit}
+/* Dark mode: #team ring was black on black; picked #team now shows a light fill with a dark check */
+#bs-portal[data-skin=plasco][data-theme=dark] .o-team{--c:#D9D6CF;--bg:#D9D6CF;--fg:#10100F}
+#bs-portal[data-skin=plasco][data-theme=dark] .o-team input:checked+span::before{background:#D9D6CF!important;border-color:#D9D6CF!important;color:#10100F!important}
+/* Dark mode: your own "Available" chip and your own @mention were white on white */
+#bs-portal[data-skin=plasco][data-theme=dark] .st-chip.on{color:#10100F!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .mention.me{color:#10100F!important}
+/* "Today's luck" strip: dark text on a black strip */
+#bs-portal[data-skin=plasco] .luck{color:#E8E6E1!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-foot{color:#A8A39A!important;background:transparent!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-form,#bs-portal[data-skin=plasco][data-theme=dark] .ak-panel{background:var(--card)!important;border-color:var(--line)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-pill{background:var(--paper)!important;border-color:var(--line)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-pill textarea,#bs-portal[data-skin=plasco][data-theme=dark] .ak-pill input{color:var(--ink)!important;background:transparent!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ak-dots{border-color:var(--line)!important}
