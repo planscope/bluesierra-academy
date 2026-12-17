@@ -631,7 +631,7 @@
 #bs-portal[data-skin=plasco][data-theme=dark] .act-row:hover{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .avatar.arch{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .pill.arch{background:var(--surf-h)!important}
-#bs-portal[data-skin=plasco][data-theme=dark] .m-img{background:var(--surf-h)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .m-img{background-color:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .m-doc{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .rx-pop button:hover{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .m-replies:hover{background:var(--surf-h)!important}
@@ -651,7 +651,7 @@
 #bs-portal[data-skin=plasco][data-theme=dark] .tag.t-new{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .tag.t-same{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .sheet{background:var(--card)!important}
-#bs-portal[data-skin=plasco][data-theme=dark] .sh-img{background:var(--surf-h)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .sh-img{background-color:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .sv-stage{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .pp-bar{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .meet-code{background:var(--card)!important}
@@ -672,7 +672,7 @@
 #bs-portal[data-skin=plasco][data-theme=dark] .pp-me{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .pp-sec span{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .pp-btn{background:var(--card)!important}
-#bs-portal[data-skin=plasco][data-theme=dark] .ph-pin .pin-face{background:var(--card)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ph-pin .pin-face{background-color:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .tg-architect{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .tg-private{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .req-box{background:var(--surf-h)!important}
@@ -700,7 +700,7 @@
 #bs-portal[data-skin=plasco][data-theme=dark] .ls-pin.yard span{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] table.ls-price tr.low td{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ls-incomplete{background:var(--surf-h)!important}
-#bs-portal[data-skin=plasco][data-theme=dark] .ls-pvpick{background:var(--surf-h)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ls-pvpick{background-color:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ls-pin.approx span{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .lsd-legend .lg.y{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .lsd-legend .lg.x{background:var(--card)!important}
@@ -778,7 +778,7 @@
 #bs-portal[data-skin=plasco][data-theme=dark] .ac-nudge{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .cl-reach-i{color:var(--ink)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .need-row{background:var(--card)!important}
-#bs-portal[data-skin=plasco][data-theme=dark] .ph-day{background:var(--card)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ph-day{background-color:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .modal.m-pdfView{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .pv-stage{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .pv-page{background:var(--card)!important}
@@ -794,7 +794,7 @@
 #bs-portal[data-skin=plasco][data-theme=dark] .mk-tools{background:var(--surf-h)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .mk-tool{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .mk-from{background:var(--surf-h)!important}
-#bs-portal[data-skin=plasco][data-theme=dark] .mk-photo{background:var(--card)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .mk-photo{background-color:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ob-row{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ob-say{background:var(--card)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ob-obj{background:var(--card)!important}
@@ -960,3 +960,13 @@ body:has(.modal-bg) .sk-tabbar { display: none !important; }
 #bs-portal[data-skin=plasco][data-theme=dark] .pp-btn:hover{color:#10100F!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .mf-step.pro small,#bs-portal[data-skin=plasco][data-theme=dark] .mf-step.pro .eyebrow{color:rgba(16,16,15,.7)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ch-btn.call:hover{background:#FFFFFD!important;color:#10100F!important}
+
+/* 17-dic (Jesús: «cuando le doy scroll down al chat, no se me borre todo el header… que le pueda dar clic todavía al menú»):
+   the project tabs stay under the top bar while you scroll, and in Messages the channel row stays under them. */
+#bs-portal[data-skin=plasco] nav.tabs.sk-tabs8{position:sticky;top:48px;z-index:18;background:var(--paper);margin-top:0!important;padding-top:8px}
+#bs-portal[data-skin=plasco] .chans{position:sticky;top:96px;z-index:17;background:var(--paper);padding:8px 0;margin-top:-8px}
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] nav.tabs.sk-tabs8{top:var(--sk-top-h,48px)}
+  #bs-portal[data-skin=plasco] .chans{position:static}
+}
+#bs-portal button.m-img{padding:0;cursor:zoom-in;display:block}   /* 17-dic: chat photos open in the viewer */

@@ -14,7 +14,7 @@
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
   /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
   var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
-  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq2"; document.head.appendChild(skl); } }
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq3"; document.head.appendChild(skl); } }
   /* 17-dic (Jesús «Acepto», #632, after a 7-person panel): «toques» over the Plasco look — the job's latest photo as its cover, calmer cards, state-only colors.
      ?tq=off turns them off on that device; ?tq=on brings them back. */
   var TQ = !!SKIN && (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("tq"); if (q === "on") localStorage.removeItem("bsp-tq"); else if (q === "off") localStorage.setItem("bsp-tq", "off"); v = localStorage.getItem("bsp-tq") || ""; } catch (e) {} return v !== "off"; })();
@@ -350,7 +350,7 @@
     if (S.openThread && S.data) { S.modal = { type: "thread", id: S.openThread }; S.openThread = null; }
     if (S.afterLoadModal && S.data) { S.modal = staff() ? { type: "sched", id: S.afterLoadModal.id } : S.afterLoadModal; S.afterLoadModal = null; }
     render();
-    if (S.flash) { var fl = document.getElementById(S.flash); S.flash = null; if (fl) { fl.scrollIntoView({ block: "center" }); fl.classList.add("flash"); setTimeout(function () { fl.classList.remove("flash"); }, 2400); } }
+    if (S.flash) { var fl = document.getElementById(S.flash); if (fl || (S.flashTry = (S.flashTry || 0) + 1) > 8) S.flash = null; if (fl) { fl.scrollIntoView({ block: "center" }); fl.classList.add("flash"); setTimeout(function () { fl.classList.remove("flash"); }, 2400); } }
     setTimeout(function () { startTour(false); }, 400);
     if (S.tab === "messages" && S.data && !S.modal) window.scrollTo(0, document.body.scrollHeight);
   }
@@ -614,7 +614,7 @@
     var lastDay = "";
     return '<div class="card act">' + S.activity.map(function (it) {
       var d = String(it.at).slice(0, 10), sep = d !== lastDay ? '<div class="act-day">' + day(d) + "</div>" : ""; lastDay = d;
-      return sep + '<button class="act-row' + (it.unread ? " unread" : "") + '" data-a="actOpen" data-p="' + esc(it.project_id) + '" data-c="' + esc(it.channel) + '" data-th="' + esc(it.thread_id || "") + '">' +
+      return sep + '<button class="act-row' + (it.unread ? " unread" : "") + '" data-a="actOpen" data-p="' + esc(it.project_id) + '" data-c="' + esc(it.channel) + '" data-th="' + esc(it.thread_id || "") + '" data-mid="' + esc(it.id) + '">' +
         av(it.author, it.avatar, it.role, "sm", it.akey) + "<div class=\"act-body\"><div class=\"act-top\"><b>" + esc(it.author) + '</b><span class="muted small">' + esc(it.project) + " · " + (it.dm ? "🔒 private" : "#" + esc(it.channel)) + (it.thread_id ? " · thread" : "") + "</span>" +
         (it.mention ? '<span class="pill new">@you</span>' : "") + (it.kind === "question" ? '<span class="pill gold">Question</span>' : "") + '<span class="muted small act-time">' + day(it.at).replace(/^.* · /, "") + "</span></div>" +
         '<div class="act-text">' + esc(it.text || (it.files ? it.files + " attachment" + (it.files > 1 ? "s" : "") : "")) + "</div></div>" + (it.unread ? '<span class="dot"></span>' : "") + "</button>";
@@ -925,7 +925,7 @@
   function filesHtml(m) {
     if (!m.files || !m.files.length) return "";
     var imgs = m.files.filter(function (f) { return f.thumb; }), docs = m.files.filter(function (f) { return !f.thumb; });
-    return (imgs.length ? '<div class="m-imgs">' + imgs.map(function (f) { return '<a href="' + esc(f.full || f.url) + '" target="_blank" rel="noopener noreferrer" class="m-img" style="' + bg(f.thumb) + '" aria-label="' + esc(f.name) + '"></a>'; }).join("") + "</div>" : "") +
+    return (imgs.length ? '<div class="m-imgs">' + imgs.map(function (f) { return '<button type="button" class="m-img" data-a="lbFile" data-full="' + esc(f.full || f.url) + '" data-name="' + esc(f.name || "") + '" style="' + bg(f.thumb) + '" aria-label="Open ' + esc(f.name || "photo") + '"></button>'; }).join("") + "</div>" : "") +
       (docs.length ? '<div class="m-docs">' + docs.map(function (f) { return '<a class="m-doc" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer"><span>PDF</span>' + esc(f.name) + "</a>"; }).join("") + "</div>" : "");
   }
   function reactHtml(m) {
@@ -1117,7 +1117,9 @@
     var before = ta.value.slice(0, ta.selectionStart), mt = before.match(/(^|\s)@([^\s@]{0,20}(?: [^\s@]{0,20})?)$/); if (!mt) return;
     var ch = ta.form.dataset.ch, q = mt[2].toLowerCase();
     var who = ((S.data && S.data.members) || []).filter(function (mb) {
-      var ok = isDm(ch) ? mb.key === dmWith(ch).key : ch === "team" ? ["admin", "staff", "crew"].indexOf(mb.role) > -1 : ch === "architect" ? ["admin", "staff", "architect"].indexOf(mb.role) > -1 : mb.role !== "crew";
+      /* 17-dic (Jesús: «podría yo hacerle tag a Demetrio y a Juan»): #crew listed the client and the architect and left the crew out.
+         Same rule as the server's channelsFor: #crew = office + crew, #team = office only, #architect = office + architect, #client = everyone but crew. */
+      var ok = isDm(ch) ? mb.key === dmWith(ch).key : ch === "crew" ? ["admin", "staff", "crew"].indexOf(mb.role) > -1 : ch === "team" ? ["admin", "staff"].indexOf(mb.role) > -1 : ch === "architect" ? ["admin", "staff", "architect"].indexOf(mb.role) > -1 : mb.role !== "crew";
       return ok && mb.name && mb.name !== S.me.name && mb.name.toLowerCase().indexOf(q) > -1;
     }).slice(0, 6);
     if (!who.length) return;
@@ -1324,7 +1326,7 @@
     var row = function (it) {
       var evk = it.kind === "event" ? (EV[it.status] || ["spark"])[0] : it.kind === "question" ? "question" : it.files ? "clip" : it.dm ? "lock" : "chat", ev = ICON[evk];
       var line = it.kind === "event" ? "<b>" + esc(it.author) + "</b> " + esc(String(it.text).split("\n")[0]) : "<b>" + esc(it.author) + "</b> " + (it.dm ? "privately" : "in #" + esc(it.channel)) + ': <span class="n-msg">' + esc(String(it.text || (it.files ? "📎 attachment" : "")).slice(0, 140)) + "</span>";
-      var open = it.kind === "event" && it.ref ? 'data-a="ref" data-ref="' + esc(it.ref) + '" data-p="' + esc(it.project_id) + '"' : 'data-a="actOpen" data-p="' + esc(it.project_id) + '" data-c="' + esc(it.channel) + '" data-th="' + esc(it.thread_id || "") + '"';
+      var open = it.kind === "event" && it.ref ? 'data-a="ref" data-ref="' + esc(it.ref) + '" data-p="' + esc(it.project_id) + '"' : 'data-a="actOpen" data-p="' + esc(it.project_id) + '" data-c="' + esc(it.channel) + '" data-th="' + esc(it.thread_id || "") + '" data-mid="' + esc(it.id) + '"';
       return '<div class="n-wrap" data-swipe="' + esc(it.id) + '"><div class="n-under">Clear</div><button class="n-row' + (it.unread ? " new" : "") + '" ' + open + ">" +
         '<span class="n-face">' + av(it.author, it.avatar, it.role, "sm", it.akey) + '<i class="nb nb-' + evk + '">' + ev + '</i></span><span class="n-txt">' + line + "<small>" + day(it.at) + ((S.projects || []).length > 1 ? " · " + esc(it.project) : "") + "</small></span></button>" +
         '<button class="n-x" data-a="nClear" data-id="' + esc(it.id) + '" aria-label="Clear">' + ICON.x + '</button></div>';
@@ -2802,8 +2804,13 @@
     }
     return '<div class="modal-bg" data-a="bg" data-lenis-prevent><div class="modal m-' + esc(m.type) + '" role="dialog" aria-modal="true">' + body + "</div></div>";
   }
+  function lbList() { return S.lb && S.lb.list ? S.lb.list : (S.data && S.data.photos) || []; }
   function renderLightbox() {
-    var ph = S.data.photos[S.lb.i]; if (!ph) return "";
+    var ph = lbList()[S.lb.i]; if (!ph) return "";
+    if (S.lb.list) return '<div class="lightbox" role="dialog" aria-label="Photo" data-lenis-prevent><img referrerpolicy="no-referrer" src="' + esc(ph.full) + '" alt="' + esc(ph.caption || "Photo") + '">' +
+      '<div class="lb-bar"><span>' + [esc(ph.caption || ""), S.lb.list.length > 1 ? (S.lb.i + 1) + "/" + S.lb.list.length : ""].filter(Boolean).join(" · ") + "</span><span style=\"display:flex;gap:8px\">" +
+      '<a class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.4)" href="' + esc(ph.full) + '" target="_blank" rel="noopener noreferrer">Open full size</a><button class="icon-btn" data-a="lbClose" aria-label="Close">×</button></span></div>' +
+      (S.lb.list.length > 1 ? '<button class="icon-btn nav prev" data-a="lbPrev" aria-label="Previous">‹</button><button class="icon-btn nav next" data-a="lbNext" aria-label="Next">›</button>' : "") + "</div>";
     return '<div class="lightbox" role="dialog" aria-label="Photo" data-lenis-prevent><img referrerpolicy="no-referrer" src="' + esc(ph.full) + '" alt="' + esc(ph.caption || "Project photo") + '">' +
       '<div class="lb-bar"><span>' + [esc(ph.caption || ""), day(ph.at), (S.lb.i + 1) + "/" + S.data.photos.length].filter(Boolean).join(" · ") + "</span><span style=\"display:flex;gap:8px\">" +
       (ph.review && staff() ? '<span class="ph-wait" style="position:static">Team only · waiting for OK</span>' + (S.me && S.me.admin && !S.viewAs ? '<button class="btn sm" style="background:#fff;color:#1f3d1a" data-a="phApprove" data-id="' + esc(ph.id) + '">✓ Approve for the client</button>' : "") : "") +
@@ -2899,8 +2906,10 @@
       case "lbClose": S.lb = null; return keepScroll(render);
       case "phApprove": run(b, async function () { await call("photoApprove", { projectId: S.pid, photoIds: [b.dataset.id] }); await refresh(true); toast("Shared with the client ✓"); }); return;
       case "phApproveAll": run(b, async function () { var r = await call("photoApprove", { projectId: S.pid }); await refresh(true); toast((r.approved || 0) + " shared with the client ✓"); }); return;
-      case "lbPrev": S.lb.i = (S.lb.i - 1 + S.data.photos.length) % S.data.photos.length; return keepScroll(render);
-      case "lbNext": S.lb.i = (S.lb.i + 1) % S.data.photos.length; return keepScroll(render);
+      case "lbPrev": S.lb.i = (S.lb.i - 1 + lbList().length) % lbList().length; return keepScroll(render);
+      case "lbNext": S.lb.i = (S.lb.i + 1) % lbList().length; return keepScroll(render);
+      case "lbFile": var sibs = [].slice.call(b.parentNode.querySelectorAll("[data-a=lbFile]"));   // 17-dic: a chat photo opens here, not in a new tab
+        S.lb = { list: sibs.map(function (x) { return { full: x.dataset.full, caption: x.dataset.name }; }), i: Math.max(0, sibs.indexOf(b)) }; return keepScroll(render);
       case "toggle": run(null, async function () { await call("toggleChecklist", { itemId: b.dataset.id }); await reload(); }); return;
       case "delCheck": sure("Delete this checklist item?", function () { run(null, async function () { await call("deleteChecklistItem", { itemId: b.dataset.id }); await reload(); }); }); return;
       case "closeQ": run(b, async function () { await call("closeQuestion", { questionId: b.dataset.id }); await reload(true); }); return;
@@ -2939,6 +2948,9 @@
         refreshList(); if (S.pid) return go(null); return keepScroll(render);
       case "sideChan": S.chan = b.dataset.c; S.readMark = {}; if (S.tab !== "messages") return go(S.pid, "messages"); render(); window.scrollTo(0, document.body.scrollHeight); return;
       case "actOpen": var pp = document.getElementById("bsp-pop"); if (pp && b === pp) pp.remove();
+        /* 17-dic (Jesús: «le doy clic a la nota y no me lleva a lo que puso Demetrio»): the Inbox stayed open on top of the chat
+           and nothing pointed at the message. Now the Inbox closes and the message is scrolled to and flashed. */
+        S.bell = false; S.flash = b.dataset.mid ? "m-" + b.dataset.mid : null; S.flashTry = 0;
         S.wantChan = b.dataset.c; S.openThread = b.dataset.th || null;
         if (S.pid === b.dataset.p) { S.chan = b.dataset.c; S.readMark = {}; if (S.openThread) { S.modal = { type: "thread", id: S.openThread }; S.openThread = null; } S.wantChan = null; }
         return go(b.dataset.p, "messages");
@@ -3126,9 +3138,9 @@
   root.addEventListener("focusout", function (e) { if (e.target.matches && e.target.matches("[data-chat]")) setTimeout(function () { var pp = e.target.parentNode && e.target.parentNode.querySelector(".mention-pop"); if (pp) pp.remove(); }, 150); });
   document.addEventListener("keydown", function (e) {
     if (S.lb && !(S.data && S.data.photos.length)) { S.lb = null; return; }
-    if (S.lb && e.key === "ArrowRight") { S.lb.i = (S.lb.i + 1) % S.data.photos.length; keepScroll(render); }
-    else if (S.lb && e.key === "ArrowLeft") { S.lb.i = (S.lb.i - 1 + S.data.photos.length) % S.data.photos.length; keepScroll(render); }
-    else if (e.key === "Escape" && (S.lb || S.modal)) { S.lb = null; S.modal = null; keepScroll(render); }
+    if (S.lb && e.key === "ArrowRight") { S.lb.i = (S.lb.i + 1) % lbList().length; keepScroll(render); }
+    else if (S.lb && e.key === "ArrowLeft") { S.lb.i = (S.lb.i - 1 + lbList().length) % lbList().length; keepScroll(render); }
+    else if (e.key === "Escape" && (S.lb || S.modal)) { if (S.lb) S.lb = null; else S.modal = null; keepScroll(render); }   // a photo opened from a thread closes back to the thread
   });
 
   root.addEventListener("submit", function (e) {
@@ -3688,7 +3700,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217140000";
+  var BUILD = "20261217150000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7442,6 +7454,12 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-17c", fecha: "Dec 17 (afternoon)", puntos: [
+      "<b>Tap a note in your Inbox</b> and it closes and takes you to that exact message, highlighted.",
+      "<b>Photos in the chat open right here</b>, full screen, with arrows if there are several. In dark mode they no longer show as a gray box.",
+      "<b>@ in #crew</b> now lists the crew (and the office), so @Juan or @Demetrio gets an email if they're not in the portal. The client and architect aren't offered there because they can't see #crew.",
+      "<b>The project menu stays on top</b> while you scroll a long chat, and in Messages the channels stay under it."
+    ] },
     { id: "2026-12-17b", fecha: "Dec 17 (noon)", puntos: [
       "<b>Hours: Week | Pay period.</b> In Hours dashboard, «Pay period» shows Week 1, Week 2 and the pay period on one screen, with Regular, OT 1.5× and DT 2× apart, in decimal hours (switch to h:mm anytime). Pay periods run every 14 days from Sun Dec 13.",
       "<b>Workweeks now run Sunday to Saturday</b>, like payroll. Overtime is still worked out for each week; the pay period only adds Week 1 + Week 2.",

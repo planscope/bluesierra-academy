@@ -164,8 +164,43 @@ function planProjectIds() {
     return ((vr[1] || {}).values || []).map(function (r) { return { project_id: String(r[0] || "") }; }); } catch (e) { return rows("Plans"); }
 }
 /* The first request of the morning used to wait 5–8 s for Google to start the server. A timer touches it every 5 minutes in work hours. */
+/* 17-dic (Jesús: «next time mándame alerta roja que synology esté down»). Every pull from the Synology marks it as seen; keepWarm
+   (every 5 min, day and night) emails a red alert when it hasn't been seen for 20 min, and a second email when it's back.
+   Runs on Google, so it works even with the Mac off. Never alerts before the Synology has pulled at least once. */
+var SYN_ALERT_MIN = 20;
+function synSeen() {
+  try { var c = CacheService.getScriptCache(); if (c.get("synSeenW")) return; c.put("synSeenW", "1", 120);
+    PropertiesService.getScriptProperties().setProperty("SYN_SEEN", String(Date.now())); } catch (e) {}
+}
+function synWatch(now) {
+  try {
+    var pr = PropertiesService.getScriptProperties(), seen = Number(pr.getProperty("SYN_SEEN") || 0), alerted = Number(pr.getProperty("SYN_ALERTED") || 0);
+    if (!seen) return "never";
+    var mins = Math.round((now - seen) / 60000), when = function (t) { return Utilities.formatDate(new Date(t), CONFIG.TZ, "EEE MMM d, h:mm a"); };
+    if (mins >= SYN_ALERT_MIN && !alerted) {
+      pr.setProperty("SYN_ALERTED", String(now));
+      sendMailNow(CONFIG.NOTIFY_EMAIL, "ALERTA ROJA: el Synology del portal está caído",
+        "<p style='background:#C62828;color:#fff;padding:14px 16px;border-radius:8px;font-size:18px;font-weight:bold;margin:0 0 14px'>ALERTA ROJA · Synology caído</p>" +
+        "<p>El Synology (la copia rápida del portal) no se sincroniza con Google desde el <b>" + when(seen) + "</b> (" + mins + " min).</p>" +
+        "<p>El portal sigue funcionando por Google, pero más lento (2–4 s por pantalla).</p>" +
+        "<p><b>Qué revisar:</b> que tenga luz de red (LAN) al frente y el cable bien puesto atrás y en el router. Si tiene luz y no vuelve, apágalo con el botón (hasta que pite) y préndelo.</p>" +
+        "<p>Cuando vuelva te llega otro correo.</p>");
+      return "alerted";
+    }
+    if (alerted && mins < SYN_ALERT_MIN && seen > alerted) {
+      pr.deleteProperty("SYN_ALERTED");
+      sendMailNow(CONFIG.NOTIFY_EMAIL, "Synology de vuelta: el portal ya carga rápido",
+        "<p>El Synology volvió a sincronizarse a las <b>" + when(seen) + "</b>. Estuvo caído unos " + Math.round((seen - alerted) / 60000 + SYN_ALERT_MIN) + " min.</p>");
+      return "back";
+    }
+    return mins < SYN_ALERT_MIN ? "ok" : "still down";
+  } catch (e) { console.warn("synWatch: " + e.message); return "error"; }
+}
 function keepWarm() {
-  var now0 = new Date(), h = Number(Utilities.formatDate(now0, CONFIG.TZ, "H")), dow = Utilities.formatDate(now0, CONFIG.TZ, "u");
+  var now0 = new Date();
+  synWatch(now0.getTime());
+  now0 = new Date();
+  var h = Number(Utilities.formatDate(now0, CONFIG.TZ, "H")), dow = Utilities.formatDate(now0, CONFIG.TZ, "u");
   if (h < 6 || h >= 19 || dow === "7") return "off";
   var url = ""; try { url = ScriptApp.getService().getUrl(); } catch (e) {} if (!url) return "no url";
   try { UrlFetchApp.fetch(url, { method: "post", contentType: "text/plain;charset=utf-8", payload: JSON.stringify({ action: "me", token: "warm" }), muteHttpExceptions: true, followRedirects: true }); } catch (e) {}
@@ -2312,6 +2347,7 @@ function removeAll(t, test) {
 
 /** Runs every 10 minutes. Imports a client's email reply only when Gmail verified the sender and the thread began with our email. */
 function checkEmailReplies() {
+  synWatch(Date.now());   // 17-dic: backup for the Synology red alert if the keepWarm trigger isn't installed
   // Look first without holding anything: most runs find nothing new and never block people saving in the portal.
   var seen = {}; rows("EmailImports").forEach(function (r) { seen[r.gmail_id] = 1; });
   var threads = GmailApp.search('subject:"' + CONFIG.TAG + '" newer_than:14d -in:spam -in:trash', 0, 50);
@@ -3721,6 +3757,7 @@ function syncKeyCheck(b) {
 function syncVer() { return dataVer() + "|" + (typeof ttVer === "function" ? ttVer() : "0"); }
 PUBLIC.syncPull = function (b) {
   syncKeyCheck(b);
+  synSeen();
   var ver = syncVer();
   if (b.since && String(b.since) === ver) return { ver: ver, same: true };
   var id = PropertiesService.getScriptProperties().getProperty("PORTAL_SHEET_ID"); if (!id) throw new Error("No sheet.");
