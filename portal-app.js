@@ -3707,7 +3707,7 @@
   /* v4 crew clock: the same portal (iPhone app and Plasco Takeoff copy it). One tap in, one tap out; nothing else to read. Same actions, same data. */
   function skYmd(x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
   function skWeekMin() {
-    var t = S.tt || {}, d = new Date(), mon = skYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))), m = 0;
+    var t = S.tt || {}, d = new Date(), mon = skYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay())), m = 0;   // 17-dic (swarm): the week runs Sunday–Saturday like payroll and overtime, not Monday–Sunday
     (t.recent || []).forEach(function (r) { if (r.day >= mon && r.paid_min) m += r.paid_min; });
     if (t.mode && t.mode !== "off" && t.shift && t.shift.start) m += Math.max(0, (Date.now() - new Date(t.shift.start)) / 6e4);
     return m;
@@ -3769,7 +3769,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217170000";
+  var BUILD = "20261217171500";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
