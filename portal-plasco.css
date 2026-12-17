@@ -970,3 +970,32 @@ body:has(.modal-bg) .sk-tabbar { display: none !important; }
   #bs-portal[data-skin=plasco] .chans{position:static}
 }
 #bs-portal button.m-img{padding:0;cursor:zoom-in;display:block}   /* 17-dic: chat photos open in the viewer */
+
+/* 17-dic (Jesús: «cuando le oprimo el reply nada más debe de ser un drop down… como Slack, como Discord»): the thread opens under its message. */
+#bs-portal .th-inline{margin-top:10px;padding:2px 0 2px 14px;border-left:2px solid var(--line)}
+#bs-portal .th-inline>.m-replies.open{margin-top:0;margin-bottom:6px}
+#bs-portal .m-replies .chev{margin-right:2px;transition:transform .15s}
+#bs-portal .m-replies.open .chev{transform:rotate(180deg)}
+#bs-portal .th-inline .th-list{display:flex;flex-direction:column;gap:10px;margin:4px 0 10px}
+#bs-portal .th-inline .msg{margin:0}
+#bs-portal .th-inline .msg .bubble{padding:10px 14px}
+#bs-portal .th-inline .msg .av-btn .avatar{width:30px;height:30px;font-size:11px}
+#bs-portal .th-inline .composer{margin:0;padding:8px;box-shadow:none}
+#bs-portal .th-inline .composer textarea{min-height:44px;height:44px}
+#bs-portal .th-inline .composer .hint{display:none}
+#bs-portal .msg:has(.th-inline) .bubble{max-width:100%}
+/* «el colorcito de cuando le pongo a alguien»: @names are highlighted while you type */
+#bs-portal .mention-wrap{position:relative}
+#bs-portal .mention-wrap textarea{position:relative;z-index:1}
+#bs-portal .mention-wrap .m-back{position:absolute;z-index:0;pointer-events:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;color:transparent;box-sizing:border-box;margin:0}
+#bs-portal .mention-wrap .m-back mark{color:transparent;background:rgba(214,168,58,.32);border-radius:3px;box-shadow:0 0 0 2px rgba(214,168,58,.32)}
+#bs-portal[data-skin=plasco][data-theme=dark] .mention-wrap .m-back mark{background:rgba(234,196,95,.28);box-shadow:0 0 0 2px rgba(234,196,95,.28)}
+@media (max-width:620px){
+  #bs-portal .th-inline{padding-left:10px;margin-left:-6px}
+  #bs-portal .th-inline .msg .av-btn{display:none}
+  #bs-portal .th-inline .msg .bubble{padding:8px 10px}
+  #bs-portal .th-inline .composer{padding:6px}
+  #bs-portal .th-inline .composer .actions{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px}
+  #bs-portal .th-inline .composer .c-left{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  #bs-portal .th-inline .composer .btn[type=submit]{flex:none}
+}

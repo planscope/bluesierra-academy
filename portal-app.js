@@ -14,7 +14,7 @@
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
   /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
   var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
-  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq3"; document.head.appendChild(skl); } }
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq4"; document.head.appendChild(skl); } }
   /* 17-dic (Jesús «Acepto», #632, after a 7-person panel): «toques» over the Plasco look — the job's latest photo as its cover, calmer cards, state-only colors.
      ?tq=off turns them off on that device; ?tq=on brings them back. */
   var TQ = !!SKIN && (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("tq"); if (q === "on") localStorage.removeItem("bsp-tq"); else if (q === "off") localStorage.setItem("bsp-tq", "off"); v = localStorage.getItem("bsp-tq") || ""; } catch (e) {} return v !== "off"; })();
@@ -182,9 +182,9 @@
     });
   }
   var SYN = (function () { var u = SET.syn || ""; try { u = u || localStorage.getItem("bsp-syn") || ""; } catch (e) {} if (u === "off") return ""; u = u || "https://synology.tail4d0c6d.ts.net"; return /^https:\/\//.test(u) ? u.replace(/\/+$/, "") : ""; })();
-  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, getProject: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttAssignInfo: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
-  /* 17-dic: hours reads (ttState, ttReview, ttLunchList, ttMyWeek, ttPlaceHours) go to Google only: the Synology copy still runs the code
-     from before the Sunday–Saturday week (@25), so it would show Monday weeks. Put them back once the Synology runs @30. */
+  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, getProject: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttAssignInfo: 1, ttState: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceHours: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
+  /* 17-dic: the hours reads came back to the Synology once it ran the same code as Google (@31, bundle daf36e912369); comparar.js
+     matched Google on all of them except the running minutes of an open shift, which change with the clock. */
   var SYN_NOSAVE = { acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
@@ -347,12 +347,12 @@
     } catch (e) { if (seq !== S.seq) return; if (S.pid && !S.data) S.loadErr = e.message; else S.err = e.message; }
     if (S.wantChan && S.data) { S.chan = S.wantChan; S.wantChan = null; S.readMark = {}; }
     pingLater();
-    if (S.openThread && S.data) { S.modal = { type: "thread", id: S.openThread }; S.openThread = null; }
+    if (S.openThread && S.data) { S.th = S.th || {}; S.th[S.openThread] = 1; if (!S.flash) S.flash = "m-" + S.openThread; S.openThread = null; }   // 17-dic: threads open in place, not in a window
     if (S.afterLoadModal && S.data) { S.modal = staff() ? { type: "sched", id: S.afterLoadModal.id } : S.afterLoadModal; S.afterLoadModal = null; }
     render();
     if (S.flash) { var fl = document.getElementById(S.flash); if (fl || (S.flashTry = (S.flashTry || 0) + 1) > 8) S.flash = null; if (fl) { fl.scrollIntoView({ block: "center" }); fl.classList.add("flash"); setTimeout(function () { fl.classList.remove("flash"); }, 2400); } }
     setTimeout(function () { startTour(false); }, 400);
-    if (S.tab === "messages" && S.data && !S.modal) window.scrollTo(0, document.body.scrollHeight);
+    if (S.tab === "messages" && S.data && !S.modal && !fl) window.scrollTo(0, document.body.scrollHeight);   // 17-dic: don't throw away the jump to a message from the Inbox
   }
   function enterPreview(role) {
     if (!S.viewAs) S.realMe = S.me;
@@ -946,8 +946,18 @@
       (m.ref && /^call:/.test(m.ref) ? '<button class="ev-btn" data-a="joinCall" data-room="' + esc(m.ref.slice(5)) + '" data-p="' + esc(S.pid || "") + '">' + ICON.video + " Join the call →</button>" :
        m.ref && /^meet:https:\/\/meet\.google\.com\//.test(m.ref) ? '<a class="ev-btn" href="' + esc(meetUrl(m.ref)) + '" target="' + (PHONE ? "_blank" : "bsp-meet") + '" rel="noopener">' + ICON.video + " Join the call →</a>" :
        m.ref ? '<button class="ev-btn" data-a="ref" data-ref="' + esc(m.ref) + '">' + ({ invoice: "See the invoice", update: "See the update", co: "See the contract", check: "See the checklist", sched: "See the schedule", meet: "Join the call 📹", plan: "See what changed", mark: "See the mark" }[m.ref.split(":")[0]] || "Open") + " →</button>" : "") +
-      reactHtml(m) + (!opts.inThread && opts.replies && opts.replies.length ? '<button class="m-replies" data-a="thread" data-id="' + esc(m.id) + '">' + opts.replies.length + " repl" + (opts.replies.length > 1 ? "ies" : "y") + "</button>" : "") +
+      reactHtml(m) + (!opts.inThread && thOpen(m.id) ? inlineThread(m, opts.replies || []) : !opts.inThread && opts.replies && opts.replies.length ? '<button class="m-replies" data-a="thread" data-id="' + esc(m.id) + '">' + opts.replies.length + " repl" + (opts.replies.length > 1 ? "ies" : "y") + "</button>" : "") +
       "</div></div>";
+  }
+  /* 17-dic (Jesús: «cuando le oprimo el reply nada más debe de ser un drop down… como Slack, como Discord»):
+     a thread opens right under its message, with its replies and a reply box, instead of a window on top. Tap again to fold it. */
+  function thOpen(id) { return !!(S.th && S.th[id]); }
+  var ICON_CHEV = '<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function inlineThread(m, replies) {
+    return '<div class="th-inline" id="th-' + esc(m.id) + '"><button class="m-replies open" data-a="thread" data-id="' + esc(m.id) + '" aria-expanded="true">' + ICON_CHEV +
+      (replies.length ? "Hide " + replies.length + " repl" + (replies.length > 1 ? "ies" : "y") : "Close") + "</button>" +
+      (replies.length ? '<div class="th-list">' + replies.map(function (r) { return msgHtml(r, { inThread: true }); }).join("") + "</div>" : "") +
+      composer(m.channel || "client", m.id) + "</div>";
   }
   /* Jump to the thing an event or notification points at, and make it glow for a moment. */
   function openRef(ref, pid) {
@@ -976,15 +986,16 @@
       answers.map(function (a) { return '<div class="answer"><div class="who-line"><b>' + esc(a.author) + "</b><span>" + day(a.at) + "</span>" + (a.via === "email" ? '<span class="pill">by email</span>' : "") + '</div><div class="text">' + richText(a.text) + "</div></div>"; }).join("") +
       (q && m.status === "open" ? (staff() ? '<div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="link small" data-a="closeQ" data-id="' + esc(m.id) + '">Mark as answered</button></div>' : asClient() ? answerBox(m) : "") : "") +
       reactHtml(m) +
-      (!opts.inThread && replies.length ? '<button class="m-replies" data-a="thread" data-id="' + esc(m.id) + '"><span class="faces">' + replies.slice(-3).map(function (r) { return '<i>' + esc(initials(r.author)) + "</i>"; }).join("") + "</span>" + replies.length + " repl" + (replies.length > 1 ? "ies" : "y") + '<span class="muted"> · last ' + day(replies[replies.length - 1].at) + "</span>" +
+      (!opts.inThread && thOpen(m.id) ? inlineThread(m, replies) : "") +
+      (!opts.inThread && !thOpen(m.id) && replies.length ? '<button class="m-replies" data-a="thread" data-id="' + esc(m.id) + '"><span class="faces">' + replies.slice(-3).map(function (r) { return '<i>' + esc(initials(r.author)) + "</i>"; }).join("") + "</span>" + replies.length + " repl" + (replies.length > 1 ? "ies" : "y") + '<span class="muted"> · last ' + day(replies[replies.length - 1].at) + "</span>" +
         (replies.some(function (r) { return !r.mine && r.at > ((S.data.reads || {})[m.channel || "client"] || ""); }) ? '<span class="dot"></span>' : "") + "</button>" : "") +
       "</div></div>";
   }
   function composer(ch, root) {
     if (S.me && S.me.viewOnly && !S.viewAs) return '<div class="card muted small" style="padding:12px 14px">👁 You have view-only access to this project. Blue Sierra will keep you posted here.</div>';
-    var key = root ? "thread" : "main", pend = (S.att && S.att[key]) || [];
+    var key = root ? "th:" + root : "main", pend = (S.att && S.att[key]) || [];
     var ph = root ? "Reply in thread…" : isDm(ch) ? "Private message to " + dmWith(ch).name + " (only the two of you see this)" : !staff() ? (ch === "architect" ? "Message Blue Sierra (the client doesn't see this)" : "Message Blue Sierra") : ch === "team" ? "Message the team (only Blue Sierra sees this)" : ch === "crew" ? "Message the crew (the client and architect don't see this)" : ch === "architect" ? "Message the architect" : "Message the client and architect";
-    return '<form class="card composer" data-form="chat" data-ch="' + ch + '"' + (root ? ' data-root="' + esc(root) + '"' : "") + '><div class="mention-wrap"><textarea name="text" data-chat placeholder="' + esc(ph) + '"></textarea></div>' +
+    return '<form class="card composer" data-form="chat" data-ch="' + ch + '"' + (root ? ' data-root="' + esc(root) + '"' : "") + '><div class="mention-wrap"><div class="m-back" aria-hidden="true"></div><textarea name="text" data-chat placeholder="' + esc(ph) + '"></textarea></div>' +
       (pend.length ? '<div class="att-list">' + pend.map(function (f, i) { return '<span class="att">' + (f.mime === "application/pdf" ? "PDF · " : "") + esc(f.name) + '<button type="button" data-a="unatt" data-k="' + key + '" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join("") + "</div>" : "") +
       '<div class="actions" style="justify-content:space-between;align-items:center"><div class="c-left"><label class="btn ghost sm attach">Attach<input type="file" data-att="' + key + '" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden></label>' +
       (staff() && ch === "client" && !root && !isDm(ch) ? '<label class="check-line small"><input type="checkbox" name="question"> Ask as a question</label>' : "") +
@@ -1112,6 +1123,27 @@
     });
   }
   /* @mention picker: shows the people who can see this channel. */
+  /* 17-dic (Jesús: «el colorcito de cuando le pongo a alguien»): while you type, every @Name of someone in the project is
+     highlighted in the box, like Slack. A layer behind the (see-through) textarea draws the same text with the names marked. */
+  function paintMentions(ta) {
+    var back = ta && ta.parentNode && ta.parentNode.querySelector(".m-back"); if (!back) return;
+    var cs = getComputedStyle(ta);
+    if (!back.dataset.ok) {
+      back.style.background = cs.backgroundColor; ta.style.background = "transparent";
+      ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderRadius", "textIndent"].forEach(function (p) { back.style[p] = cs[p]; });
+      back.style.borderStyle = "solid"; back.style.borderColor = "transparent"; back.style.borderWidth = cs.borderTopWidth + " " + cs.borderRightWidth + " " + cs.borderBottomWidth + " " + cs.borderLeftWidth;
+      back.dataset.ok = 1;
+    }
+    back.style.top = ta.offsetTop + "px"; back.style.left = ta.offsetLeft + "px"; back.style.width = ta.offsetWidth + "px"; back.style.height = ta.offsetHeight + "px";
+    var h = esc(ta.value);
+    ((S.data && S.data.members) || []).map(function (mb) { return mb.name; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; }).forEach(function (n) {
+      var at = "@" + esc(n), lo = h.toLowerCase(), i = lo.indexOf(at.toLowerCase()), out = "", last = 0;
+      while (i > -1) { if (h.slice(Math.max(0, i - 6), i) !== "<mark>") { out += h.slice(last, i) + "<mark>" + h.slice(i, i + at.length) + "</mark>"; last = i + at.length; } i = lo.indexOf(at.toLowerCase(), i + at.length); }
+      h = out + h.slice(last);
+    });
+    back.innerHTML = h + "\n ";
+    back.scrollTop = ta.scrollTop;
+  }
   function mentionPop(ta) {
     var wrap = ta.parentNode, old = wrap.querySelector(".mention-pop"); if (old) old.remove();
     var before = ta.value.slice(0, ta.selectionStart), mt = before.match(/(^|\s)@([^\s@]{0,20}(?: [^\s@]{0,20})?)$/); if (!mt) return;
@@ -1129,7 +1161,7 @@
       b.addEventListener("mousedown", function (e) {
         e.preventDefault();
         var start = before.length - mt[2].length - 1, after = ta.value.slice(ta.selectionStart);
-        ta.value = ta.value.slice(0, start) + "@" + mb.name + " " + after; var pos = start + mb.name.length + 2; ta.setSelectionRange(pos, pos); ta.focus(); pop.remove();
+        ta.value = ta.value.slice(0, start) + "@" + mb.name + " " + after; var pos = start + mb.name.length + 2; ta.setSelectionRange(pos, pos); ta.focus(); pop.remove(); paintMentions(ta);
       });
       pop.appendChild(b);
     });
@@ -2927,7 +2959,15 @@
         var rf = b.closest("form"); rf.querySelectorAll("[name^='line:']").forEach(function (x) { x.value = ""; });
         rf.amount.value = 0; rf.retainage.value = -Number(b.dataset.held); rf.dataset.auto = 0; if (!rf.title.value) rf.title.value = "Retainage release"; invoiceMath(rf); return;
       case "chan": S.chan = b.dataset.c; S.picker = null; S.readMark = {}; render(); window.scrollTo(0, document.body.scrollHeight); markChannelRead(); return;
-      case "thread": S.picker = null; S.modal = { type: "thread", id: b.dataset.id }; keepScroll(render); var tt = root.querySelector(".modal [data-chat]"); if (tt) tt.focus(); return;
+      case "thread": S.picker = null;
+        if (S.tab === "messages" && !b.closest("#bsp-dock") && !b.closest(".modal")) {   // in the chat: fold open / closed right under the message
+          var tid = b.dataset.id; S.th = S.th || {};
+          if (S.th[tid] && b.classList.contains("m-replies")) { delete S.th[tid]; return keepScroll(render); }
+          S.th[tid] = 1; keepScroll(render);
+          var tt0 = root.querySelector('form[data-root="' + tid + '"] [data-chat]'); if (tt0) { tt0.focus({ preventScroll: true }); var tr = tt0.getBoundingClientRect(); if (tr.bottom > innerHeight - 20 || tr.top < 120) tt0.scrollIntoView({ block: "center", behavior: "smooth" }); }
+          return;
+        }
+        S.modal = { type: "thread", id: b.dataset.id }; keepScroll(render); var tt = root.querySelector(".modal [data-chat]"); if (tt) tt.focus(); return;
       case "rxPick": S.picker = S.picker === b.dataset.id ? null : b.dataset.id; return keepScroll(render);
       case "react":
         S.picker = null;
@@ -2952,7 +2992,7 @@
            and nothing pointed at the message. Now the Inbox closes and the message is scrolled to and flashed. */
         S.bell = false; S.flash = b.dataset.mid ? "m-" + b.dataset.mid : null; S.flashTry = 0;
         S.wantChan = b.dataset.c; S.openThread = b.dataset.th || null;
-        if (S.pid === b.dataset.p) { S.chan = b.dataset.c; S.readMark = {}; if (S.openThread) { S.modal = { type: "thread", id: S.openThread }; S.openThread = null; } S.wantChan = null; }
+        if (S.pid === b.dataset.p) { S.chan = b.dataset.c; S.readMark = {}; if (S.openThread) { S.th = S.th || {}; S.th[S.openThread] = 1; if (!S.flash) S.flash = "m-" + S.openThread; S.openThread = null; } S.wantChan = null; }
         return go(b.dataset.p, "messages");
       case "teamOff": sure("Remove " + (b.dataset.name || b.dataset.email) + " from the portal? They can't log in anymore and disappear from Who's around. Their old messages stay.", function () { run(b, async function () { await call("removePerson", { email: b.dataset.email }); S.team = null; S.presence && (S.presence.people = S.presence.people.filter(function (x) { return x.name !== b.dataset.name; })); render(); ping(); toast("Removed"); }); }); return;
       case "teamOn": run(b, async function () { await call("addPerson", { email: b.dataset.email, name: b.dataset.name, role: "staff" }); S.team = null; render(); toast("Access back on"); }); return;
@@ -3084,7 +3124,7 @@
     var out = f.querySelector("[data-due]"); if (out) out.textContent = money(amt - (Number(f.retainage.value) || 0));
   }
   root.addEventListener("input", function (e) {
-    if (e.target.matches("[data-chat]")) return mentionPop(e.target);
+    if (e.target.matches("[data-chat]")) { paintMentions(e.target); return mentionPop(e.target); }
     if (e.target.form && e.target.form.dataset.form === "call") { var nn = e.target.form.querySelectorAll("input[name=k]:checked").length, cb = e.target.form.querySelector(".call-go"); cb.textContent = nn ? "📹 Call " + (nn === 1 ? "1 person" : nn + " people") : "Pick someone"; cb.disabled = !nn; return; }
     var f = e.target.form; if (!f || f.dataset.form !== "invoice") return;
     if (e.target.name === "retainage") f.dataset.auto = 0;
@@ -3106,11 +3146,11 @@
     if (e.target.matches("[data-sp-q]")) { S.spF = Object.assign({ filter: "all", q: "", days: 60 }, S.spF || {}, { q: e.target.value.trim() }); keepScroll(render); return; }
     if (e.target.matches("[data-sp-days]")) { S.spF = Object.assign({ filter: "all", q: "", days: 60 }, S.spF || {}, { days: Number(e.target.value) }); keepScroll(render); return; }
     if (e.target.matches("[data-att]")) {
-      var k = e.target.dataset.att, fl = [].slice.call(e.target.files || []); S.att = S.att || { main: [], thread: [] };
+      var k = e.target.dataset.att, fl = [].slice.call(e.target.files || []); S.att = S.att || { main: [] }; S.att[k] = S.att[k] || [];
       var roomA = Math.max(0, 5 - S.att[k].length); if (fl.length > roomA) toast("Up to 5 files per message.");
       Promise.allSettled(fl.slice(0, roomA).map(readFile)).then(function (rs) {
         rs.forEach(function (r) { if (r.status === "fulfilled") S.att[k].push(r.value); else toast(r.reason.message); });
-        keepScroll(render); var ta = root.querySelector((k === "thread" ? ".modal " : ".reply-bar ") + "[data-chat]"); if (ta) ta.focus();
+        keepScroll(render); var ta = root.querySelector(k === "main" ? ".reply-bar [data-chat]" : 'form[data-root="' + k.slice(3) + '"] [data-chat]') || root.querySelector(".modal [data-chat]"); if (ta) ta.focus();
       });
       return;
     }
@@ -3135,6 +3175,7 @@
       e.preventDefault(); e.target.form.requestSubmit();
     }
   });
+  root.addEventListener("scroll", function (e) { if (e.target.matches && e.target.matches("[data-chat]")) { var bk = e.target.parentNode.querySelector(".m-back"); if (bk) bk.scrollTop = e.target.scrollTop; } }, true);
   root.addEventListener("focusout", function (e) { if (e.target.matches && e.target.matches("[data-chat]")) setTimeout(function () { var pp = e.target.parentNode && e.target.parentNode.querySelector(".mention-pop"); if (pp) pp.remove(); }, 150); });
   document.addEventListener("keydown", function (e) {
     if (S.lb && !(S.data && S.data.photos.length)) { S.lb = null; return; }
@@ -3210,7 +3251,7 @@
         f.reset(); S.team = null; render(); toast(fd.get("invite") ? "Added and invited" : "Added to the team"); return;
       }
       if (kind === "chat") {
-        var q = !!fd.get("question"), ck = f.dataset.root ? "thread" : "main", att = (S.att && S.att[ck]) || [], ch = f.dataset.ch;
+        var q = !!fd.get("question"), ck = f.dataset.root ? "th:" + f.dataset.root : "main", att = (S.att && S.att[ck]) || [], ch = f.dataset.ch;
         if (!v("text") && !att.length) return;
         // Show it right away; the server catches up in the background.
         var nd = new Date(), pad2 = function (x) { return String(x).padStart(2, "0"); }, tmpId = "tmp" + nd.getTime(), sentText = v("text");
@@ -3219,10 +3260,10 @@
         f.reset(); if (S.att) S.att[ck] = []; keepScroll(render); if (!f.dataset.root) window.scrollTo(0, document.body.scrollHeight);
         var imp = !!fd.get("important");
         try { await call("sendMessage", { projectId: S.pid, channel: ch, threadId: f.dataset.root || undefined, text: sentText, kind: q ? "question" : "message", files: att, important: imp }); }
-        catch (e) { S.data.messages = S.data.messages.filter(function (x) { return x.id !== tmpId; }); keepScroll(render); var tb = root.querySelector((f.dataset.root ? ".modal " : ".reply-bar ") + "[data-chat]"); if (tb) tb.value = sentText; throw e; }
+        catch (e) { S.data.messages = S.data.messages.filter(function (x) { return x.id !== tmpId; }); keepScroll(render); var tb = root.querySelector(f.dataset.root ? 'form[data-root="' + f.dataset.root + '"] [data-chat]' : ".reply-bar [data-chat]"); if (tb) tb.value = sentText; throw e; }
         S.readMark = S.readMark || {}; S.readMark[ch] = "9999";                // your own message clears the "New" line
         await loadFeed(S.pid); if (!f.dataset.root) window.scrollTo(0, document.body.scrollHeight);
-        else { var mb = root.querySelector(".modal"); if (mb) mb.scrollTop = mb.scrollHeight; var t2 = root.querySelector(".modal [data-chat]"); if (t2) t2.focus(); }
+        else { var mb = root.querySelector(".modal"); if (mb) mb.scrollTop = mb.scrollHeight; var t2 = root.querySelector('form[data-root="' + f.dataset.root + '"] [data-chat]'); if (t2) t2.focus({ preventScroll: true }); }
         if (q || imp) toast(q ? "Question sent · emailed too" : "Sent · emailed too");
         return;
       }
@@ -3700,7 +3741,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217150000";
+  var BUILD = "20261217160000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3976,6 +4017,7 @@
     var find = function (k) { var hit = null; root.querySelectorAll("textarea[data-chat], input[data-sp-q]").forEach(function (t) { if (!hit && !t.closest("#bsp-dock") && draftKey(t) === k) hit = t; }); return hit; };
     keep.forEach(function (kv) { var t = find(kv[0]); if (t && !t.value && kv[1]) t.value = kv[1]; });
     if (actKey) { var t = find(actKey); if (t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
+    root.querySelectorAll("textarea[data-chat]").forEach(paintMentions);
     mountFloat(); showTyping(); if (root.querySelector("#ls-map")) setTimeout(lsMapInit, 0);
     return r;
   };
@@ -7454,6 +7496,11 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-17d", fecha: "Dec 17 (later)", puntos: [
+      "<b>Replies open right under the message</b>, like Slack: tap \"Reply in thread\" or \"2 replies\" and the conversation drops down with its own reply box. Tap again to fold it.",
+      "<b>@names light up while you type</b>, so you can see who will get it before you send.",
+      "Opening a reply from your Inbox now stays on that reply instead of jumping to the bottom of the chat."
+    ] },
     { id: "2026-12-17c", fecha: "Dec 17 (afternoon)", puntos: [
       "<b>Tap a note in your Inbox</b> and it closes and takes you to that exact message, highlighted.",
       "<b>Photos in the chat open right here</b>, full screen, with arrows if there are several. In dark mode they no longer show as a gray box.",
