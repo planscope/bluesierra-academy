@@ -3678,7 +3678,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217110000";
+  var BUILD = "20261217120000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7432,6 +7432,13 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-17b", fecha: "Dec 17 (noon)", puntos: [
+      "<b>Hours: Week | Pay period.</b> In Hours dashboard, «Pay period» shows Week 1, Week 2 and the pay period on one screen, with Regular, OT 1.5× and DT 2× apart, in decimal hours (switch to h:mm anytime). Pay periods run every 14 days from Sun Dec 13.",
+      "<b>Workweeks now run Sunday to Saturday</b>, like payroll. Overtime is still worked out for each week; the pay period only adds Week 1 + Week 2.",
+      "<b>Ready for payroll</b> line: open shifts, corrections and weeks to approve, with a link to fix each. «Approve both weeks» on each person, «Close pay period», and once both weeks are closed, CSV and print (hours only).",
+      "<b>Automatic check-out:</b> only after 11 pm, at the scheduled end; the real check-out replaces it, and overtime is no longer cut. Corrections already in the record close on their own, and people with the clock off and no hours no longer show in the table.",
+      "Lunch can no longer be changed on a closed week (use an office correction) or on your own hours."
+    ] },
     { id: "2026-12-17a", fecha: "Dec 17", puntos: [
       "<b>Each job opens with its latest site photo</b> (or the site map if there are no photos yet), the date it was taken, and the contract, paid and due amounts for those who already see billing. A photo waiting for OK never shows there.",
       "<b>Cleaner cards and colors with one meaning each:</b> red only when something is overdue, cyan for the current phase, sand for what's done. «Needs you» marks urgent items with a red bar and «Soon» with a gray one.",
@@ -7743,11 +7750,205 @@
         (o ? '<div class="tt-ph-p">' + pl.people.map(function (pp) { return '<div class="tt-ph-pp" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 2px 6px 14px"><span>' + esc(pp.name) + "</span><span>" + ttDur(pp.min) + '</span><small class="muted" style="flex:1 1 100%">' + pp.days.map(function (x) { return ttDayName(x.day) + " " + ttDur(x.min); }).join(" · ") + "</small></div>"; }).join("") + "</div>" : "") + "</div>";
     }).join("") + "</div>";
   }
+  /* ---- Pay period view (Sareli, 17-dic; Jesús «Acepto el payroll quincenal, pásalo a domingo–sábado»; 10-person payroll panel) ----
+     Week 1 + Week 2 + the pay period, Regular / OT 1.5x / DT 2x apart. Overtime is still worked out per workweek on the server (ttCalcWeek);
+     the pay period is only Week 1 + Week 2, never a 14-day or 80-hour recount. Approving and closing stay week by week underneath. */
+  var TT_PP_ANCHOR = "2026-12-13", TT_HOL = { "01-01": "New Year's Day", "07-04": "Independence Day", "12-25": "Christmas Day" };
+  function ttPPOn() { if (S.ttPP == null) { try { S.ttPP = localStorage.getItem("bsp-tt-pp") === "1"; } catch (e) { S.ttPP = false; } } return S.ttPP; }
+  function ttDecOn() { if (S.ttDec == null) { try { S.ttDec = localStorage.getItem("bsp-tt-dec") !== "hm"; } catch (e) { S.ttDec = true; } } return S.ttDec; }
+  function ttLocalDay() { var x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+  function ttPPStartOf(d, anchor) { var n = Math.round((new Date(d + "T12:00:00Z") - new Date(anchor + "T12:00:00Z")) / 864e5); return ttWeekShift(anchor, Math.floor(n / 14) * 14); }
+  function ttModeSeg() { var pp = ttPPOn(); return '<span class="tt-seg" role="group" aria-label="View"><button class="' + (pp ? "" : "on") + '" data-a="ttPPMode" data-v="0" aria-pressed="' + !pp + '">Week</button><button class="' + (pp ? "on" : "") + '" data-a="ttPPMode" data-v="1" aria-pressed="' + pp + '">Pay period</button></span>'; }
+  function ttPPLoad(ps) {
+    var gen = S.ttPPGen = (S.ttPPGen || 0) + 1, cur = S.ttPPD && S.ttPPD.ps === ps ? S.ttPPD : null;
+    var d = S.ttPPD = { ps: ps, w: [0, 1].map(function (i) { var wk = ttWeekShift(ps, i * 7), old = cur && cur.w[i] && cur.w[i].week ? cur.w[i] : !S.viewAs && cacheGet("ttR:" + wk); return old && old.week ? Object.assign(old, { stale: 1 }) : { loading: 1 }; }) };
+    [0, 1].forEach(function (i) { var wk = ttWeekShift(ps, i * 7);
+      call("ttReview", { week: wk }).then(function (r) { if (gen !== S.ttPPGen) return; d.w[i] = r; if (!S.viewAs) cacheSet("ttR:" + wk, r); })
+        .catch(function (e) { if (gen !== S.ttPPGen) return; if (d.w[i] && d.w[i].week) { d.w[i].stale = 0; toast(e.message); } else d.w[i] = { err: e.message }; })
+        .then(function () { keepScroll(render); }); });
+  }
+  function ttPPCss() {
+    if (document.getElementById("tt-pp-css")) return; var st = document.createElement("style"); st.id = "tt-pp-css";
+    st.textContent = [
+      "#bs-portal .tt-seg{display:inline-flex;border:1px solid var(--line,#e5e1d8);border-radius:8px;overflow:hidden;margin-left:8px}",
+      "#bs-portal .tt-seg button{border:0;background:transparent;color:inherit;font:inherit;font-size:13px;padding:6px 12px;min-height:34px;cursor:pointer}",
+      "#bs-portal .tt-seg button.on{background:var(--ink,#141413);color:var(--paper,#fff);font-weight:600}",
+      "#bs-portal .tt-pp-nav{flex-wrap:wrap;gap:6px 8px}",
+      "#bs-portal .tt-pp-warn{border-left:4px solid var(--bad,#c0392b);padding:14px 16px;margin-bottom:12px}",
+      "#bs-portal .tt-pp-warn p{margin:6px 0 0}",
+      "#bs-portal .tt-pp-ready{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;padding:12px 16px;margin-bottom:12px;font-size:14px}",
+      "#bs-portal .tt-pp-ready>b{font-size:15px}",
+      "#bs-portal .tt-pp-ready .tt-pp-rw{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:baseline}",
+      "#bs-portal .tt-pp-ready .tt-pp-need{margin-left:auto}",
+      "#bs-portal .tt-pp-unit{font-size:12px;color:var(--muted,#777);margin:-4px 0 8px}",
+      "#bs-portal table.tt-pp{min-width:1240px;font-size:13px}",
+      "#bs-portal table.tt-pp th,#bs-portal table.tt-pp td{padding:8px 4px}",
+      "#bs-portal table.tt-pp td{min-width:44px}",
+      "#bs-portal table.tt-pp .tt-nm{min-width:150px;max-width:180px}",
+      "#bs-portal table.tt-pp tr.tt-pp-g th{font-size:12px;color:var(--ink,#141413);text-transform:none}",
+      "#bs-portal table.tt-pp .tt-pp-b{border-left:2px solid var(--ink-2,#3D3D3A)}",
+      "#bs-portal table.tt-pp .tt-tot{min-width:64px}",
+      "#bs-portal table.tt-pp .tt-tot b{display:block;color:var(--ink,#141413)}",
+      "#bs-portal table.tt-pp .tt-pp-rod{display:block;font-size:11px;line-height:1.3;color:var(--muted,#777)}",
+      "#bs-portal table.tt-pp .tt-pp-per{background:rgba(127,127,127,.06);color:var(--ink,#141413);font-weight:600;min-width:58px}",
+      "#bs-portal table.tt-pp .tt-pp-prog{opacity:.55}",
+      "#bs-portal table.tt-pp .tt-hol{box-shadow:inset 0 -3px 0 rgba(176,138,74,.45)}",
+      "#bs-portal table.tt-pp td.tt-ed{background-image:linear-gradient(225deg,rgba(176,138,74,.9) 6px,transparent 6px);background-repeat:no-repeat}",
+      "#bs-portal table.tt-pp .tt-L{font-size:10px;color:var(--muted,#777);margin-left:2px;font-weight:600}",
+      "#bs-portal table.tt-pp td small.bad-t{display:block;font-size:10px}",
+      "#bs-portal .tt-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad,#c0392b);margin-right:3px;vertical-align:middle}",
+      "#bs-portal table.tt-pp .tt-stc{min-width:132px;text-align:left}",
+      "#bs-portal .tt-pp-chip{display:block;font-size:11px;line-height:1.35;white-space:nowrap}",
+      "#bs-portal .tt-pp-chip.k-ok{color:var(--ok,#2e7d4f)}#bs-portal .tt-pp-chip.k-bad{color:var(--bad,#c0392b);font-weight:600}#bs-portal .tt-pp-chip.k-warn{color:var(--ink,#141413);font-weight:600}#bs-portal .tt-pp-chip.k-wait,#bs-portal .tt-pp-chip.k-none{color:var(--muted,#777)}",
+      "#bs-portal .tt-pp-x{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;white-space:normal;padding:6px 4px}",
+      "#bs-portal .tt-pp-xd{font-size:13px;padding:3px 0;color:var(--ink,#141413)}",
+      "#bs-portal .tt-pp-xa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
+      "#bs-portal .tt-pp-cards{display:none}",
+      "#bs-portal .tt-pp-card{padding:12px 14px;margin-bottom:10px}",
+      "#bs-portal .tt-pp-card .tt-pp-cg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}",
+      "#bs-portal .tt-pp-card .tt-pp-cg b{display:block;font-size:16px}",
+      "#bs-portal .tt-pp-card .tt-pp-cg small{display:block;color:var(--muted,#777);font-size:11px}",
+      "#bs-portal .tt-pp-adj p{margin:4px 0}",
+      "@media (max-width:899px){#bs-portal .tt-pp-sheet{display:none}#bs-portal .tt-pp-cards{display:block}#bs-portal .tt-seg button{min-height:44px}#bs-portal .tt-pp-ready .tt-pp-need{margin-left:0}}",
+      "@media print{body.tt-pp-print *{visibility:hidden!important}body.tt-pp-print .tt-pp-printable,body.tt-pp-print .tt-pp-printable *{visibility:visible!important}body.tt-pp-print .tt-pp-printable{position:absolute;left:0;top:0;width:100%}body.tt-pp-print .tt-pp-cards{display:none!important}body.tt-pp-print .tt-pp-sheet{display:block!important}body.tt-pp-print table.tt-pp{min-width:0;font-size:9px}body.tt-pp-print .tt-sheet-wrap{overflow:visible!important}@page{size:letter landscape;margin:.4in}}"
+    ].join("\n"); document.head.appendChild(st);
+  }
+  function ttPayView() {
+    ttPPCss();
+    if (!S.ttPPStart) S.ttPPStart = ttPPStartOf(ttWeekShift(ttLocalDay(), -7), S.ttPPAnchor || TT_PP_ANCHOR);
+    var ps = S.ttPPStart, w2s = ttWeekShift(ps, 7), pe = ttWeekShift(ps, 13);
+    if (!S.ttPPD || S.ttPPD.ps !== ps) ttPPLoad(ps);
+    var D = S.ttPPD, r1 = D.w[0], r2 = D.w[1] && D.w[1].week ? D.w[1] : null, W = [r1 && r1.week ? r1 : null, r2], dec = ttDecOn();
+    var fmt = function (m) { m = Math.round(m || 0); return dec ? (m / 60).toFixed(2) : ttHmShort(m); };
+    var lab = function (d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+    var span = function (a, b) { return lab(a) + "–" + (a.slice(5, 7) === b.slice(5, 7) ? +b.slice(8, 10) : lab(b)); };
+    var rng = span(ps, pe).replace("–", " – ") + ", " + pe.slice(0, 4);
+    var chip0 = function (r, n) { if (!r) return '<span class="pill">W' + n + " …</span>"; var w = r.week; return '<span class="pill' + (w.status === "closed" ? " gold" : "") + '">W' + n + " " + (w.status === "closed" ? "Closed v" + w.version : w.end < (r.today || "") ? "Open" : "in progress") + "</span>"; };
+    var head = '<div class="tt-wk-nav tt-pp-nav"><button class="btn ghost sm" data-a="ttPPGo" data-d="-14" aria-label="Previous pay period">‹</button><b>Pay period ' + rng + '</b><button class="btn ghost sm" data-a="ttPPGo" data-d="14" aria-label="Next pay period">›</button>' +
+      chip0(W[0], 1) + chip0(W[1], 2) + ((r1 && r1.stale) || (r2 && r2.stale) ? '<span class="tt-upd">Updating…</span>' : "") + ttModeSeg() +
+      '<span class="tt-seg" role="group" aria-label="Hours format"><button class="' + (dec ? "on" : "") + '" data-a="ttDec" data-v="1" aria-pressed="' + dec + '">Decimal</button><button class="' + (dec ? "" : "on") + '" data-a="ttDec" data-v="0" aria-pressed="' + !dec + '">h:mm</button></span></div>';
+    if (r1 && r1.err) return head + '<div class="card ls-incomplete">' + esc(r1.err) + ' <button class="link" data-a="ttPPReload">Try again</button></div>';
+    if (!W[0]) return head + '<div class="loading">Loading the pay period…</div>';
+    if (W[0].pay && W[0].pay.anchor && W[0].pay.anchor !== (S.ttPPAnchor || TT_PP_ANCHOR)) { S.ttPPAnchor = W[0].pay.anchor; if (ttPPStartOf(ps, S.ttPPAnchor) !== ps) { S.ttPPStart = ttPPStartOf(ps, S.ttPPAnchor); return ttPayView(); } }
+    if (W[0].week.start !== ps || (W[1] && W[1].week.start !== w2s)) {
+      var wd = new Date(W[0].week.start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+      return head + '<div class="card tt-pp-warn" role="alert"><b>This pay period doesn\'t line up with the overtime workweek yet.</b><p>The pay period runs Sunday to Saturday (' + rng + "), but the portal still counts each overtime week from " + wd + ". The switch to Sunday–Saturday is approved and turns on with the next server update. Until then use Week view; overtime for two weeks isn't added up here, so nobody pays from numbers that don't match.</p></div>";
+    }
+    var today = W[0].today || ttLocalDay(), over = [W[0].week.end < today, pe < today];
+    var D1 = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return ttWeekShift(ps, i); }), D2 = D1.map(function (d) { return ttWeekShift(d, 7); }), DD = [D1, D2];
+    var map = {}, order = [];
+    W.forEach(function (r, i) { if (!r) return; r.people.forEach(function (p) { var m = map[p.emp]; if (!m) { m = map[p.emp] = { emp: p.emp, name: p.name, level: p.level, pay_type: p.pay_type, self: p.self, now: p.now, inactive: false, w: [null, null] }; order.push(p.emp); } m.w[i] = p; if (p.inactive) m.inactive = true; }); });
+    var wst = function (i, p) {
+      var r = W[i]; if (!r) return { k: "wait", t: "Loading" };
+      if (!p || (!p.paid_min && !p.open_shifts && !p.pending && !p.presence_open)) return { k: "none", t: "No hours" };
+      if (r.week.status === "closed") return { k: "ok", t: "Closed" };
+      if (p.open_shifts || p.pending || p.presence_open) return { k: "bad", t: "Blocked", why: [p.open_shifts ? "open shift" : "", p.pending ? p.pending + " correction" + (p.pending > 1 ? "s" : "") + " to decide" : "", p.presence_open ? p.presence_open + " check-in" + (p.presence_open > 1 ? "s" : "") + " to validate" : ""].filter(Boolean).join(", ") };
+      if (p.approval && p.approval.valid) return { k: "ok", t: "Approved", why: "by " + p.approval.by + (p.approval.at ? " · " + String(p.approval.at).slice(0, 10) : "") };
+      if (p.approval) return { k: "bad", t: "Changed after approval", why: "hours changed after " + p.approval.by + " approved them" };
+      if (!over[i]) return { k: "wait", t: "In progress" };
+      return { k: "warn", t: "Needs approval" };
+    };
+    var people = order.map(function (e) { return map[e]; });
+    var needs = function (m) { return [0, 1].some(function (i) { var k = wst(i, m.w[i]).k; return k === "bad" || k === "warn"; }); };
+    var worked = people.filter(function (m) { return [0, 1].some(function (i) { return wst(i, m.w[i]).k !== "none"; }); });
+    var ready = worked.filter(function (m) { return [0, 1].every(function (i) { var k = wst(i, m.w[i]).k; return k === "ok" || k === "none"; }); }).length;
+    var cnt = [0, 1].map(function (i) { var c = { open: 0, cor: 0, chk: 0, appr: 0, chg: 0, long: 0, lunch: 0 }; if (!W[i]) return c;
+      W[i].people.forEach(function (p) { c.open += p.open_shifts || 0; c.cor += p.pending || 0; c.chk += p.presence_open || 0; var s = wst(i, p); if (s.k === "warn") c.appr++; if (s.t === "Changed after approval") c.chg++;
+        (p.days || []).forEach(function (d) { if (d.lunch && d.lunch.auto && !d.lunch.manual) c.lunch++; d.shifts.forEach(function (sh) { if (sh.too_long && !sh.voided) c.long++; }); }); }); return c; });
+    var pl = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
+    var rl = '<div class="card tt-pp-ready"><b>' + ready + " of " + worked.length + " ready for payroll</b>" + [0, 1].map(function (i) {
+      if (!W[i]) return '<span class="tt-pp-rw muted"><b>Week ' + (i + 1) + ":</b> loading…</span>";
+      var c = cnt[i], o = [];
+      if (c.open) o.push(pl(c.open, "open shift", "open shifts")); if (c.cor) o.push(pl(c.cor, "correction", "corrections") + " to decide"); if (c.chk) o.push(pl(c.chk, "check-in", "check-ins") + " to validate");
+      if (c.chg) o.push(pl(c.chg, "person", "people") + " changed after approval"); if (c.appr) o.push(pl(c.appr, "person", "people") + " to approve"); if (c.long) o.push(pl(c.long, "shift", "shifts") + " too long to count");
+      var prog = !over[i] && W[i].week.status !== "closed" ? '<span class="muted">in progress until ' + lab(W[i].week.end) + "</span>" : "";
+      return '<span class="tt-pp-rw"><b>Week ' + (i + 1) + ":</b> " + (o.length ? o.join(" · ") + ' <button class="link small" data-a="ttPPWeek" data-w="' + esc(W[i].week.start) + '">Fix in Week ' + (i + 1) + " ▸</button>" : prog || '<span class="ok-t">all clear</span>') + (o.length && prog ? " · " + prog : "") + "</span>";
+    }).join("") + (cnt[0].lunch + cnt[1].lunch ? '<span class="tt-pp-rw muted">' + pl(cnt[0].lunch + cnt[1].lunch, "day", "days") + " with the automatic 30-min lunch (marked L)</span>" : "") +
+      '<button class="link small tt-pp-need" data-a="ttPPNeed" aria-pressed="' + !!S.ttPPNeed + '">' + (S.ttPPNeed ? "Show everyone" : "Show only people who need attention") + "</button></div>";
+    var sumW = function (i, f) { return W[i] ? W[i].people.reduce(function (a, p) { return a + (p[f] || 0); }, 0) : 0; };
+    var u = dec ? " h" : "";
+    var kp = '<div class="grid g4 tt-kpis">' + stat("Team hours this period", fmt(sumW(0, "paid_min") + sumW(1, "paid_min")) + u, pl(worked.length, "person", "people") + " worked") +
+      stat("OT 1.5× this period", fmt(sumW(0, "ot") + sumW(1, "ot")) + u, "W1 " + fmt(sumW(0, "ot")) + " · W2 " + fmt(sumW(1, "ot"))) +
+      stat("DT 2× this period", fmt(sumW(0, "dt") + sumW(1, "dt")) + u, "W1 " + fmt(sumW(0, "dt")) + " · W2 " + fmt(sumW(1, "dt"))) +
+      stat("Ready for payroll", ready + " of " + worked.length, ready === worked.length ? "everyone" : pl(worked.length - ready, "person needs", "people need") + " a look") + "</div>";
+    var dayTh = function (d, i, j) { var h = TT_HOL[d.slice(5)]; return '<th class="' + (j === 0 ? "tt-pp-b " : "") + (d === today ? "tt-tdy " : "") + (h ? "tt-hol" : "") + '"' + (h ? ' title="' + h + '"' : "") + ">" + ttDayHead(d) + "</th>"; };
+    var thead = '<thead><tr class="tt-pp-g"><th class="tt-nm" rowspan="2">Employee</th><th class="tt-pp-b" colspan="8">Week 1 · ' + span(ps, D1[6]) + '</th><th class="tt-pp-b" colspan="8">Week 2 · ' + span(w2s, pe) + (over[1] ? "" : " (in progress)") + '</th><th class="tt-pp-b tt-pp-per" colspan="4">Pay period</th><th class="tt-stc" rowspan="2">Status</th></tr><tr>' +
+      D1.map(function (d, j) { return dayTh(d, 0, j); }).join("") + '<th class="tt-tot">W1 total</th>' + D2.map(function (d, j) { return dayTh(d, 1, j); }).join("") + '<th class="tt-tot">W2 total</th>' +
+      '<th class="tt-pp-b tt-pp-per">Regular</th><th class="tt-pp-per">OT 1.5×</th><th class="tt-pp-per">DT 2×</th><th class="tt-pp-per tt-tot">Total</th></tr></thead>';
+    var dcell = function (p, d, i, j) {
+      var cls = (j === 0 ? "tt-pp-b " : "") + (d === today ? "tt-tdy " : "") + (TT_HOL[d.slice(5)] ? "tt-hol " : "") + (!over[i] ? "tt-pp-prog " : "");
+      var x = p && (p.days || []).filter(function (y) { return y.date === d; })[0];
+      if (!W[i]) return '<td class="' + cls + '">…</td>'; if (!x) return '<td class="' + cls + '"></td>';
+      var live = x.shifts.filter(function (s) { return !s.voided; }), op = live.some(function (s) { return s.open; }), ed = live.some(function (s) { return s.corrected; }), lg = live.some(function (s) { return s.too_long; }), au = x.lunch && x.lunch.auto && !x.lunch.manual, tips = [];
+      if (op) tips.push("No check-out yet"); if (ed) tips.push("Edited by the office"); if (lg) tips.push("A shift too long to count (looks like a forgotten check-out)"); if (au) tips.push("30-min lunch taken off automatically, not punched"); if (x.lunch && x.lunch.manual) tips.push("Lunch changed by the office"); if (TT_HOL[d.slice(5)]) tips.push(TT_HOL[d.slice(5)]);
+      return '<td class="' + cls + (op ? "open" : x.paid_min ? "on" : "") + (ed ? " tt-ed" : "") + '"' + (tips.length ? ' title="' + esc(tips.join(" · ")) + '"' : "") + ">" + (op ? '<i class="tt-dot" aria-label="open shift"></i>' : "") + (x.paid_min ? fmt(x.paid_min) : "") + (au ? '<sup class="tt-L">L</sup>' : "") + (lg ? '<small class="bad-t">not counted</small>' : "") + "</td>";
+    };
+    var rod = function (p) { return '<small class="tt-pp-rod">R ' + fmt(p.reg) + (p.ot ? "<br>OT " + fmt(p.ot) : "") + (p.dt ? "<br>DT " + fmt(p.dt) : "") + "</small>"; };
+    var wtot = function (p, i) { if (!W[i]) return '<td class="tt-tot">…</td>'; if (!p || !(p.paid_min || p.open_shifts)) return '<td class="tt-tot"></td>'; return '<td class="tt-tot' + (!over[i] ? " tt-pp-prog" : "") + '"><b>' + fmt(p.paid_min) + "</b>" + rod(p) + "</td>"; };
+    var per = function (m, f) { return (m.w[0] ? m.w[0][f] || 0 : 0) + (m.w[1] ? m.w[1][f] || 0 : 0); };
+    var chips = function (m) { return [0, 1].map(function (i) { var s = wst(i, m.w[i]); return '<span class="tt-pp-chip k-' + s.k + '"' + (s.why ? ' title="' + esc(s.why) + '"' : "") + ">W" + (i + 1) + " " + s.t + "</span>"; }).join(""); };
+    var tags = function (m) { return (m.inactive ? ' <span class="pill">inactive</span>' : "") + (m.pay_type === "exempt" ? ' <span class="pill">exempt, no OT</span>' : ""); };
+    var LV = { labor: "#labor", pm: "#pm", team: "#team", admin: "#admin" };
+    var canAppr = function (i, m) { var s = wst(i, m.w[i]); return !m.self && W[i] && W[i].week.status !== "closed" && (s.k === "warn" || s.t === "Changed after approval"); };
+    var xbody = function (m) {
+      var ok = [0, 1].filter(function (i) { return canAppr(i, m); }), blk = [0, 1].map(function (i) { var s = wst(i, m.w[i]); return s.k === "bad" && s.t === "Blocked" ? "Week " + (i + 1) + ": " + s.why : ""; }).filter(Boolean);
+      return '<div class="tt-pp-x">' + [0, 1].map(function (i) { var p = m.w[i], days = p ? (p.days || []).filter(function (d) { return d.shifts.some(function (s) { return !s.voided; }); }) : [];
+        return "<div><div class=\"eyebrow\">Week " + (i + 1) + " · " + span(DD[i][0], DD[i][6]) + "</div>" + (days.length ? days.map(function (d) { return '<div class="tt-pp-xd"><b>' + ttDayName(d.date) + "</b> " + d.shifts.filter(function (s) { return !s.voided; }).map(function (s) { return ttHm(s.start) + " → " + (s.end ? ttHm(s.end) : '<span class="bad-t">no check-out</span>') + ' <span class="muted">' + esc(s.places.join(", ")) + "</span>"; }).join("; ") + " · <b>" + fmt(d.paid_min) + "</b>" + (d.lunch && d.lunch.min ? ' <span class="muted">(lunch ' + d.lunch.min + " min" + (d.lunch.manual ? ", changed" : ", auto") + ")</span>" : "") + "</div>"; }).join("") : '<p class="muted small">No shifts.</p>') +
+          '<button class="link small" data-a="ttPPWeek" data-w="' + esc(DD[i][0]) + '" data-emp="' + esc(m.emp) + '">Edit in Week ' + (i + 1) + " ▸</button></div>"; }).join("") +
+        '<div class="tt-pp-xa">' + ok.map(function (i) { return '<button class="btn ghost sm" data-a="ttPPApprove" data-emp="' + esc(m.emp) + '" data-w="' + esc(DD[i][0]) + '">Approve Week ' + (i + 1) + "</button>"; }).join("") +
+        (ok.length === 2 ? '<button class="btn sm" data-a="ttPPApprove" data-emp="' + esc(m.emp) + '" data-w="' + esc(D1[0] + "," + D2[0]) + '">Approve both weeks</button>' : "") +
+        (blk.length ? '<span class="bad-t small">' + esc(blk.join(" · ")) + "</span>" : "") + (m.self ? '<span class="muted small">Your own hours: another reviewer approves them.</span>' : "") + "</div></div>";
+    };
+    var shown = people.filter(function (m) { return [0, 1].some(function (i) { return m.w[i]; }) && (!S.ttPPNeed || needs(m)); }), op = S.ttPPOpen || {};
+    var rows = shown.map(function (m) { var o = !!op[m.emp];
+      return '<tr class="tt-sheet-r' + (o ? " open" : "") + '" data-a="ttPPEmp" data-emp="' + esc(m.emp) + '" tabindex="0" aria-expanded="' + o + '"><td class="tt-nm"><span class="tt-chev">' + (o ? "▾" : "▸") + "</span><b>" + esc(m.name) + '</b> <span class="tg">' + (LV[m.level] || "") + "</span>" + tags(m) + "</td>" +
+        D1.map(function (d, j) { return dcell(m.w[0], d, 0, j); }).join("") + wtot(m.w[0], 0) + D2.map(function (d, j) { return dcell(m.w[1], d, 1, j); }).join("") + wtot(m.w[1], 1) +
+        '<td class="tt-pp-b tt-pp-per">' + fmt(per(m, "reg")) + '</td><td class="tt-pp-per' + (per(m, "ot") ? " ot" : "") + '">' + fmt(per(m, "ot")) + '</td><td class="tt-pp-per' + (per(m, "dt") ? " ot" : "") + '">' + fmt(per(m, "dt")) + '</td><td class="tt-pp-per tt-tot"><b>' + fmt(per(m, "paid_min")) + "</b></td>" +
+        '<td class="tt-stc">' + chips(m) + "</td></tr>" + (o ? '<tr class="tt-sheet-d"><td colspan="22">' + xbody(m) + "</td></tr>" : ""); }).join("");
+    var tsum = function (f) { return shown.reduce(function (a, m) { return a + f(m); }, 0); };
+    var dsum = function (i, d) { return tsum(function (m) { var x = m.w[i] && (m.w[i].days || []).filter(function (y) { return y.date === d; })[0]; return x ? x.paid_min || 0 : 0; }); };
+    var wsum = function (i, f) { return tsum(function (m) { return m.w[i] ? m.w[i][f] || 0 : 0; }); };
+    var foot = '<tr class="tt-sheet-f"><td class="tt-nm">Team total</td>' + D1.map(function (d, j) { return '<td class="' + (j === 0 ? "tt-pp-b" : "") + '">' + (dsum(0, d) ? fmt(dsum(0, d)) : "") + "</td>"; }).join("") +
+      '<td class="tt-tot"><b>' + fmt(wsum(0, "paid_min")) + "</b>" + rod({ reg: wsum(0, "reg"), ot: wsum(0, "ot"), dt: wsum(0, "dt") }) + "</td>" + D2.map(function (d, j) { return '<td class="' + (j === 0 ? "tt-pp-b" : "") + '">' + (dsum(1, d) ? fmt(dsum(1, d)) : "") + "</td>"; }).join("") +
+      '<td class="tt-tot"><b>' + fmt(wsum(1, "paid_min")) + "</b>" + rod({ reg: wsum(1, "reg"), ot: wsum(1, "ot"), dt: wsum(1, "dt") }) + "</td>" +
+      '<td class="tt-pp-b tt-pp-per">' + fmt(tsum(function (m) { return per(m, "reg"); })) + '</td><td class="tt-pp-per">' + fmt(tsum(function (m) { return per(m, "ot"); })) + '</td><td class="tt-pp-per">' + fmt(tsum(function (m) { return per(m, "dt"); })) + '</td><td class="tt-pp-per tt-tot"><b>' + fmt(tsum(function (m) { return per(m, "paid_min"); })) + "</b></td><td></td></tr>";
+    var cards = shown.map(function (m) { var cg = function (t, a, b, c, tot) { return "<div><small>" + t + "</small><b>" + fmt(tot) + "</b><small>R " + fmt(a) + (b ? " · OT " + fmt(b) : "") + (c ? " · DT " + fmt(c) : "") + "</small></div>"; };
+      var g = function (i, f) { return m.w[i] ? m.w[i][f] || 0 : 0; };
+      return '<div class="card tt-pp-card"><b>' + esc(m.name) + "</b>" + tags(m) + '<div class="tt-pp-cg">' + cg("Week 1", g(0, "reg"), g(0, "ot"), g(0, "dt"), g(0, "paid_min")) + cg("Week 2", g(1, "reg"), g(1, "ot"), g(1, "dt"), g(1, "paid_min")) + cg("Pay period", per(m, "reg"), per(m, "ot"), per(m, "dt"), per(m, "paid_min")) + "</div>" +
+        '<div style="margin-top:8px">' + chips(m) + '</div><button class="link small" data-a="ttPPEmp" data-emp="' + esc(m.emp) + '">' + (op[m.emp] ? "Hide shifts" : "Shifts and approval ▸") + "</button>" + (op[m.emp] ? xbody(m) : "") + "</div>"; }).join("");
+    var unit = '<p class="tt-pp-unit">' + (dec ? "Hours in decimal (7.75 = 7 h 45 min)." : "Hours in h:mm.") + " Overtime is worked out separately for each Sunday–Saturday week; the pay period adds Week 1 + Week 2. L = 30-min lunch taken off automatically.</p>";
+    var adj = []; W.forEach(function (r, i) { if (!r || r.week.status !== "closed" || !r.week.snapshot) return; var snap = {}; r.week.snapshot.forEach(function (s) { snap[s.emp] = s; });
+      r.people.forEach(function (p) { var s = snap[p.emp] || { reg: 0, ot: 0, dt: 0 }, dr = (p.reg || 0) - (s.reg || 0), dot = (p.ot || 0) - (s.ot || 0), ddt = (p.dt || 0) - (s.dt || 0);
+        if (dr || dot || ddt) adj.push('<p class="small"><b>' + esc(p.name) + "</b> · Week " + (i + 1) + " (closed v" + r.week.version + "): " + [["Reg", dr], ["OT", dot], ["DT", ddt]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + " " + (x[1] > 0 ? "+" : "−") + fmt(Math.abs(x[1])); }).join(" · ") + ' <span class="muted">· pay on the next payroll</span></p>'); }); });
+    var adjH = adj.length ? '<div class="card tt-pp-adj"><div class="eyebrow">Adjusted after close</div>' + adj.join("") + "</div>" : "";
+    var both = W[0] && W[1] && W[0].week.status === "closed" && W[1].week.status === "closed", perms = W[0].perms || {};
+    var bl = []; W.forEach(function (r, i) { if (r && r.week.status !== "closed") (r.blockers || []).forEach(function (b) { bl.push("Week " + (i + 1) + ": " + b); }); });
+    var closeH = !W[0].can_close ? "" : both ? "" : '<div class="card"><div class="eyebrow">Close the pay period for payroll</div>' + (bl.length ? '<ul class="small">' + bl.slice(0, 12).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + (bl.length > 12 ? "<li>+" + (bl.length - 12) + " more</li>" : "") + "</ul>" : '<p class="small">Both weeks are approved. Closing keeps a snapshot of each week; later changes show here as adjustments.</p>') +
+      '<button class="btn" data-a="ttPPClose"' + (bl.length || !W[1] ? " disabled" : "") + ">Close pay period</button> <span class=\"muted small\">Closes Week 1, then Week 2, the same way as closing each week.</span></div>";
+    var expH = both && perms.time_export ? '<div class="card"><div class="eyebrow">Payroll export · hours only, no pay rates</div><button class="btn" data-a="ttPPCsv">Download CSV</button> <button class="btn ghost" data-a="ttPPPrint">Print pay period</button></div>'
+      : perms.time_export ? '<p class="muted small">CSV and print turn on once both weeks are closed, so the file matches what was paid.</p>' : "";
+    S.ttPPLast = { ps: ps, pe: pe, W: W, people: people, fmt: fmt };
+    return head + rl + kp + unit + '<div class="tt-pp-printable"><div class="tt-pp-ph" style="display:none"></div><div class="card tt-sheet-card tt-pp-sheet"><div class="tt-sheet-wrap"><table class="tt-sheet tt-pp">' + thead + "<tbody>" + rows + foot + "</tbody></table></div></div></div>" +
+      '<div class="tt-pp-cards">' + cards + "</div>" + adjH + closeH + expH +
+      '<p class="muted small">Overtime is an estimate with rules ' + esc((W[0].rules || {}).v || "") + ". " + esc((W[0].rules || {}).note || "") + " Meal and rest premiums are never added here: review them in payroll.</p>";
+  }
+  function ttPPCsv() {
+    var L = S.ttPPLast; if (!L) return; var q = function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, h = function (m) { return (Math.round(m || 0) / 60).toFixed(2); };
+    var snapOf = function (i, emp) { var r = L.W[i], s = r && r.week.snapshot ? r.week.snapshot.filter(function (x) { return x.emp === emp; })[0] : null; return s || (r ? r.people.filter(function (x) { return x.emp === emp; })[0] : null) || { reg: 0, ot: 0, dt: 0, paid_min: 0 }; };
+    var out = [["Employee", "Period start", "Period end", "W1 Regular", "W1 OT 1.5x", "W1 DT 2x", "W1 Total", "W2 Regular", "W2 OT 1.5x", "W2 DT 2x", "W2 Total", "Period Regular", "Period OT 1.5x", "Period DT 2x", "Period Total", "Auto-lunch days", "W1 approved by", "W2 approved by", "W1 closed version", "W2 closed version"]];
+    L.people.forEach(function (m) { var a = snapOf(0, m.emp), b = snapOf(1, m.emp); if (!(a.paid_min || b.paid_min)) return;
+      var lunch = [0, 1].reduce(function (n, i) { return n + (m.w[i] ? (m.w[i].days || []).filter(function (d) { return d.lunch && d.lunch.auto && !d.lunch.manual; }).length : 0); }, 0);
+      var ap = function (i) { var p = m.w[i]; return p && p.approval ? p.approval.by + " " + String(p.approval.at || "").slice(0, 10) : ""; };
+      out.push([m.name, L.ps, L.pe, h(a.reg), h(a.ot), h(a.dt), h(a.paid_min), h(b.reg), h(b.ot), h(b.dt), h(b.paid_min), h((a.reg || 0) + (b.reg || 0)), h((a.ot || 0) + (b.ot || 0)), h((a.dt || 0) + (b.dt || 0)), h((a.paid_min || 0) + (b.paid_min || 0)), lunch, ap(0), ap(1), "v" + L.W[0].week.version, "v" + L.W[1].week.version]); });
+    var blob = new Blob([out.map(function (r) { return r.map(q).join(","); }).join("\r\n")], { type: "text/csv" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "payroll-hours-" + L.ps + "-to-" + L.pe + ".csv"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
   function ttReviewView() {
+    if (ttPPOn()) return ttPayView();
     var r = S.ttR; if (!r) { ttReviewLoad(); r = S.ttR; } if (r.loading) return '<div class="loading">Loading the team\'s hours…</div>';
     if (r.err) return '<div class="card ls-incomplete">' + esc(r.err) + ' <button class="link" data-a="ttRReload">Try again</button></div>';
     var w = r.week;
-    var head = '<div class="tt-wk-nav"><button class="btn ghost sm" data-a="ttRGo" data-d="-7">‹</button><b>Week ' + ttDayName(w.start) + " – " + ttDayName(w.end) + '</b><button class="btn ghost sm" data-a="ttRGo" data-d="7">›</button><span class="pill' + (w.status === "closed" ? " gold" : "") + '">' + (w.status === "closed" ? "Closed v" + w.version + " · " + esc(w.closed_by) : "Open") + "</span>" + (r.stale ? '<span class="tt-upd">Updating…</span>' : "") + "</div>";
+    var head = '<div class="tt-wk-nav"><button class="btn ghost sm" data-a="ttRGo" data-d="-7">‹</button><b>Week ' + ttDayName(w.start) + " – " + ttDayName(w.end) + '</b><button class="btn ghost sm" data-a="ttRGo" data-d="7">›</button><span class="pill' + (w.status === "closed" ? " gold" : "") + '">' + (w.status === "closed" ? "Closed v" + w.version + " · " + esc(w.closed_by) : "Open") + "</span>" + (r.stale ? '<span class="tt-upd">Updating…</span>' : "") + (ttPPCss(), ttModeSeg()) + "</div>";
     var adminR = !!(S.tt && S.tt.admin), LVL = { labor: "#labor", pm: "#pm", team: "#team", admin: "#admin" };
     var fmtD = function (m) { m = +m; return m >= 1000 ? Math.round(m / 100) / 10 + " km" : m + " m"; };
     var RSS = { denied: "location off", timeout: "no answer from the phone", unavailable: "no location", unsupported: "no location", none: "no location", stale: "old reading", imprecise: "imprecise", gps_imprecise: "GPS not precise (over ±200 m)", uncertain: "at the edge", no_geocode: "jobsite has no map point", no_place: "no jobsite", other_device: "another person's phone", new_device: "new phone", no_device: "unknown phone", blocked_device: "blocked phone" };
@@ -8085,6 +8286,21 @@
     if (a === "ttTab") { S.ttSet = b.dataset.v === "set" ? null : S.ttSet; S.ttTab = b.dataset.v; S.ttWeekQ = {}; S.ttW = null; return keepScroll(render); }
     if (a === "ttWeekGo") { var q = S.ttWeekQ || {}; q.week = ttWeekShift(S.ttW && S.ttW.week ? S.ttW.week.start : "", +b.dataset.d); S.ttWeekQ = q; S.ttW = null; S.ttMapOn = 0; return keepScroll(render); }
     if (a === "ttWeekReload") { S.ttW = null; return keepScroll(render); }
+    if (a === "ttPPMode") { S.ttPP = b.dataset.v === "1"; try { localStorage.setItem("bsp-tt-pp", S.ttPP ? "1" : "0"); } catch (e) {} if (S.ttPP && S.ttPPStart) ttPPLoad(S.ttPPStart); else if (!S.ttPP) S.ttR = null; return keepScroll(render); }
+    if (a === "ttDec") { S.ttDec = b.dataset.v === "1"; try { localStorage.setItem("bsp-tt-dec", S.ttDec ? "dec" : "hm"); } catch (e) {} return keepScroll(render); }
+    if (a === "ttPPGo") { S.ttPPStart = ttWeekShift(S.ttPPStart, +b.dataset.d); return keepScroll(render); }
+    if (a === "ttPPReload") { S.ttPPD = null; return keepScroll(render); }
+    if (a === "ttPPEmp") { S.ttPPOpen = S.ttPPOpen || {}; S.ttPPOpen[b.dataset.emp] = !S.ttPPOpen[b.dataset.emp]; return keepScroll(render); }
+    if (a === "ttPPNeed") { S.ttPPNeed = !S.ttPPNeed; return keepScroll(render); }
+    if (a === "ttPPWeek") { S.ttPP = false; S.ttRWeek = b.dataset.w; S.ttR = null; if (b.dataset.emp) { S.ttOpenEmp = S.ttOpenEmp || {}; S.ttOpenEmp[b.dataset.emp] = true; } render(); return window.scrollTo(0, 0); }
+    if (a === "ttPPApprove") return run(b, async function () { var ws = b.dataset.w.split(","), n = 0, errs = [];
+      for (var k = 0; k < ws.length; k++) { try { await call("ttApprove", { emp: b.dataset.emp, week: ws[k] }); n++; } catch (e) { errs.push("Week " + (ws[k] === S.ttPPStart ? 1 : 2) + ": " + e.message); } }
+      S.ttR = null; ttPPLoad(S.ttPPStart); toast((n ? "Approved " + n + " week" + (n > 1 ? "s" : "") + (errs.length ? ". " : "") : "") + errs.join(" ")); keepScroll(render); });
+    if (a === "ttPPClose") return run(b, async function () { var d = S.ttPPD, done = 0;
+      for (var k = 0; k < 2; k++) { var r = d && d.w[k]; if (!r || !r.week || r.week.status === "closed") continue; try { await call("ttClose", { week: r.week.start }); done++; } catch (e) { toast("Week " + (k + 1) + " didn't close: " + e.message); break; } }
+      S.ttR = null; ttPPLoad(S.ttPPStart); if (done) toast(done === 2 ? "Pay period closed. Later changes will show as adjustments." : "Week closed."); keepScroll(render); });
+    if (a === "ttPPCsv") return ttPPCsv();
+    if (a === "ttPPPrint") { document.body.classList.add("tt-pp-print"); var off = function () { document.body.classList.remove("tt-pp-print"); window.removeEventListener("afterprint", off); }; window.addEventListener("afterprint", off); window.print(); return setTimeout(off, 1500); }
     if (a === "ttRGo") { S.ttRWeek = ttWeekShift(S.ttR && S.ttR.week ? S.ttR.week.start : "", +b.dataset.d); S.ttR = null; return keepScroll(render); }
     if (a === "ttRReload") { ttReviewLoad(true); return keepScroll(render); }
     if (a === "ttPHOpen") { S.ttPH = !S.ttPH; return keepScroll(render); }

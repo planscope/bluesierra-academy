@@ -54,7 +54,9 @@ var TT_RULES = { v: "CA-2026.1", note: "Estimate. Accounting must validate these
 function ttCfg() { return cfgMemo("tt", ttCfg0); }
 function ttCfg0() {
   var pr = cfgProps(), n = function (k, d) { var v = Number(pr.getProperty(k)); return isFinite(v) && pr.getProperty(k) !== null ? v : d; };
-  return { week_start: n("TT_WEEK_START", 1), radius: n("TT_RADIUS_M", 150), acc_ok: n("TT_ACC_OK_M", 100), acc_bad: n("TT_ACC_BAD_M", 200), open_long_h: n("TT_OPEN_LONG_H", 12), long_shift_h: n("TT_LONG_SHIFT_H", 16), retention: pr.getProperty("TT_RETENTION") || "4 years", auto_lunch: String(pr.getProperty("TT_AUTO_LUNCH") || "1") !== "0" };
+  /* 17-dic (Jesús «pásalo a domingo–sábado»): the workweek runs Sunday 12:00 am to Saturday 11:59 pm, like the office pays (pay periods of 14 days from Sun 2026-12-13).
+     A new key on purpose, so an old TT_WEEK_START=1 left in the script properties can't bring Monday back. No week had been approved or closed yet when it changed. */
+  return { week_start: n("TT_WEEK_START_SUN", 0), pay_anchor: String(pr.getProperty("TT_PAY_ANCHOR") || "2026-12-13"), radius: n("TT_RADIUS_M", 150), acc_ok: n("TT_ACC_OK_M", 100), acc_bad: n("TT_ACC_BAD_M", 200), open_long_h: n("TT_OPEN_LONG_H", 12), long_shift_h: n("TT_LONG_SHIFT_H", 16), retention: pr.getProperty("TT_RETENTION") || "4 years", auto_lunch: String(pr.getProperty("TT_AUTO_LUNCH") || "1") !== "0" };
 }
 /* ---- time helpers (UTC in storage, company time zone on screen) ---- */
 function ttMs(iso) { var t = Date.parse(String(iso || "")); return isNaN(t) ? null : t; }
@@ -482,7 +484,8 @@ function ttAutoCloseEmp(emp, nowMs) {
   ttShifts(ttEvents(emp), nowMs).forEach(function (s) {
     if (!s.open || s.voided || s.broken) return;
     var hm = ttDayEndFor(emp, s.day), endMs = ttFromLocal(s.day + " " + hm), lastMs = s.events.reduce(function (m, e) { var t = ttMs(e.at); return t > m ? t : m; }, s.start);
-    if (nowMs < Math.max(endMs, lastMs) + 2 * 36e5) return;                                   // still within the day (2 h of grace)
+    if (s.start >= endMs) return;                                                             // 16-dic: started after the scheduled end (a late job): never closed at 0 h; it stays open for its real time
+    if (nowMs < Math.max(Math.max(endMs, lastMs) + 2 * 36e5, ttFromLocal(s.day + " 23:00"))) return;   // 16-dic: only once the day is really over (11 pm), so someone working late still sees «Check out»; it still closes at the scheduled end
     var at = Math.max(lastMs, Math.min(endMs, nowMs));
     insert("TtEvents", { id: newId("te"), emp: emp, actor: "system", kind: "out", at: ttIso(at), device_at: "", recv_at: ttIso(nowMs), tz: CONFIG.TZ, act: "", ref_type: "", ref_id: "", ref_name: "",
       lat: "", lon: "", acc: "", loc_at: "", loc_status: "none", zone: "none", zone_name: "", zone_m: "", source: "auto", offline: "", seq: "", client_key: "", device: "", shift_id: s.id, supersedes: "", corr_id: "",
@@ -495,7 +498,7 @@ function ttAutoCloseAll() {                                                     
   return withLock(function () { var n = 0; ttTeam().forEach(function (p) { n += ttAutoCloseEmp(normEmail(p.email)); }); if (n) { ttBump(); if (typeof dataBump === "function") dataBump(); } return n; });
 }
 function ttForgotMonth(emp, evs) {                                                          // strikes this calendar month
-  var m = ttDayOf(ttNow()).slice(0, 7); return (evs || ttEvents(emp)).filter(function (e) { return e.source === "auto" && e.kind === "out" && ttDayOf(ttMs(e.at)).slice(0, 7) === m; }).length;
+  var m = ttDayOf(ttNow()).slice(0, 7); return ttLive(evs || ttEvents(emp)).filter(function (e) { return e.source === "auto" && e.kind === "out" && ttDayOf(ttMs(e.at)).slice(0, 7) === m; }).length;
 }
 /* Properties measured on their own (their own choice on the clock): Script Property TT_OWN_PROPS (property ids, comma-separated);
    until it's set, Park McKee HOA (Jesús, 24-nov). */
@@ -592,7 +595,7 @@ ACTIONS.ttPunch = function (me, b) {
   var dup = findBy("TtEvents", "client_key", key);
   if (dup) return { dup: true, status: dup.status, event: ttEvOut(dup), state: ttStateOf(dup.emp) };   // a double tap or a retry of the same tap: nothing new is saved
   var kind = String(b.kind || ""); if (["in", "out", "meal_start", "meal_end", "rest_start", "rest_end", "switch", "presence"].indexOf(kind) < 0) throw new Error("Unknown action.");
-  var nowMs = ttNow(), offline = !!b.offline, dev = ttMs(b.device_at), at = nowMs, notes = [], status = "ok";
+  var nowMs = ttNow(), offline = !!b.offline, dev = ttMs(b.device_at), at = nowMs, notes = [], status = "ok", autoSup = "";
   if (offline) {                                                                        // saved on the phone without signal: its own clock is all we have, and it says so
     if (dev == null) throw new Error("Missing the time of the offline record.");
     if (dev > nowMs + 120000) { notes.push("device clock was ahead of the server"); at = nowMs; } else at = dev;
@@ -608,10 +611,18 @@ ACTIONS.ttPunch = function (me, b) {
     job = ttJob(me, emp, b);
   } else {
     var tg = offline ? (shifts.filter(function (s) { return at >= s.start && (s.end == null || at <= s.end); }).pop() || open) : open;
+    /* 16-dic (audit): working past the schedule, the automatic check-out closed the day at 3:30 and the real check-out at 6 pm
+       answered «You're not checked in» (and counted a forgotten check-out). Now the real check-out that same day replaces the automatic one. */
+    if (!tg && kind === "out") shifts.forEach(function (s) {
+      if (s.open || s.end == null || ttDayOf(s.start) !== ttDayOf(at) || at <= s.end || at - s.end > 12 * 36e5) return;
+      var oe = s.events.filter(function (e) { return e.kind === "out"; }).pop();
+      if (oe && oe.source === "auto") { tg = s; autoSup = oe.id; }
+    });
+    if (autoSup) notes.push("replaces the automatic check-out");
     if (!tg && !offline && stale) throw ttErr(me, "Tu entrada del " + ttHuman(stale.start) + " sigue abierta. Dinos a qué hora saliste ese día (abajo en «Mi reloj»).", "Your check-in from " + ttHuman(stale.start) + " is still open. Tell us what time you left that day.");
     if (!tg) { if (!offline) throw ttErr(me, "No tienes entrada registrada.", "You're not checked in."); status = "conflict"; notes.push("no open shift for it"); }
     else {
-      sid = tg.id; var m = tg.mode;
+      sid = tg.id; var m = autoSup ? "work" : tg.mode;
       var okk = { work: ["meal_start", "rest_start", "switch", "out", "presence"], meal: ["meal_end", "out", "presence"], rest: ["rest_end", "out", "presence"] }[m] || [];
       if (!offline && okk.indexOf(kind) < 0) throw ttErr(me, "Esa acción no aplica ahora.", "That doesn't apply right now.");
       if (at < tg.start) { status = "conflict"; notes.push("earlier than the check-in"); }
@@ -637,6 +648,7 @@ ACTIONS.ttPunch = function (me, b) {
     act: kind === "in" || kind === "switch" ? job.act : "", act_note: kind === "in" || kind === "switch" ? job.act_note || "" : "", ref_type: job.ref_type || "", ref_id: job.ref_id || "", ref_name: job.ref_name || "",
     source: src, offline: offline ? "yes" : "", seq: String(num(b.seq) || ""), client_key: key, device: clean(b.device, 200), shift_id: sid, supersedes: "", corr_id: "", note: notes.join("; "), status: status, case_id: "", scope_id: kind === "in" || kind === "switch" ? job.scope_id || "" : "" }, loc);
   if (ev.lat) ev.loc_addr = ttAddr(ev.lat, ev.lon);
+  if (autoSup) ev.supersedes = autoSup;                                                   // the automatic check-out steps aside (kept in the history)
   if (src !== "supervisor") {                                                             // a supervisor clocking for someone uses their own phone on purpose
     var dv = ttDev(emp, b.device_id, b.device, "punch"); ev.device_hash = dv.dev || ""; ev.device_flag = dv.flag; ev.device_owner = dv.owner || "";
     if (placeEv && dv.flag !== "ok" && ev.presence === "verified") { ev.presence = "unverified"; ev.presence_reason = dv.flag === "other_person" ? "other_device" : dv.flag === "no_device" ? "no_device" : dv.flag === "blocked" ? "blocked_device" : "new_device"; }
@@ -716,7 +728,7 @@ function ttWeekOf(emp, ws, forReviewer) {
   var byAct = {}; inWeek.forEach(function (s) { if (s.voided) return; s.segs.forEach(function (g) { var k = g.kind === "rest" ? "rest" : g.act; byAct[k] = (byAct[k] || 0) + (g.to - g.from); }); });
   Object.keys(byAct).forEach(function (k) { byAct[k] = ttMin(byAct[k]); });
   var wk = findBy("TtWeeks", "key", ws + "|" + emp), per = findBy("TtPeriods", "id", ws) || { id: ws, status: "open", version: "0" };
-  var cors = rows("TtCorrections").filter(function (c) { return c.emp === emp && (c.period_id === ws || ["pending", "needs_info"].indexOf(c.status) > -1); }).map(ttCorOut);
+  var cors = ttSweepApplied(rows("TtCorrections").filter(function (c) { return c.emp === emp && (c.period_id === ws || ["pending", "needs_info"].indexOf(c.status) > -1); })).map(ttCorOut);
   var hash = ttHash(days, inWeek);
   return { emp: emp, name: personName(emp), pay_type: who.pay_type || "", week: { start: ws, end: we, status: per.status, version: num(per.version) }, days: days, replaced: replaced, conflicts: conflicts,
     totals: { paid_min: days.reduce(function (a, d) { return a + d.paid_min; }, 0), meal_min: ttMin(inWeek.reduce(function (a, s) { return a + (s.voided ? 0 : s.meal); }, 0)), by_act: byAct }, calc: calc,
@@ -877,6 +889,35 @@ ACTIONS.ttRequestCorrection = function (me, b) {
 };
 function ttCorNeed(me, id) { var c = findBy("TtCorrections", "id", String(id || "")); if (!c) throw new Error("Correction not found."); return c; }
 function ttHist(c, me, what, note) { var h = parseJson(c.history, []); h.push({ at: ttIso(ttNow()), by: me.email, what: what, note: note || "" }); return JSON.stringify(h); }
+/* 15-dic (Sareli, #599): a pending correction whose change is already in the record (the office fixed it another way, e.g. Jose's
+   check-out on Dec 9) closes itself as «already applied», so the list only shows what still needs a decision. Conservative: every
+   change must already be there (same kind within 60 min, the record already moved/retagged by someone else, or the shift already voided). */
+function ttAlready(c, evs) {
+  var ch = parseJson(c.changes, []); if (!ch.length) return false;
+  var live = ttLive(evs), byId = {}; evs.forEach(function (e) { byId[e.id] = e; });
+  var gone = {}; evs.forEach(function (e) { if (e.supersedes) gone[e.supersedes] = e; });
+  var sh = ttShifts(evs), H = 60 * 6e4;
+  return ch.every(function (x) {
+    if (x.op === "add") { var at = ttMs(x.at); if (!isFinite(at)) return false;
+      return live.some(function (e) { return e.kind === x.kind && e.corr_id !== c.id && Math.abs(ttMs(e.at) - at) <= H && (x.kind === "in" || !x.shift_id || e.shift_id === x.shift_id); }); }
+    if (x.op === "move" || x.op === "retag") { var o = byId[x.target]; if (!o) return false; var g = gone[o.id];
+      if (g && g.corr_id !== c.id) return true;                                              // someone already changed that record
+      if (x.op === "move") return Math.abs(ttMs(o.at) - ttMs(x.at)) < 6e4;
+      return !!x.job && String(o.ref_id || "") === String(x.job.ref_id || "") && String(o.ref_type || "") === String(x.job.ref_type || ""); }
+    if (x.op === "void" || x.op === "restore") { var s0 = sh.filter(function (q) { return q.id === x.shift_id; })[0]; return !!s0 && (x.op === "void") === !!s0.voided; }
+    return false;
+  });
+}
+function ttSweepApplied(list) {
+  var by = {};
+  return list.filter(function (c) {
+    if (["pending", "needs_info"].indexOf(c.status) < 0) return true;
+    var evs = by[c.emp] || (by[c.emp] = ttEvents(c.emp));
+    if (!ttAlready(c, evs)) return true;
+    var sys = { email: "" }, patch = { status: "applied", decided_by: "", decided_at: ttIso(ttNow()), decision_note: "Already in the record", history: ttHist(c, sys, "already applied", "Already in the record") };
+    update("TtCorrections", "id", c.id, patch); Object.assign(c, patch); return true;
+  });
+}
 /* The admin's manual edit: applied right away, with its reason; the original records stay on file as "replaced". */
 ACTIONS.ttAdminEdit = function (me, b) {
   if (me.role !== "admin" || me.preview) throw new Error("Only the admin edits hours.");
@@ -958,7 +999,7 @@ function ttExc(emp, shifts, from, to, evs) {
     else if (!s.open && paid > 600 && s.meals.length < 2) add({ key: "meal2:" + s.id, kind: "meal", day: s.day, shift_id: s.id, priority: 2, title: "Second meal period to review", why: Math.round(paid / 6) / 10 + " h with " + s.meals.length + " meal recorded", next: "Review with accounting" });
     s.events.forEach(function (e) {
       if (e.source === "correction") return;
-      if (isTrue(e.offline)) add({ key: "off:" + e.id, kind: "offline", day: s.day, shift_id: s.id, priority: 3, title: "Recorded without signal", why: "Time comes from the phone's clock; it reached the server " + ttHuman(ttMs(e.recv_at)), next: "Confirm the time looks right" });
+      if (isTrue(e.offline) && !(ttMs(e.recv_at) - ttMs(e.at) < 10 * 6e4)) add({ key: "off:" + e.id, kind: "offline", day: s.day, shift_id: s.id, priority: 3, title: "Recorded without signal", why: "Time comes from the phone's clock; it reached the server " + ttHuman(ttMs(e.recv_at)), next: "Confirm the time looks right" });
     });
   });
   (evs || []).forEach(function (e) { var d = ttDayOf(ttMs(e.at)); if (e.status === "conflict" && d >= from && d <= to) add({ key: "conf:" + e.id, kind: "conflict", day: d, shift_id: e.shift_id, priority: 1, title: "A record didn't fit", why: (e.note || "conflict") + " (" + e.kind + " " + ttHuman(ttMs(e.at)) + ")", next: "Decide with an office correction; the record stays on file" }); });
@@ -1036,7 +1077,8 @@ function ttReviewBuild(me, b, pm, ws) {
   var people = scope.map(function (emp) {
     var w = ttWeekOf(emp, ws, true), pr = findPerson(emp) || {};                         // everyone on the team shows, even with no hours this week…
     var inact = isTrue(pr.tt_inactive);                                                // #295: someone who left shows only in the weeks they worked
-    var has = (pr.role !== "admin" && !inact) || w.totals.paid_min > 0 || w.open_shifts > 0 || w.days.some(function (d) { return d.shifts.length; }) || w.corrections.some(function (c) { return c.status === "pending"; });   // …except the admin, unless he has hours to fix
+    var has = (pr.role !== "admin" && !inact && ttEnabled(pr)) ||   /* #600 (Sareli, 15-dic): clock off + no hours = not in the table (Juan, Demetrio) */
+      w.totals.paid_min > 0 || w.open_shifts > 0 || w.days.some(function (d) { return d.shifts.length; }) || w.corrections.some(function (c) { return c.status === "pending"; });   // …except the admin, unless he has hours to fix
     var loc = { inside: 0, outside: 0, unknown: 0, nogps: 0 };                          // where the taps happened vs the place they picked (office only)
     w.days.forEach(function (d) { d.shifts.forEach(function (s) { s.events.forEach(function (e) {
       if (e.source === "correction" || !e.presence) return;                                // check-ins, jobsite moves and retries
@@ -1056,7 +1098,7 @@ function ttReviewBuild(me, b, pm, ws) {
       }) }; }),
       now: (function () { var o = ttStateOf(emp); return o.shift ? { since: o.shift.start, place: o.shift.job && o.shift.job.ref_name } : null; })() } : null;
   }).filter(Boolean);
-  var cors = rows("TtCorrections").filter(function (c) { return scope.indexOf(c.emp) > -1 && (c.status === "pending" || c.status === "needs_info"); }).map(function (c) {
+  var cors = ttSweepApplied(rows("TtCorrections").filter(function (c) { return scope.indexOf(c.emp) > -1 && (c.status === "pending" || c.status === "needs_info"); })).filter(function (c) { return c.status === "pending" || c.status === "needs_info"; }).map(function (c) {
     var o = ttCorOut(c), sh = ttShifts(ttEvents(c.emp)); o.can_decide = c.emp !== self && c.requested_by !== self && (!(per.id === c.period_id && per.status === "closed") || !!pm.accounting);
     o.near = sh.filter(function (s) { return Math.abs(new Date(s.day) - new Date(c.date)) <= 864e5; }).map(function (s) { return ttShiftOut(s, true); });   // the record as it is now, side by side
     var crews = ttCrewsOf(c.emp).map(function (x) { return x.id; }); o.assigned = rows("LsVisits").filter(function (v) { return v.date === c.date && crews.indexOf(v.crew_id) > -1; }).map(function (v) { var p = findBy("LsProps", "id", v.property_id) || {}; return { name: p.name || "Visit", status: v.status, stop: v.stop }; });
@@ -1068,7 +1110,9 @@ function ttReviewBuild(me, b, pm, ws) {
   var hist = ttHistory(scope, ws, we, pm), byShift = {};
   hist.forEach(function (h) { if (h.shift_id) (byShift[h.shift_id] = byShift[h.shift_id] || []).push(h); });
   people.forEach(function (p) { p.days.forEach(function (d) { d.shifts.forEach(function (sh) { if (byShift[sh.id]) sh.hist = byShift[sh.id].slice(0, 5); }); }); });
-  return { week: { start: ws, end: we, status: per.status, version: num(per.version), closed_by: per.closed_by ? personName(per.closed_by) : "", closed_at: per.closed_at || "", history: parseJson(per.history, []) },
+  return { week: { start: ws, end: we, status: per.status, version: num(per.version), closed_by: per.closed_by ? personName(per.closed_by) : "", closed_at: per.closed_at || "", history: parseJson(per.history, []),
+      snapshot: per.status === "closed" ? parseJson(per.snapshot, null) : null },   // pay period view: closed weeks show what was paid, and any change since as an adjustment
+    pay: { anchor: ttCfg().pay_anchor, days: 14, week_start: ttCfg().week_start },
     people: people, corrections: cors, cases: cases, can_close: !!(pm.accounting && pm.period_close), blockers: blockers, rules: TT_RULES, today: ttDayOf(ttNow()), perms: pm,
     log: hist.filter(function (h) { var d = String(h.at).slice(0, 10); return h.in_week || (d >= ws && d <= ttAddDays(we, 7)); }).slice(0, 60), can_purge: me.role === "admin" && !me.preview };
 }
@@ -1680,6 +1724,8 @@ ACTIONS.ttLunchSet = function (me, b) {
     var emp = normEmail(c.emp), d = dateOrEmpty(c.date), m = Math.round(Number(c.minutes));
     if (!emp || !d || !(m >= 0 && m <= 120)) throw new Error("Lunch: pick 0 to 120 minutes.");
     if (scope.indexOf(emp) < 0) throw new Error("You don't review the hours of " + personName(emp) + ".");
+    if (emp === normEmail(me.email)) throw new Error("Nobody changes the lunch on their own hours. Another reviewer has to.");   // 17-dic payroll panel
+    var cl = findBy("TtPeriods", "id", ttWeekStart(d)); if (cl && cl.status === "closed") throw new Error("The week of " + d + " is closed for payroll. Ask for an office correction so it shows as an adjustment.");
     var L = ttLunchDay(emp, ttShifts(ttEvents(emp)), d); if (!L.worked) throw new Error(personName(emp) + " didn't work on " + d + ".");
     if (L.min === m) return;
     insert("TtLunch", { id: newId("tl"), emp: emp, date: d, minutes: String(m), before: String(L.min), reason: reason, by: normEmail(me.email), at: ttIso(ttNow()) });

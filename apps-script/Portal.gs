@@ -108,6 +108,7 @@ function doPost(e) {
     MAIL_NOTICES = notices;
     rid = ridOf(b);
     if (rid) { var prev = ridGet(rid); if (prev === "run") return out({ ok: false, running: true, error: "Still working on it…" }); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); ridPut(rid, "run"); }
+    if (pub && PIN_GATE[b.action]) pinGate(b);                                              // 16-dic: a wrong PIN is answered here, without waiting in line or holding up anyone's saves
     if (pub) res = PUBLIC_NO_LOCK[b.action] ? pub(b) : withLock(function () { return pub(b); });   // reading who you are never waits in line
     else {
       var me = FAST[b.action] ? authFast(b.token) : null;
@@ -178,6 +179,21 @@ function warmEnsure() {
     PropertiesService.getScriptProperties().setProperty("WARM_ON", "1"); } catch (e) {}
 }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+/* 16-dic (audit): wrong PINs used to wait in the same line as every save, so a script sending PINs could slow everyone down.
+   The PIN is checked here first, read-only; wrong tries are counted in the cache (5 → 15 minutes locked, same rule as before).
+   Only a right PIN goes on, in line, to open the session. */
+var PIN_GATE = { loginPin: 1, loginPhone: 1 };
+function pinGate(b) {
+  var who = b.action === "loginPhone" ? (typeof ttByPhone === "function" ? ttByPhone(ttPhone(b.phone)) : null) : findPerson(normEmail(b.email));
+  if (!who || !isTrue(who.active) || !who.pin_hash) return;                               // the usual answer comes from the login itself
+  var c = CacheService.getScriptCache(), k = "pinf:" + pkey(normEmail(who.email)), lockUntil = Number(c.get(k + ":lock") || 0);
+  if (lockUntil > Date.now()) throw new Error("Too many wrong PINs. Try again in " + Math.ceil((lockUntil - Date.now()) / 60000) + " min, or use “Forgot PIN”.");
+  if (sha(who.pin_salt + ":" + String(b.pin || "").replace(/\D/g, "")) === who.pin_hash) { c.remove(k); return; }
+  var fails = Number(c.get(k) || 0) + 1;
+  if (fails >= CONFIG.PIN_TRIES) { c.remove(k); c.put(k + ":lock", String(Date.now() + CONFIG.PIN_LOCK_MIN * 60000), CONFIG.PIN_LOCK_MIN * 60); throw new Error("Too many wrong PINs. It's locked for " + CONFIG.PIN_LOCK_MIN + " minutes, or use “Forgot PIN”."); }
+  c.put(k, String(fails), 3600);
+  throw new Error("That PIN isn't right. " + (CONFIG.PIN_TRIES - fails) + " tr" + (CONFIG.PIN_TRIES - fails === 1 ? "y" : "ies") + " left.");
+}
 /* One writer at a time. Locks are held only for sheet work (no email, no waiting on Google services that can be done after). */
 function withLock(fn) { var lock = LockService.getScriptLock(); if (!lock.tryLock(25000)) throw new Error("The portal is busy. Try again in a moment."); try { return fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); } }
 /* Login steps that only read (or only touch the cache) don't queue behind other people's saves. */
@@ -912,7 +928,7 @@ var ACTIONS = {
     if (patch.status === "sent" && !wasVisible) postEvent(p, me, "invoice", "sent invoice " + patch.number, (patch.title ? patch.title + " · " : "") + "$" + money(dueNow) + " due" + (patch.due ? " by " + patch.due : ""), "invoice:" + id, bch);
     if (patch.status === "paid" && (!old || old.status !== "paid")) postEvent(p, me, "paid", "marked invoice " + patch.number + " as paid", "$" + money(dueNow) + " received. Thank you!", "invoice:" + id, bch);
     if (b.notify && patch.status === "sent" && bch === "client") safeMail(function () {
-      emailClients(p, "Invoice " + patch.number + " · " + p.name,
+      emailBillers(p, "Invoice " + patch.number + " · " + p.name,
         "<p>A new invoice is ready in your portal: <b>" + esc(patch.title || patch.number) + "</b>, $" + money(num(patch.amount) - num(patch.retainage != null ? patch.retainage : old && old.retainage)) + (patch.due ? ", due " + esc(patch.due) : "") + ".</p>" + button("See the invoice", deep(p.id, "invoices")));
     }, "Saved, but the email to the client couldn't be sent.");
     return { id: id };
@@ -937,7 +953,7 @@ var ACTIONS = {
     }
     var lid = f.id || patch.id;
     if (b.askSign && kind === "change" && patch.status === "proposed" && billChannel(p) === "client") safeMail(function () {
-      emailClients(p, "Change order to sign · " + p.name, "<p>There is a change order for your review:</p><p><b>" + esc(patch.title) + "</b>" + (patch.number ? " (" + esc(patch.number) + ")" : "") + "<br>" +
+      emailBillers(p, "Change order to sign · " + p.name, "<p>There is a change order for your review:</p><p><b>" + esc(patch.title) + "</b>" + (patch.number ? " (" + esc(patch.number) + ")" : "") + "<br>" +
         (num(patch.amount) < 0 ? "−$" + money(-num(patch.amount)) : "+$" + money(patch.amount)) + " to your contract</p><p>You can review it and sign it in the portal in a minute.</p>" + button("Review & sign", deep(p.id, "overview") + "&co=" + encodeURIComponent(lid)));
     }, "Saved, but the email to the client couldn't be sent.");
     return {};
@@ -2675,6 +2691,12 @@ function remindersTick(force) {
   if (weekly) props.setProperty("REM_WEEK", today);
   return { sent: sent, weekly: weekly };
 }
+/* 16-dic (audit): invoices and change orders to sign carry amounts; they go only to outside people who can see billing on
+   this job (canBill: the client; the architect only when the job's billing includes «architect»). */
+function emailBillers(p, subject, html) {
+  rows("People").filter(function (x) { return isOutside(x) && isTrue(x.active) && splitIds(x.project_ids).indexOf(p.id) > -1 && canBill(x, p); })
+    .forEach(function (x) { sendMail(x.email, subject, "<p>Hi " + esc(first(x.name)) + ",</p>" + html); });
+}
 function emailClients(p, subject, html) {
   rows("People").filter(function (x) { return isOutside(x) && isTrue(x.active) && splitIds(x.project_ids).indexOf(p.id) > -1; })
     .forEach(function (x) { sendMail(x.email, subject, "<p>Hi " + esc(first(x.name)) + ",</p>" + html); });
@@ -3706,6 +3728,10 @@ PUBLIC.syncPull = function (b) {
   if (names.length) {
     var res = Sheets.Spreadsheets.Values.batchGet(id, { ranges: names.map(function (t) { return "'" + t + "'!A1:AZ"; }), valueRenderOption: "FORMATTED_VALUE" });
     (res.valueRanges || []).forEach(function (vr, i) { tabs[names[i]] = vr.values || []; });
+    var ppl = tabs.People; if (ppl && ppl.length) {                                        // 16-dic (audit): PIN hashes and salts never leave the server (the copy only needs to know a PIN exists)
+      var hd = ppl[0], ix = function (n) { return hd.indexOf(n); }, ih = ix("pin_hash"), is = ix("pin_salt");
+      tabs.People = ppl.map(function (r, j) { if (!j) return r; r = r.slice(); if (ih > -1 && r[ih]) r[ih] = "set"; if (is > -1) r[is] = ""; return r; });
+    }
   }
   var props = {}, all = PropertiesService.getScriptProperties().getProperties() || {};
   Object.keys(all).forEach(function (k) { if (SYNC_PROPS_OK.test(k) && !SYNC_PROPS_NO.test(k)) props[k] = all[k]; });
