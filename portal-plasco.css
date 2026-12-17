@@ -1033,3 +1033,10 @@ html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
 #bs-portal[data-skin=plasco][data-theme=dark] .ak-pill{background:var(--paper)!important;border-color:var(--line)!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ak-pill textarea,#bs-portal[data-skin=plasco][data-theme=dark] .ak-pill input{color:var(--ink)!important;background:transparent!important}
 #bs-portal[data-skin=plasco][data-theme=dark] .ak-dots{border-color:var(--line)!important}
+/* 17-dic (Jesús): «el espacio entre donde acaba el portal y donde dice Plasco está muy grande… puede ser más sutil». Closer to the content, smaller, quieter. */
+#bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in){padding:20px 0 0}
+#bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in) .sk-pow{font-size:11.5px;opacity:.7;transition:opacity .15s}
+#bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in) .sk-pow:hover{opacity:1}
+#bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in) .sk-plasco{height:13px}
+#bs-portal[data-skin=plasco] main.main:has(> .sk-foot:last-child){padding-bottom:28px}
+@media (max-width:760px){#bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in){padding:16px 0 8px}}
