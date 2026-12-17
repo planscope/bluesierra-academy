@@ -14,7 +14,11 @@
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
   /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
   var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
-  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1"); document.head.appendChild(skl); } }
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq1"; document.head.appendChild(skl); } }
+  /* 17-dic (Jesús «Acepto», #632, after a 7-person panel): «toques» over the Plasco look — the job's latest photo as its cover, calmer cards, state-only colors.
+     ?tq=off turns them off on that device; ?tq=on brings them back. */
+  var TQ = !!SKIN && (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("tq"); if (q === "on") localStorage.removeItem("bsp-tq"); else if (q === "off") localStorage.setItem("bsp-tq", "off"); v = localStorage.getItem("bsp-tq") || ""; } catch (e) {} return v !== "off"; })();
+  if (TQ) root.setAttribute("data-tq", "");
   var PHASES = ["Design", "Permits", "Pre-construction", "Construction", "Punch list", "Complete"];
   var TOKEN_KEY = API ? "bsp-session" : "bsp-preview-session";   // the preview never touches a real login
   var S = { sideOff: (function () { try { return !!localStorage.getItem("bsp-side-off"); } catch (e) { return false; } })(), sched: { view: "gantt", month: "" }, seq: 0, loadErr: "", token: store("get"), me: null, projects: null, pid: null, data: null, tab: "overview", step: "email", email: "", err: "", busy: false, pending: [], lb: null, modal: null };
@@ -424,6 +428,7 @@
     floaters.forEach(function (el) { root.appendChild(el); });
     Object.keys(kept).forEach(function (q) { var el = root.querySelector(q); if (el) { el.classList.add("still"); el.scrollTop = kept[q]; } });
     if (SKIN) skPaint();
+    if (TQ) { var rk = [S.pid || "", S.pid ? S.tab || "" : skView(), S.pid ? !!S.data : 1].join("|"), mn = root.querySelector(".main"); if (S.tqKey != null && rk !== S.tqKey && mn) mn.classList.add("tq-enter"); S.tqKey = rk; }   // the 0.18 s fade only when the screen changes, never on a refresh
     if (S.tour) drawTour(0);                      // a redraw wipes the overlay: put it back on the same step, without scrolling
     if (S.tab === "messages" && S.data) setTimeout(markChannelRead, 0);
     // Timeline wider than the screen (phones): keep the scroll position, or start with today in view.
@@ -768,7 +773,7 @@
       needTop + '<div class="grid g4">' +
       stat("Progress", Number(p.progress || 0) + "%", '<div class="bar" style="margin-top:10px"><i style="width:' + Number(p.progress || 0) + '%"></i></div>') +
       stat(staff() ? "Waiting on the client" : "Waiting on you", String(oq.length + todo.length + nco), (nco ? nco + " to sign · " : "") + oq.length + " question" + (oq.length === 1 ? "" : "s") + " · " + todo.length + " checklist") +
-      ((crew() && !d.billing) || d.billing === false ? stat("Plans", String(planSets().length), planSets().length ? "Latest: " + esc(planSets()[0].latest.set + " " + planSets()[0].latest.rev) : "None yet") : stat("Balance due", money(due), overdue ? '<span style="color:var(--bad)">' + overdue + " overdue</span>" : "Nothing overdue")) +
+      ((crew() && !d.billing) || d.billing === false ? stat("Plans", String(planSets().length), planSets().length ? "Latest: " + esc(planSets()[0].latest.set + " " + planSets()[0].latest.rev) : "None yet") : stat("Balance due", money(due), overdue ? '<span class="bad" style="color:var(--bad)">' + overdue + " overdue</span>" : "Nothing overdue")) +
       stat("Target completion", p.target_date ? day(p.target_date) : "—", p.start_date ? "Started " + day(p.start_date) : "") + "</div>" +
       (cm.has ? '<div class="section-title"><h2>Contract</h2><button class="link" data-a="tab" data-t="invoices">Contract & billing</button></div><div class="card contract">' +
         '<div class="c-top"><div><div class="eyebrow">Contract total</div><div class="c-mid">' + money(cm.total) + '</div></div><div class="c-side"><div class="eyebrow">Paid so far</div><div class="c-mid">' + pctOf(cm.paid, cm.total) + "%</div></div></div>" + contractBar(cm, true) + "</div>" : "") +
@@ -3342,14 +3347,35 @@
   function skPhase(ph) { return "sk-ph-" + String(ph || "").toLowerCase().replace(/[^a-z]/g, ""); }
   function skIni(n) { return String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
   /* The project page header, Plasco v3: title, one quiet line, the phases; at most two buttons (one cyan). Same buttons, same data. */
-  function skProjHead(p, idx) {
+  /* The cover: the newest photo this person can already see (never one waiting for OK), else the darkened site map, else a dark block. */
+  function tqCover(p) {
+    var ph = ((S.data && S.data.photos) || []).filter(function (x) { return !x.review && (x.full || x.thumb); }).sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); })[0];
+    var w = matchMedia("(max-width:640px)").matches ? 800 : 1600;
+    if (ph) return { url: String(ph.full || ph.thumb).replace(/([?&]sz=w)\d+/, "$1" + w), cap: "Site photo · " + day(String(ph.at || "").slice(0, 10)), map: "" };
+    return { url: "", cap: "", map: p.lat != null ? mapHtml(p) : "" };
+  }
+  /* Contract · paid · due on the cover, only for the people who already see the money on this job. */
+  function tqMoney() {
+    var d = S.data; if (!d || (crew() && !d.billing) || d.billing === false) return "";
+    var m = contractMath(); if (!m.has || !m.total) return "";
+    var k = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+    return '<div class="tq-money"><span><b>' + k(m.total) + "</b>contract</span><span><b>" + Math.round(m.paid / m.total * 100) + "%</b>paid</span>" + (m.waiting > 0 ? "<span><b>" + k(m.waiting) + "</b>due</span>" : "") + "</div>";
+  }
+  function skProjHead(p, idx, cur) {
     var sub = [p.city, p.phase, p.architect_name ? "Architect: " + p.architect_name : ""].filter(Boolean).map(esc).join(" · ");
     var acts = (S.me.admin && !S.viewAs ? '<button class="btn ghost" data-a="viewAs" data-v="client">' + skIco("eye") + "Client view</button>" : "") +
       (staff() ? '<button class="btn ghost sk-icon" data-a="modal" data-m="project" data-id="' + esc(p.id) + '" title="Edit project" aria-label="Edit project">' + skIco("pen") + "</button>" : "") +
       ((staff() || (archWrite() && !S.viewAs)) && S.tab !== "updates" && S.tab !== "photos" ? '<button class="btn sk-primary" data-a="tab" data-t="updates">' + skIco("plus") + "Daily log</button>" : "");
+    var steps = '<div class="stepper" aria-label="Project phase: ' + esc(p.phase) + '">' + PHASES.map(function (ph, i) { return '<div class="step ' + (i < idx ? "done" : i === idx ? "now" : "") + '"' + (i === idx ? ' aria-current="step"' : "") + "><i></i><span>" + esc(ph) + "</span></div>"; }).join("") + "</div>";
+    if (TQ) {
+      var dash = (cur || "overview") === "overview", cv = tqCover(p);
+      return '<section class="phead sk-ph tq-cover' + (dash ? "" : " tq-band") + (cv.map ? " has-map" : "") + '"' + (cv.url ? ' style="--cover:url(&quot;' + esc(cv.url) + '&quot;)"' : "") + ">" + cv.map +
+        '<div class="phead-flex"><div><h1>' + esc(p.name) + '</h1><p class="sk-sub">' + sub + "</p>" + (dash ? tqMoney() : "") + "</div></div>" +
+        (dash && cv.cap ? '<span class="tq-date">' + esc(cv.cap) + "</span>" : "") + "</section>" +
+        '<div class="tq-strip">' + hereNow() + acts + "</div>" + steps;
+    }
     return '<section class="phead sk-ph"><div class="phead-flex"><div><h1>' + esc(p.name) + '</h1><p class="sk-sub">' + sub + "</p></div>" +
-      '<div class="ph-right">' + hereNow() + acts + "</div></div></section>" +
-      '<div class="stepper" aria-label="Project phase: ' + esc(p.phase) + '">' + PHASES.map(function (ph, i) { return '<div class="step ' + (i < idx ? "done" : i === idx ? "now" : "") + '"><i></i><span>' + esc(ph) + "</span></div>"; }).join("") + "</div>";
+      '<div class="ph-right">' + hereNow() + acts + "</div></div></section>" + steps;
   }
   /* ================= v3 (Jesús, 12-dic: «simplifícalo… los avatars ya no entran… que funcione tal cual como foreman.co») =================
      One system for the portal, app.plasco.ai and the iPhone app: 5 places (Home · Projects · Records · Time · More), one «Ask Plasco»
@@ -3416,7 +3442,7 @@
   function skWide() { try { return localStorage.getItem("bsp-sk-wide") === "1"; } catch (e) { return false; } }
   /* Desk: 64 px of icons, the name on hover; «[» opens it to 224 px with names, like Plasco. */
   function skRail() {
-    var it = function (x) { return (x.div ? '<i class="sk-div"></i>' : "") + '<button class="s-item sk-r' + (x.on ? " on" : "") + '" ' + x.a + ' data-tip="' + esc(x.t) + '" aria-label="' + esc(x.t) + '"><span class="sk-ni">' + skIcoOn(x.ic, x.on) + skNum(x.n) + '</span><span class="sk-rl">' + esc(x.t) + "</span></button>"; };
+    var it = function (x) { return (x.div ? '<i class="sk-div"></i>' : "") + '<button class="s-item sk-r' + (x.on ? " on" : "") + '"' + (x.on ? ' aria-current="page"' : "") + " " + x.a + ' data-tip="' + esc(x.t) + '" aria-label="' + esc(x.t) + '"><span class="sk-ni">' + skIcoOn(x.ic, x.on) + skNum(x.n) + '</span><span class="sk-rl">' + esc(x.t) + "</span></button>"; };
     var news = skNewsItems().length;
     return '<aside class="side sk-rail' + (skWide() ? " wide" : "") + '" data-lenis-prevent>' + skPlaces().map(it).join("") +
       (staff() ? it({ t: "More", ic: "more", a: 'data-a="skMore"', on: skMoreOn() || S.skMore }) : "") +
@@ -3469,7 +3495,7 @@
   /* Home header: hello, Today | Activity, and the cyan «New project» on Projects. The old chip row stays hidden (⌘K reads it). */
   function skHead(view, chips) {
     var home = view === "today" || view === "activity";
-    return '<div class="section-title sk-hd"><div><h2>' + esc(home ? skHello() : SK_TITLE[view] || "Home") + "</h2>" + (SK_DESC[view] ? '<p class="sk-desc">' + SK_DESC[view] + "</p>" : "") + "</div>" +
+    return '<div class="section-title sk-hd"><div><h2' + (home ? ' class="tq-hello"' : "") + ">" + esc(home ? skHello() : SK_TITLE[view] || "Home") + "</h2>" + (SK_DESC[view] ? '<p class="sk-desc">' + SK_DESC[view] + "</p>" : "") + "</div>" +
       (view === "projects" && !S.viewAs ? '<button class="btn sk-primary" data-a="modal" data-m="project">' + skIco("plus") + "New project</button>" : "") + "</div>" +
       (home && !S.viewAs ? '<div class="sk-seg" role="tablist"><button data-a="homeView" data-v="today" class="' + (view === "today" ? "on" : "") + '">Today</button><button data-a="homeView" data-v="activity" class="' + (view === "activity" ? "on" : "") + '">Activity</button></div>' : "") + chips;
   }
@@ -3487,7 +3513,7 @@
     var g = groups.filter(function (x) { return x.m.indexOf(cur) > -1; })[0];
     var sub = g && g.m.length > 1 ? '<div class="sk-seg sk-subtabs">' + g.m.map(function (k) { return '<button data-a="tab" data-t="' + k + '" class="' + (k === cur ? "on" : "") + '">' + esc(SK_SUB[k] || skStrip(have[k][1])) + (have[k][2] ? '<span class="count">' + have[k][2] + "</span>" : "") + "</button>"; }).join("") + "</div>" : "";
     var dash = cur === "overview" ? '<div class="sk-day">' + todayHtml(p) + "</div>" + (p.summary ? '<p class="sk-sum">' + esc(p.summary) + "</p>" : "") : "";
-    return skProjHead(p, idx) + nav + sub + dash + body();
+    return skProjHead(p, idx, cur) + nav + sub + dash + body();
   }
   /* The mic: office → Ask Plasco listens (same as the iPhone app); everyone else → search, by voice. */
   function skMic() {
@@ -3570,7 +3596,7 @@
       (x.snooze_until ? '<button data-a="tdSnooze" data-i="' + i + '" data-d="">' + skIco("clock") + "Undo snooze</button>" : '<button data-a="tdSnooze" data-i="' + i + '" data-d="1">' + skIco("clock") + 'Tomorrow</button><button data-a="tdSnooze" data-i="' + i + '" data-d="7">' + skIco("cal") + "Next week</button>") +
       '<button data-a="tdNote" data-i="' + i + '">' + skIco("pen") + (x.note ? "Edit note" : "Add a note") + "</button>" +
       (S.me && S.me.admin && !S.viewAs && x.link && x.link.case_id ? '<button data-a="ttVPlace" data-case="' + esc(x.link.case_id) + '" data-emp="' + esc(x.link.emp || "") + '" data-name="' + esc((x.title || "").split(" · ").pop()) + '" data-place="">' + skIco("pin") + "Change place</button>" : "");
-    return '<div class="sk-td"><button class="sk-td-main" data-a="tdOpen" data-i="' + i + '"><i class="sk-dot ' + dot + '"></i><span class="sk-td-tx"><b class="td-t">' + esc(x.title) + "</b><small>" + esc(sub) + "</small>" +
+    return '<div class="sk-td' + (x.priority === 1 ? " tq-now" : x.priority === 2 ? " tq-soon" : "") + '"><button class="sk-td-main" data-a="tdOpen" data-i="' + i + '"><i class="sk-dot ' + dot + '"></i><span class="sk-td-tx"><b class="td-t">' + esc(x.title) + "</b><small>" + esc(sub) + "</small>" +
       (x.next ? '<small class="sk-td-next">Next: ' + esc(x.next) + "</small>" : "") + (x.note ? '<small class="sk-td-note sk-keep">Note: ' + esc(x.note) + (x.state_by ? " · " + esc(x.state_by) : "") + "</small>" : "") + "</span>" +
       '<span class="sk-td-when' + (x.priority === 1 ? " bad" : "") + '">' + esc(when) + (x.authority ? "<em>Needs Jesús</em>" : "") + (x.owner ? "" : "<em>No owner</em>") + "</span></button>" +
       '<details class="sk-td-more"><summary aria-label="Owner, snooze and note" title="Owner, snooze and note">' + skIco("more") + '</summary><div class="sk-td-menu">' + menu + "</div></details></div>";
@@ -3652,7 +3678,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261216103000";
+  var BUILD = "20261217110000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3662,8 +3688,8 @@
       var busy = S.modal || S.busy || document.querySelector(".hp-panel") || [].some.call(document.querySelectorAll("textarea, input[type=text]"), function (t) { return t.value && t === document.activeElement; });
       if (busy) { S.newBuild = true; return; }
       try { if (sessionStorage.getItem("bsp-reload-" + v.build)) return; sessionStorage.setItem("bsp-reload-" + v.build, "1"); } catch (e) { return; }   // once per version, never a loop
-      var sc = (document.querySelector('script[src*="portal-app.js"]') || {}).src, cs = (document.querySelector('link[href*="portal.css"]') || {}).href;
-      Promise.all([sc, cs].filter(Boolean).map(function (u) { return fetch(u, { cache: "reload" }).catch(function () {}); })).then(function () { location.reload(); });
+      var sc = (document.querySelector('script[src*="portal-app.js"]') || {}).src, cs = (document.querySelector('link[href*="portal.css"]') || {}).href, ps = (document.querySelector('link[href*="portal-plasco.css"]') || {}).href;
+      Promise.all([sc, cs, ps].filter(Boolean).map(function (u) { return fetch(u, { cache: "reload" }).catch(function () {}); })).then(function () { location.reload(); });
     }).catch(function () {});
   }
   setInterval(checkBuild, 5 * 60000); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkBuild(); });
@@ -7406,6 +7432,11 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-17a", fecha: "Dec 17", puntos: [
+      "<b>Each job opens with its latest site photo</b> (or the site map if there are no photos yet), the date it was taken, and the contract, paid and due amounts for those who already see billing. A photo waiting for OK never shows there.",
+      "<b>Cleaner cards and colors with one meaning each:</b> red only when something is overdue, cyan for the current phase, sand for what's done. «Needs you» marks urgent items with a red bar and «Soon» with a gray one.",
+      "<b>On the phone</b> the buttons sit under the photo and «Daily log» spans the full width."
+    ] },
     { id: "2026-12-15b", fecha: "Dec 15 (evening)", puntos: [
       "<b>Corrections to decide, shorter:</b> «The record now» shows each shift on one line (day, time → time, place, hours). Tap «details ▸» to see every check-in and location.",
       "<b>Send feedback</b> is back in plain sight: the flag at the bottom of the left bar (on the phone, first in «More»). Same window as before, with the screenshot."

@@ -854,3 +854,84 @@ body:has(.modal-bg) .sk-tabbar { display: none !important; }
 .hp-panel{color-scheme:light}
 .hp-chips .chip{color:#111}
 .hp-chips .chip.on{color:#fff}
+
+/* ================= «Toques» (17-dic, Jesús «Acepto» #632, after a 7-person panel: client, architect, office, field, accessibility, product, QA).
+   Everything sits under [data-tq]; ?tq=off on a device turns it off. Colors mean one thing each: red = overdue, cyan = current, sand = done. ================= */
+#bs-portal[data-skin=plasco][data-tq]{--r-sm:6px;--r-md:8px;--r-lg:10px;--tq-sh:0 1px 2px rgba(20,20,19,.04),0 4px 14px rgba(20,20,19,.05);--tq-line:rgba(31,30,29,.07);
+  --sand-ink:#8C7246;--cyan-ink:#1F8FB8;--wait-ink:#73726C;
+  background:radial-gradient(1200px 360px at 50% -140px,rgba(128,223,255,.12),transparent 70%),var(--paper)}
+#bs-portal[data-skin=plasco][data-theme=dark][data-tq]{--tq-sh:none;--tq-line:rgba(255,255,255,.08);--sand-ink:#B89B6A;--cyan-ink:#5BC8EE;--wait-ink:#9C9A92;background:var(--paper)}
+#bs-portal[data-tq] .stat b,#bs-portal[data-tq] .tq-money,#bs-portal[data-tq] .card.contract b{font-variant-numeric:tabular-nums}
+/* cards: 8 px corner, hairline + very soft shadow; only what opens something lifts */
+#bs-portal[data-tq] .main .card,#bs-portal[data-tq] .sk-day,#bs-portal[data-tq] .sk-td-list{border-radius:var(--r-md)!important;border:1px solid var(--tq-line)!important;box-shadow:var(--tq-sh)!important}
+#bs-portal[data-tq] .main .btn{border-radius:var(--r-sm)!important}
+#bs-portal[data-tq] .main .pill,#bs-portal[data-tq] .main .count{border-radius:999px!important}
+@media (hover:hover){#bs-portal[data-tq] .main a.card:hover,#bs-portal[data-tq] .main button.card:hover{transform:translateY(-1px)}}
+#bs-portal[data-tq] .card:focus-visible,#bs-portal[data-tq] .sk-td-main:focus-visible,#bs-portal[data-tq] .s-item:focus-visible,#bs-portal[data-tq] .btn:focus-visible{outline:2px solid var(--ink)!important;box-shadow:0 0 0 2px var(--paper) inset!important;outline-offset:1px}
+/* the cover: photo (or the dark site map), strong veil at the bottom, only name + place + numbers; the photo's date in the corner */
+#bs-portal[data-tq] .phead.tq-cover{position:relative;overflow:hidden;border-radius:var(--r-lg)!important;height:176px;min-height:0;padding:0!important;margin:4px 0 0;color:#fff;
+  background:linear-gradient(180deg,rgba(15,15,14,0) 30%,rgba(15,15,14,.72) 100%),var(--cover,none) center 45%/cover no-repeat,#1f1f1d!important}
+#bs-portal[data-tq] .phead.tq-cover.has-map{--mx:72%;--my:58%;background:#161513!important}
+#bs-portal[data-tq] .phead.tq-cover .ph-map{display:block}
+#bs-portal[data-tq] .phead.tq-cover .ph-osm{display:block;z-index:3}
+#bs-portal[data-tq] .phead.tq-cover .ph-pin{display:block;z-index:2}
+#bs-portal[data-tq] .phead.tq-cover.has-map::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(15,15,14,0) 30%,rgba(15,15,14,.72) 100%)}
+#bs-portal[data-tq] .phead.tq-cover .phead-flex{position:absolute;left:24px;right:24px;bottom:18px;z-index:2;margin:0}
+#bs-portal[data-tq] .phead.tq-cover h1{color:#fff;font-size:32px;letter-spacing:-.7px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#bs-portal[data-tq] .phead.tq-cover .sk-sub{color:#fff!important;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bs-portal[data-tq] .tq-money{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:8px;font-size:14px;color:#fff}
+#bs-portal[data-tq] .tq-money b{font-size:15px;font-weight:600;margin-right:5px}
+#bs-portal[data-tq] .tq-date{position:absolute;right:14px;bottom:12px;z-index:2;font-size:12px;color:#fff;opacity:.85}
+/* other tabs: a 96 px band, same photo, name only */
+#bs-portal[data-tq] .phead.tq-cover.tq-band{height:96px}
+#bs-portal[data-tq] .phead.tq-cover.tq-band .phead-flex{bottom:14px}
+#bs-portal[data-tq] .phead.tq-cover.tq-band h1{font-size:24px;-webkit-line-clamp:1}
+#bs-portal[data-tq] .phead.tq-cover.tq-band .ph-pin{display:none}
+/* the actions sit under the photo, on solid ground; Daily log stays solid cyan */
+#bs-portal[data-tq] .tq-strip{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 0 14px}
+#bs-portal[data-tq] .tq-strip:empty{padding:0;height:14px}
+/* phases: done = sand, current = strong cyan and a bold label, the rest gray */
+#bs-portal[data-tq] .stepper .step i{border-radius:3px!important}
+#bs-portal[data-tq] .stepper .step.done i{background:var(--sand-ink)!important;height:4px!important}
+#bs-portal[data-tq] .stepper .step.now i{background:var(--cyan-ink)!important;height:6px!important}
+#bs-portal[data-tq] .stepper .step.now span{font-weight:650;color:var(--ink)}
+/* stats: bigger even numbers; color only from real state (overdue = red rule) */
+#bs-portal[data-tq] .card.stat>b{font-size:28px;letter-spacing:-.6px}
+#bs-portal[data-tq] .card.stat{position:relative;overflow:hidden}
+#bs-portal[data-tq] .card.stat:has(.bad)::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--bad)}
+#bs-portal[data-tq] .card.stat .bar i{background:var(--cyan-ink)!important}
+#bs-portal[data-tq] .card.stat .bar,#bs-portal[data-tq] .card.stat .bar i,#bs-portal[data-tq] .cbar,#bs-portal[data-tq] .cbar i{border-radius:4px!important}
+#bs-portal[data-tq] .cbar{height:12px!important}
+/* Home: one list; a 4 px rule — red = now, gray = soon, nothing = the rest; no repeated dot */
+#bs-portal[data-tq] .sk-td{position:relative}
+#bs-portal[data-tq] .sk-td .sk-dot{visibility:hidden}
+#bs-portal[data-tq] .sk-td-main{min-height:44px}
+#bs-portal[data-tq] .sk-td.tq-now::before,#bs-portal[data-tq] .sk-td.tq-soon::before,#bs-portal[data-tq] .sk-td:has(>.sk-td-main .sk-td-when.bad)::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--bad);z-index:1}
+#bs-portal[data-tq] .sk-td.tq-soon::before{background:var(--wait-ink)}
+#bs-portal[data-tq] .tq-hello{font-size:30px!important;letter-spacing:-.7px}
+/* job thumbnails: bigger, rounded */
+#bs-portal[data-tq] .sk-thumb{width:64px;height:44px;border-radius:var(--r-sm)!important}
+/* rail: one treatment — a thin cyan stripe on the active place */
+#bs-portal[data-tq] .s-item.sk-r{position:relative}
+#bs-portal[data-tq] .s-item.sk-r.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--cyan-ink)}
+/* motion: opacity only, 180 ms, only when the screen changes */
+@keyframes tqIn{from{opacity:0}to{opacity:1}}
+#bs-portal[data-tq] .main.tq-enter>*{animation:tqIn .18s ease-out both}
+@media (prefers-reduced-motion:reduce){#bs-portal[data-tq] .main>*{animation:none!important}#bs-portal[data-tq] .main *{transition:none!important}}
+/* phone: 156 px cover, no avatars, ≥44 px buttons under it, Daily log full width */
+@media (max-width:640px){
+#bs-portal[data-tq] .phead.tq-cover{height:156px}
+#bs-portal[data-tq] .phead.tq-cover.tq-band{height:84px}
+#bs-portal[data-tq] .phead.tq-cover.has-map{--mx:88%;--my:44%}
+#bs-portal[data-tq] .phead.tq-cover .phead-flex{left:16px;right:16px;bottom:14px}
+#bs-portal[data-tq] .phead.tq-cover h1{font-size:24px}
+#bs-portal[data-tq] .phead.tq-cover.tq-band h1{font-size:20px}
+#bs-portal[data-tq] .tq-money{gap:0 14px;font-size:13px}#bs-portal[data-tq] .tq-money b{font-size:14px}
+#bs-portal[data-tq] .tq-date{display:none}
+#bs-portal[data-tq] .tq-strip{flex-wrap:wrap;justify-content:flex-start}
+#bs-portal[data-tq] .tq-strip .here-now{display:none}
+#bs-portal[data-tq] .tq-strip .btn{min-height:44px}#bs-portal[data-tq] .tq-strip .btn.sk-icon{width:44px!important;height:44px!important;min-width:44px}
+#bs-portal[data-tq] .tq-strip .sk-primary{flex:1 0 100%;min-height:48px;justify-content:center}
+}
+@media print{#bs-portal[data-tq]{background:#fff!important}#bs-portal[data-tq] .phead.tq-cover{background:none!important;height:auto;color:#141413}#bs-portal[data-tq] .phead.tq-cover .ph-map,#bs-portal[data-tq] .phead.tq-cover::after,#bs-portal[data-tq] .tq-date,#bs-portal[data-tq] .tq-strip{display:none!important}#bs-portal[data-tq] .phead.tq-cover .phead-flex{position:static}#bs-portal[data-tq] .phead.tq-cover h1,#bs-portal[data-tq] .tq-money,#bs-portal[data-tq] .phead.tq-cover .sk-sub{color:#141413!important}#bs-portal[data-tq] .card{box-shadow:none!important}#bs-portal[data-tq] .main>*{animation:none!important;opacity:1!important}}
+@media (forced-colors:active){#bs-portal[data-tq] .card{border:1px solid CanvasText!important}}
