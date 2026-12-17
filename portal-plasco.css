@@ -935,3 +935,28 @@ body:has(.modal-bg) .sk-tabbar { display: none !important; }
 }
 @media print{#bs-portal[data-tq]{background:#fff!important}#bs-portal[data-tq] .phead.tq-cover{background:none!important;height:auto;color:#141413}#bs-portal[data-tq] .phead.tq-cover .ph-map,#bs-portal[data-tq] .phead.tq-cover::after,#bs-portal[data-tq] .tq-date,#bs-portal[data-tq] .tq-strip{display:none!important}#bs-portal[data-tq] .phead.tq-cover .phead-flex{position:static}#bs-portal[data-tq] .phead.tq-cover h1,#bs-portal[data-tq] .tq-money,#bs-portal[data-tq] .phead.tq-cover .sk-sub{color:#141413!important}#bs-portal[data-tq] .card{box-shadow:none!important}#bs-portal[data-tq] .main>*{animation:none!important;opacity:1!important}}
 @media (forced-colors:active){#bs-portal[data-tq] .card{border:1px solid CanvasText!important}}
+
+/* 17-dic (Jesús: «#client se pierde entre el blanco y el gris»): in dark mode --ink turns light, so these filled «selected» controls were white text
+   on a light fill. Measured in the preview (contrast audit of every screen + each state); only the ones that failed. */
+#bs-portal[data-skin=plasco][data-theme=dark] .chan.on,
+#bs-portal[data-skin=plasco][data-theme=dark] .chan.dm.on,
+#bs-portal[data-skin=plasco][data-theme=dark] .ch-btn.call,
+#bs-portal[data-skin=plasco][data-theme=dark] .pill.dark,
+#bs-portal[data-skin=plasco][data-theme=dark] .ls-stop,
+#bs-portal[data-skin=plasco][data-theme=dark] [class=avatar],
+#bs-portal[data-skin=plasco][data-theme=dark] .ch-chip.on,
+#bs-portal[data-skin=plasco][data-theme=dark] .cl-how-n,
+#bs-portal[data-skin=plasco][data-theme=dark] .cl-n,
+#bs-portal[data-skin=plasco][data-theme=dark] .dk-bubble,
+#bs-portal[data-skin=plasco][data-theme=dark] .dk-chan.on,
+#bs-portal[data-skin=plasco][data-theme=dark] .dk-m.mine .dk-b,
+#bs-portal[data-skin=plasco][data-theme=dark] .m-replies .faces i,
+#bs-portal[data-skin=plasco][data-theme=dark] .mf-step.pro,
+#bs-portal[data-skin=plasco][data-theme=dark] .people-btn.on,
+#bs-portal[data-skin=plasco][data-theme=dark] .s-item.on,
+#bs-portal[data-skin=plasco][data-theme=dark] .sel-bar,
+#bs-portal[data-skin=plasco][data-theme=dark] .clear-all:hover,
+#bs-portal[data-skin=plasco][data-theme=dark] .n-x:hover,
+#bs-portal[data-skin=plasco][data-theme=dark] .pp-btn:hover{color:#10100F!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .mf-step.pro small,#bs-portal[data-skin=plasco][data-theme=dark] .mf-step.pro .eyebrow{color:rgba(16,16,15,.7)!important}
+#bs-portal[data-skin=plasco][data-theme=dark] .ch-btn.call:hover{background:#FFFFFD!important;color:#10100F!important}
