@@ -182,7 +182,9 @@
     });
   }
   var SYN = (function () { var u = SET.syn || ""; try { u = u || localStorage.getItem("bsp-syn") || ""; } catch (e) {} if (u === "off") return ""; u = u || "https://synology.tail4d0c6d.ts.net"; return /^https:\/\//.test(u) ? u.replace(/\/+$/, "") : ""; })();
-  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, ttState: 1, getProject: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttPlaceHours: 1, ttRenameInfo: 1, ttAssignInfo: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
+  var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, getProject: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttAssignInfo: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
+  /* 17-dic: hours reads (ttState, ttReview, ttLunchList, ttMyWeek, ttPlaceHours) go to Google only: the Synology copy still runs the code
+     from before the Sunday–Saturday week (@25), so it would show Monday weeks. Put them back once the Synology runs @30. */
   var SYN_NOSAVE = { acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
@@ -205,7 +207,7 @@
       if (m && g) { m.rt = g.rt; m.calls = g.calls; }
       S.synLast = Date.now(); j.fromSyn = 1; return j;
     } catch (e) {
-      try { var nf = Number(localStorage.getItem("bsp-syn-fails") || 0) + 1; localStorage.setItem("bsp-syn-fails", String(nf)); if (nf >= 2) { localStorage.setItem("bsp-syn-off", String(Date.now() + 600000)); localStorage.removeItem("bsp-syn-fails"); } } catch (e2) {}
+      try { var nf = Number(localStorage.getItem("bsp-syn-fails") || 0) + 1; localStorage.setItem("bsp-syn-fails", String(nf)); if (nf >= 2) { localStorage.setItem("bsp-syn-off", String(Date.now() + 1800000)); localStorage.removeItem("bsp-syn-fails"); } } catch (e2) {}
       return synWhy(action, e && e.name === "AbortError" ? "no answer in 2 s" : "can't reach it");   // twice in a row: Google for 10 minutes on this device
     } finally { clearTimeout(t); }
   }
@@ -220,7 +222,15 @@
     });
   }
   async function synRace(payload, goog) {                                   // the opening read: Synology (retrying) and Google, first one wins
-    var first = await synFirst("boot", payload, 1);
+    /* 17-dic: the Synology went offline and every opening waited its full 2 s before asking Google. Now Google starts at 0.7 s
+       if the Synology hasn't answered; whichever answers first wins. */
+    var sp = synFirst("boot", payload, 1);
+    var first = await Promise.race([sp, nap(700).then(function () { return "slow"; })]);
+    if (first === "slow") return new Promise(function (resolve, reject) {
+      var done = 0, gErr = null, sDone = 0;
+      goog().then(function (r) { if (!done) { done = 1; resolve(r); } }, function (e) { gErr = e; if (sDone && !done) { done = 1; reject(e); } });
+      sp.then(function (j) { sDone = 1; if (j && j !== "retry" && !done) { done = 1; resolve(j); } else if (gErr && !done) { done = 1; reject(gErr); } });
+    });
     if (first && first !== "retry") return first;
     if (first !== "retry") return goog();
     var done = false, g = goog().then(function (r) { done = true; return r; }, function (e) { done = true; throw e; });
@@ -3678,7 +3688,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217130000";
+  var BUILD = "20261217140000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
