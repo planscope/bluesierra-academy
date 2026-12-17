@@ -1040,3 +1040,7 @@ html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
 #bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in) .sk-plasco{height:13px}
 #bs-portal[data-skin=plasco] main.main:has(> .sk-foot:last-child){padding-bottom:28px}
 @media (max-width:760px){#bs-portal[data-skin=plasco] .sk-foot:not(.sk-foot-in){padding:16px 0 8px}}
+/* 17-dic (Jesús, captura): with a thread open, its "Reply in thread…" box (textarea z-index 1, for the gold @mentions)
+   painted over the fixed chat box at the bottom. The fixed box now sits above everything in the chat, on a solid strip. */
+#bs-portal .reply-bar{z-index:12;bottom:0;padding:10px 0 12px;background:var(--paper)}
+#bs-portal .reply-bar::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
