@@ -836,16 +836,16 @@ var ACTIONS = {
   },
 
   /* ---------- Plans: revisions of the drawing set, with what changed sheet by sheet ---------- */
-  /* Jesús only: hand the browser a PDF (or a photo, turned into a PDF) from Blue Sierra's own Drive, so a package already in Drive
+  /* Jesús only: hand the browser a PDF or a photo from Blue Sierra's own Drive, so a package already in Drive
      goes into a project's Files through the normal upload (17-dic, 307 N Clark). Read-only; only files the portal's account owns. */
   driveFileForPlan: function (me, b) {
     if (me.role !== "admin") throw new Error("Only Jesús can bring files in from Drive.");
     var f; try { f = DriveApp.getFileById(String(b.fileId || "")); } catch (e) { throw new Error("That Drive file wasn't found."); }
     var owner = f.getOwner(); if (!owner || owner.getEmail() !== Session.getEffectiveUser().getEmail()) throw new Error("Only files in Blue Sierra's own Drive.");
     var mime = f.getMimeType(), blob;
-    if (mime === "application/pdf") blob = f.getBlob(); else if (/^image\/(jpeg|png)$/.test(mime)) blob = f.getBlob().getAs("application/pdf"); else throw new Error("PDFs and photos only.");
+    if (mime === "application/pdf" || /^image\/(jpeg|png)$/.test(mime)) blob = f.getBlob(); else throw new Error("PDFs and photos only.");   // photos go as photos (chat attachments)
     var bytes = blob.getBytes(); if (bytes.length > 30 * 1024 * 1024) throw new Error("That file is over 30 MB.");
-    return { name: f.getName().replace(/\.(jpe?g|png)$/i, "") + (mime === "application/pdf" ? "" : ".pdf"), mime: "application/pdf", size: bytes.length, data: Utilities.base64Encode(bytes) };
+    return { name: f.getName(), mime: mime, size: bytes.length, data: Utilities.base64Encode(bytes) };
   },
   planStart: function (me, b) {
     needStaff(me); var p = needProject(me, b.projectId);
