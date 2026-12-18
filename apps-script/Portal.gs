@@ -43,7 +43,7 @@ var TABLES = {
   Timeline: ["id", "project_id", "at", "author", "text", "photo_ids", "emailed", "pinned", "aud", "author_email"],
   Photos: ["id", "project_id", "file_id", "caption", "at", "author", "update_id"],
   Messages: ["id", "project_id", "at", "author", "author_email", "role", "kind", "text", "question_id", "status", "via", "channel", "thread_id", "files", "reactions", "ref", "pinned"],
-  Invoices: ["id", "project_id", "number", "title", "amount", "issued", "due", "status", "paid_date", "pdf_file_id", "pay_url", "notes", "retainage", "lines", "created_by", "created_at", "updated_by", "updated_at", "qb_id", "qb_pdf", "qb_made", "qb_pay"],
+  Invoices: ["id", "project_id", "number", "title", "amount", "issued", "due", "status", "paid_date", "pdf_file_id", "pay_url", "notes", "retainage", "lines", "created_by", "created_at", "updated_by", "updated_at", "qb_id", "qb_pdf", "qb_made", "qb_pay", "cert_status", "cert_amount", "cert_by", "cert_at", "cert_note"],
   Checklist: ["id", "project_id", "phase", "item", "owner", "due", "done", "done_by", "done_at", "sort", "aud", "assignee", "created_by", "edited_by", "edited_at", "reactions", "pinned", "done_email"],
   EmailImports: ["gmail_id", "project_id", "message_id", "at", "result"],
   Schedule: ["id", "project_id", "kind", "title", "start", "end", "phase", "owner", "status", "notes", "sort", "edited_by", "edited_at", "req_by", "req_at", "req_note"],
@@ -420,7 +420,7 @@ var ACTIONS = {
     var ppl = peopleIndex(), tl = by("Timeline").filter(function (u) { return audOk(me, u.aud); }), hiddenU = {};
     by("Timeline").forEach(function (u) { if (!audOk(me, u.aud)) hiddenU[u.id] = 1; });
     var data = {
-      project: projectOut(p),
+      project: projectOut(p), certifier: bill && certifiers(p).length ? first(certifiers(p)[0].name) : "",
       timeline: tl.reverse().map(function (u) { var o = Object.assign({}, u, { aud: audView(me, u.aud), akey: keyOf(u.author_email), avatar: (ppl[u.author_email] || {}).avatar || "" }); delete o.author_email; return o; }),
       photos: by("Photos").filter(function (ph) { return !hiddenU[ph.update_id]; }).reverse().map(photoOut),
       billing: bill, contract_view: ctr,
@@ -968,13 +968,16 @@ var ACTIONS = {
     var pdfId = patch.pdf_file_id || (old && old.pdf_file_id);
     if (pdfId) try { DriveApp.getFileById(pdfId).setSharing(patch.status === "void" || patch.status === "draft" ? DriveApp.Access.PRIVATE : DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
     var wasVisible = old && ["sent", "paid"].indexOf(old.status) > -1, bch = billChannel(p);
+    if (patch.status === "sent" && !wasVisible && !(old && old.cert_status) && certifiers(p).length) patch.cert_status = "pending";   // #653: Tom certifies before Mika pays
     patch.updated_by = me.email; patch.updated_at = now();
     if (id) update("Invoices", "id", id, patch);
     else { id = newId("i"); patch.id = id; patch.project_id = p.id; patch.created_by = me.email; patch.created_at = now(); if (patch.notes == null) patch.notes = ""; insert("Invoices", patch); }
     var dueNow = num(patch.amount != null ? patch.amount : old && old.amount) - num(patch.retainage != null ? patch.retainage : old && old.retainage);
     if (patch.status === "sent" && !wasVisible) postEvent(p, me, "invoice", "sent invoice " + patch.number, (patch.title ? patch.title + " · " : "") + "$" + money(dueNow) + " due" + (patch.due ? " by " + patch.due : ""), "invoice:" + id, bch);
     if (patch.status === "paid" && (!old || old.status !== "paid")) postEvent(p, me, "paid", "marked invoice " + patch.number + " as paid", "$" + money(dueNow) + " received. Thank you!", "invoice:" + id, bch);
-    if (b.notify && patch.status === "sent" && bch === "client") safeMail(function () {
+    var certNow = patch.cert_status === "pending" || (old && old.cert_status === "pending" && patch.status === "sent");
+    if (b.notify && patch.status === "sent" && certNow) safeMail(function () { mailCertRequest(p, id); }, "Saved, but the email to the architect couldn't be sent.");
+    else if (b.notify && patch.status === "sent" && bch === "client") safeMail(function () {
       emailBillers(p, "Invoice " + patch.number + " · " + p.name,
         "<p>A new invoice is ready in your portal: <b>" + esc(patch.title || patch.number) + "</b>, $" + money(num(patch.amount) - num(patch.retainage != null ? patch.retainage : old && old.retainage)) + (patch.due ? ", due " + esc(patch.due) : "") + ".</p>" + button("See the invoice", deep(p.id, "invoices")));
     }, "Saved, but the email to the client couldn't be sent.");
@@ -2526,7 +2529,8 @@ function invoiceOut(i, staff, ppl) {
   var st = i.status; if (st === "sent" && i.due && i.due < today()) st = "overdue";
   var lines = {}; try { lines = i.lines ? JSON.parse(String(i.lines).replace(/^'/, "")) : {}; } catch (e) {}
   var o = { id: i.id, number: i.number, title: i.title, amount: num(i.amount), retainage: num(i.retainage), lines: lines, issued: i.issued, due: i.due, status: st, paid_date: i.paid_date,
-    pdf: i.pdf_file_id ? "https://drive.google.com/file/d/" + i.pdf_file_id + "/view" : "", pay_url: i.pay_url };
+    pdf: i.pdf_file_id ? "https://drive.google.com/file/d/" + i.pdf_file_id + "/view" : "", pay_url: i.pay_url,
+    cert: i.cert_status ? { status: i.cert_status, amount: i.cert_amount === "" || i.cert_amount == null ? null : num(i.cert_amount), by: i.cert_by || "", at: i.cert_at || "", note: i.cert_note || "" } : null };
   if (staff) {                                                           // internal notes and who made it stay with the team
     o.notes = i.notes; ppl = ppl || {};
     o.created_by = (ppl[i.created_by] || {}).name || ""; o.created_at = i.created_at || ""; o.cby_key = i.created_by ? keyOf(i.created_by) : ""; o.cby_avatar = (ppl[i.created_by] || {}).avatar || "";
@@ -2929,7 +2933,8 @@ function splitIds(s) { return String(s || "").split(",").map(function (x) { retu
 function isTrue(v) { return /^(yes|true|y|1)$/i.test(String(v)); }
 function first(n) { return String(n || "").split(/\s+/)[0] || "there"; }
 function dateOrEmpty(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""; }
-function money(n) { return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function money(n) { var v = Math.round(Math.abs(Number(n) || 0) * 100) / 100, p = v.toFixed(2).split("."); return (Number(n) < 0 && v ? "-" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + p[1]; }   // 17-dic: toLocaleString gave "39615.00" in emails
+function niceDay(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || "")); if (!m) return String(d || ""); var dt = new Date(+m[1], +m[2] - 1, +m[3]); return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dt.getDay()] + ", " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][dt.getMonth()] + " " + dt.getDate(); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function nl2br(s) { return String(s).replace(/\n/g, "<br>"); }
 
@@ -3481,6 +3486,50 @@ ACTIONS.invoicePdf = function (me, b) {
   if (!isStaff(me) && (i.status === "draft" || i.status === "void")) throw new Error("Invoice not found.");
   return { name: "Invoice " + (i.number || "") + ".pdf", data: "data:application/pdf;base64," + Utilities.base64Encode(DriveApp.getFileById(i.pdf_file_id).getBlob().getBytes()) };
 };
+/* ---------- #653 (Jesús, 17-dic «Acepto, constrúyelo»): the architect certifies each invoice, then the client pays ----------
+   «Tom… va a darle clic al invoice… si apruebo, darle a aprobar y le aparezca a Mika… a Mika también ya le va a aparecer, nada más diciendo
+   que está esperando el approval de Tom». Tom can certify less with a reason (A101 §5.1.1: the Owner pays what the Architect certifies). */
+function certifiers(p) { if (billAud(p.billing_aud).indexOf("architect") < 0) return []; return rows("People").filter(function (x) { return x.role === "architect" && isTrue(x.active) && x.access !== "view" && splitIds(x.project_ids).indexOf(p.id) > -1; }); }
+function billPeople(p, role) { return rows("People").filter(function (x) { return x.role === role && isTrue(x.active) && splitIds(x.project_ids).indexOf(p.id) > -1 && canBill(x, p); }); }
+function invLink(p, inv) { return deep(p.id, "invoices") + "&inv=" + encodeURIComponent(inv.id); }
+function mailCertRequest(p, invId) {
+  var inv = findBy("Invoices", "id", invId); if (!inv) return; var due = cents(num(inv.amount) - num(inv.retainage)), arc = certifiers(p);
+  arc.forEach(function (x) { sendMail(x.email, "Invoice " + inv.number + " is ready for your certification · " + p.name,
+    "<p>Hi " + esc(first(x.name)) + ",</p><p>Blue Sierra's invoice <b>" + esc(inv.number) + "</b> for " + esc(p.name) + " is ready for you: <b>$" + money(due) + "</b>" + (inv.title ? " · " + esc(inv.title) : "") + ".</p><p>Open it to see every line, approve it, certify a different amount, or ask a question. " + esc(first((billPeople(p, "client")[0] || {}).name || "The owner")) + " pays once you approve.</p>" + button("Review & certify", invLink(p, inv))); });
+  billPeople(p, "client").forEach(function (x) { sendMail(x.email, "Invoice " + inv.number + " · " + p.name,
+    "<p>Hi " + esc(first(x.name)) + ",</p><p>Invoice <b>" + esc(inv.number) + "</b> is in your portal: $" + money(due) + (inv.due ? ", due " + esc(niceDay(inv.due)) : "") + ".</p><p>" + esc(first((arc[0] || {}).name || "Your architect")) + " reviews it first. We'll email you as soon as it's approved and ready to pay.</p>" + button("See the invoice", invLink(p, inv))); });
+}
+/* Jesús only: put an invoice that's already out back to «waiting for the architect» (2860 went out before this step existed). Sends nothing unless notify. */
+ACTIONS.certReset = function (me, b) {
+  if (me.role !== "admin" || me.preview) throw new Error("Only Jesús can do this.");
+  var p = needProject(me, b.projectId), inv = findBy("Invoices", "id", b.invoiceId); if (!inv || inv.project_id !== p.id) throw new Error("Invoice not found.");
+  if (!certifiers(p).length) throw new Error("This project has no architect who sees billing.");
+  update("Invoices", "id", inv.id, { cert_status: "pending", cert_amount: "", cert_by: "", cert_at: "", cert_note: "" });
+  if (b.notify) mailCertRequest(p, inv.id);
+  return {};
+};
+ACTIONS.certifyInvoice = function (me, b) {
+  var p = needProject(me, b.projectId), inv = findBy("Invoices", "id", b.invoiceId);
+  if (!inv || inv.project_id !== p.id) throw new Error("Invoice not found.");
+  var arc = me.role === "architect" && !me.preview && me.access !== "view" && canBill(me, p), adm = me.role === "admin" && !me.preview;
+  if (!arc && !adm) throw new Error("Only the architect certifies invoices.");
+  if (inv.status !== "sent" && inv.status !== "overdue") throw new Error("This invoice isn't waiting for a certificate.");
+  var full = cents(num(inv.amount) - num(inv.retainage)), note = clean(b.note, 1000), who = me.name || me.email;
+  if (b.decision === "question") {
+    if (!note) throw new Error("Write the question.");
+    postEvent(p, me, "invoice", "asked about invoice " + inv.number, note, "invoice:" + inv.id, "architect");
+    rows("People").filter(function (x) { return x.role === "admin" && isTrue(x.active); }).forEach(function (x) { safeMail(function () { sendMail(x.email, who + " asked about invoice " + inv.number + " · " + p.name, "<p>" + esc(note) + "</p>" + button("Answer in the portal", deep(p.id, "messages", "architect"))); }, ""); });
+    return {};
+  }
+  var amt = b.amount == null || b.amount === "" ? full : cents(num(b.amount));
+  if (!(amt >= 0) || amt > full + 0.004) throw new Error("The certified amount can't be more than $" + money(full) + ".");
+  if (amt < full - 0.004 && !note) throw new Error("Say why you're certifying less, so Blue Sierra can fix it on the next invoice.");
+  update("Invoices", "id", inv.id, { cert_status: "approved", cert_amount: String(amt), cert_by: who + (adm && !arc ? " (recorded by Blue Sierra)" : ""), cert_at: now(), cert_note: note });
+  postEvent(p, me, "invoice", "certified invoice " + inv.number, "$" + money(amt) + (amt < full - 0.004 ? " of $" + money(full) + " · " + note : "") + " · ready to pay", "invoice:" + inv.id, billChannel(p));
+  billPeople(p, "client").forEach(function (x) { safeMail(function () { sendMail(x.email, "Invoice " + inv.number + " is approved and ready to pay · " + p.name,
+    "<p>Hi " + esc(first(x.name)) + ",</p><p>" + esc(first(who)) + " certified invoice <b>" + esc(inv.number) + "</b>: <b>$" + money(amt) + "</b>" + (inv.due ? ", due " + esc(niceDay(inv.due)) : "") + ".</p>" + (amt < full - 0.004 ? "<p>" + esc(note) + "</p>" : "") + button("See it and pay", invLink(p, inv))); }, ""); });
+  return {};
+};
 ACTIONS.billDoc = function (me, b) {
   var d = findBy("BillDocs", "id", b.docId); if (!d) throw new Error("Document not found.");
   var p = needProject(me, d.project_id); if (!billDocOk(me, p, d)) throw new Error("Document not found.");
@@ -3943,8 +3992,8 @@ function stripeApi(method, path, form) {
   if (r.getResponseCode() >= 300) throw new Error("The payment page couldn't open (" + ((j.error && j.error.message) || "Stripe didn't answer") + ").");
   return j;
 }
-function invDue(inv) { return cents(num(inv.amount) - num(inv.retainage)); }
-function payable(inv) { return ["sent", "overdue"].indexOf(inv.status) > -1 && invDue(inv) >= 1; }
+function invDue(inv) { var d = cents(num(inv.amount) - num(inv.retainage)); return inv.cert_status === "approved" && inv.cert_amount !== "" && inv.cert_amount != null ? Math.min(d, cents(num(inv.cert_amount))) : d; }   // the Owner pays what the Architect certifies (A101 §5.1.1)
+function payable(inv) { return ["sent", "overdue"].indexOf(inv.status) > -1 && inv.cert_status !== "pending" && invDue(inv) >= 1; }
 ACTIONS.payStart = function (me, b) {
   var p = needProject(me, b.projectId), mode = payMode();
   if (!canBill(me, p) && !me.preview) throw new Error("Only people who see billing can pay.");

@@ -14,7 +14,7 @@
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
   /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
   var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
-  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq10"; document.head.appendChild(skl); } }
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq11"; document.head.appendChild(skl); } }
   /* 17-dic (Jesús «Acepto», #632, after a 7-person panel): «toques» over the Plasco look — the job's latest photo as its cover, calmer cards, state-only colors.
      ?tq=off turns them off on that device; ?tq=on brings them back. */
   var TQ = !!SKIN && (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("tq"); if (q === "on") localStorage.removeItem("bsp-tq"); else if (q === "off") localStorage.setItem("bsp-tq", "off"); v = localStorage.getItem("bsp-tq") || ""; } catch (e) {} return v !== "off"; })();
@@ -1479,12 +1479,12 @@
       { el: ".help", t: "Need this again?", b: "Tap the ? any time to replay the tour. That's it. Go build something beautiful 🌿" }
     ];
     return [
-      { t: "Welcome, " + first(S.me.name) + " 👋", b: "This is your project with Blue Sierra. Let's take a 30-second look around." },
+      { t: S.viewAs ? "This is what the " + (isArch() ? "architect" : S.viewAs) + " sees" : "Welcome, " + first(S.me.name) + " 👋", b: isArch() ? "The projects you design with Blue Sierra. Let's take a 30-second look around." : "This is your project with Blue Sierra. Let's take a 30-second look around." },
       { el: ".phead-money", t: "Your contract, in one line", b: "The total, how much is paid and what's due right now." },
       { el: ".stepper", t: "Where we are", b: "The phase your project is in today, from design to complete." },
       { el: ".tabs", t: "Everything about your project", b: "Updates and photos, the schedule, chat, contract & billing and your checklist." },
       { el: '[data-t="messages"]', t: "Chat with us", b: "Write any time. You can also just reply to our emails and it lands here." },
-      { el: '[data-t="invoices"]', t: "Contract & billing", b: "Each invoice and how it draws down the contract total. No surprises." },
+      { el: '[data-t="invoices"]', t: "Contract & billing", b: isArch() ? "Open each invoice, check the lines and approve it. The owner pays once you approve." : "Each invoice and how it draws down the contract total. No surprises." },
       { el: '[data-t="checklist"]', t: "Your to-dos", b: "Decisions and things we need from you. Tick them off when they're done." },
       { el: ".bell", t: "Notifications", b: "When we send an invoice, post photos or need a decision, it shows up here." },
       { el: ".help", t: "That's it!", b: "Tap the ? to see this again. Welcome aboard 🌿" }
@@ -2100,11 +2100,11 @@
     var table = list.length ? '<div class="card tbl" data-lenis-prevent><table class="t inv"><thead><tr><th>Invoice</th><th>Issued</th><th class="num">Work billed</th>' + (showRet ? '<th class="num">Retainage</th>' : "") + '<th class="num">Amount due</th>' + (m.has ? '<th class="num">Contract left after</th>' : "") + "<th>Status</th><th></th></tr></thead><tbody>" +
       list.map(function (i) {
         var counted = m.after[i.id] != null;
-        return '<tr id="inv-' + esc(i.id) + '"' + (counted ? "" : ' class="muted-row"') + "><td><b style='font-weight:500'>" + esc(i.number) + "</b>" + (i.qb_id && staff() ? ' <span class="qb-badge" title="In QuickBooks">QB</span>' : "") + "<div class='muted small'>" + esc(i.title) + "</div></td><td>" + day(i.issued) + (i.due ? "<div class='muted small'>Due " + day(i.due) + "</div>" : "") + "</td>" +
+        return '<tr id="inv-' + esc(i.id) + '" data-a="invDetail" data-id="' + esc(i.id) + '" class="inv-row' + (counted ? "" : " muted-row") + '" title="Open invoice ' + esc(i.number) + '">' + "<td><b style='font-weight:500'>" + esc(i.number) + "</b>" + (i.qb_id && staff() ? ' <span class="qb-badge" title="In QuickBooks">QB</span>' : "") + "<div class='muted small'>" + esc(i.title) + "</div></td><td>" + day(i.issued) + (i.due ? "<div class='muted small'>Due " + day(i.due) + "</div>" : "") + "</td>" +
           '<td class="num">' + money(i.amount) + "</td>" + (showRet ? '<td class="num">' + (i.retainage ? (i.retainage > 0 ? "−" : "+") + money(Math.abs(i.retainage)) + (i.retainage < 0 ? "<div class='muted small'>released</div>" : "") : "—") + "</td>" : "") +
-          '<td class="num"><b style="font-weight:500">' + money(i.amount - (i.retainage || 0)) + "</b></td>" + (m.has ? '<td class="num">' + (counted ? money(m.after[i.id]) : "—") + "</td>" : "") + "<td>" + pill(i.status) + "</td>" +
-          '<td><div class="row-actions">' + (i.pdf ? '<button class="btn ghost sm" type="button" data-a="invOpen" data-id="' + esc(i.id) + '" data-n="' + esc("Invoice " + (i.number || "") + ".pdf") + '">PDF</button>' : "") +
-          (payOn(i) ? payBtn(i) : i.pay_url && i.status !== "paid" && !staff() ? '<a class="btn sm" href="' + esc(i.pay_url) + '" target="_blank" rel="noopener noreferrer">Pay</a>' : "") +
+          '<td class="num"><b style="font-weight:500">' + money(invDueNow(i)) + "</b>" + (Math.abs(invDueNow(i) - (i.amount - (i.retainage || 0))) > 0.004 ? "<div class='muted small'>certified, of " + money(i.amount - (i.retainage || 0)) + "</div>" : "") + "</td>" + (m.has ? '<td class="num">' + (counted ? money(m.after[i.id]) : "—") + "</td>" : "") + "<td>" + (certPill(i) || pill(i.status)) + "</td>" +
+          '<td><div class="row-actions">' + (certMine(i) ? '<button class="btn sm" type="button" data-a="invDetail" data-id="' + esc(i.id) + '">Review</button>' : "") + (i.pdf ? '<button class="btn ghost sm" type="button" data-a="invOpen" data-id="' + esc(i.id) + '" data-n="' + esc("Invoice " + (i.number || "") + ".pdf") + '">PDF</button>' : "") +
+          (payOn(i) ? payBtn(i) : i.pay_url && i.status !== "paid" && !staff() && !isArch() && !certWait(i) ? '<a class="btn sm" href="' + esc(i.pay_url) + '" target="_blank" rel="noopener noreferrer">Pay</a>' : "") +
           (S.me.money && i.qb_id && i.status !== "paid" && i.status !== "void" && i.status !== "draft" ? '<button class="btn ghost sm" data-a="qbSendInv" data-id="' + esc(i.id) + '" title="Email it from QuickBooks with its pay link">Email</button>' : "") +
           (staff() ? '<button class="btn ghost sm" data-a="modal" data-m="invoice" data-id="' + esc(i.id) + '">Edit</button>' : "") + "</div></td></tr>";
       }).join("") + "</tbody></table></div>" + (m.has ? '<p class="muted small" style="margin-top:8px">“Work billed” counts against the contract. ' + (showRet ? "Retainage is held back from each payment and paid at completion, so “Amount due” is what gets paid now. " : "") + "Drafts and void invoices don't count.</p>" : "")
@@ -2766,6 +2766,7 @@
     }
     if (m.type === "sheet") body = sheetModal(m);
     if (m.type === "pdfView") body = pvModal(m);
+    if (m.type === "invDetail") body = invDetailModal(m);
     if (m.type === "contact") body = contactModal(m);
     if (m.type === "bdAdd") body = '<h2>Add a PDF</h2><p class="muted" style="margin:4px 0 14px">Who should see it?</p>' +
       '<label class="bd-opt"><input type="radio" name="bdlvl" value="contract"><span><b>📄 The client and the PM</b><small>Change orders, meeting notes, permits. No prices.</small></span></label>' +
@@ -2902,6 +2903,8 @@
       case "bdAdd": pvCss(); S.modal = { type: "bdAdd" }; return keepScroll(render);
       case "ctEdit": S.modal = { type: "contact", id: b.dataset.id || "" }; return keepScroll(render);
       case "ctDel": if (!window.confirm("Remove this contact from the job?")) return; run(b, async function () { await call("deleteContact", { contactId: b.dataset.id }); S.modal = null; await refresh(true); toast("Contact removed"); }); return;
+      case "invDetail": invCss(); S.modal = { type: "invDetail", id: b.getAttribute("data-id") }; return keepScroll(render);
+      case "invAsk": var fq = b.closest("form"); return invCertSend(b.dataset.id, "question", "", ((fq && fq.note && fq.note.value) || "").trim(), b);
       case "invOpen": pvOpen("invoice", b.getAttribute("data-id"), b.getAttribute("data-n") || "Invoice.pdf"); return;   // 17-dic Jesús: the PDF pops up in the portal, no download
       case "bdOpen": pvOpen("doc", b.getAttribute("data-id"), (((((S.data || {}).contract || {}).docs) || []).filter(function (x) { return x.id === b.getAttribute("data-id"); })[0] || {}).name || "Document.pdf"); return;
       case "bdDel": if (!window.confirm("Remove this document from the portal? (The file goes to the Drive trash.)")) return; run(b, async function () { await call("billDocRemove", { docId: b.getAttribute("data-id") }); await refresh(true); toast("Document removed"); }); return;
@@ -3217,6 +3220,7 @@
   root.addEventListener("submit", function (e) {
     var f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
     var kind = f.dataset.form, fd = new FormData(f), btn = f.querySelector("[type=submit]"), v = function (k) { return String(fd.get(k) || "").trim(); };
+    if (kind === "invCert") return invCertSend(f.dataset.id, "approve", v("amount"), v("note"), btn);
     if (kind === "call") {
       var keys = [].slice.call(f.querySelectorAll("input[name=k]:checked")).map(function (x) { return x.value; });
       if (!keys.length) return toast("Pick at least one person.");
@@ -3801,7 +3805,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217220000";
+  var BUILD = "20261217230000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6633,7 +6637,62 @@
   VIEWABLE.payWire = 1;
   function payOpts() { var pd = (S.data && S.data.pay) || {}, md = pd.mode, pv = !!S.viewAs;
     return { wire: !!pd.wire || pv, stripe: (!!md && md !== "demo") || pv, pct: pd.cardPct == null ? 3 : pd.cardPct }; }
-  function payOn(i) { var o = payOpts(); return !!payMode() && !staff() && (i.status === "sent" || i.status === "overdue") && (i.amount - (i.retainage || 0)) >= 1 && (o.wire || o.stripe); }
+  function payOn(i) { var o = payOpts(); return !!payMode() && !staff() && !isArch() && !certWait(i) && (i.status === "sent" || i.status === "overdue") && invDueNow(i) >= 1 && (o.wire || o.stripe); }
+  /* #653 (Jesús, 17-dic «Acepto, constrúyelo»): Tom opens the invoice and approves it (or certifies less, or asks); until then Mika sees
+     «Waiting for Tom's approval» and no Pay; after, she pays what Tom certified (A101 §5.1.1). */
+  function isArch() { return !!(S.me && S.me.role === "architect"); }
+  function certOf(i) { return (i && i.cert) || null; }
+  function invOpenSt(i) { return i.status === "sent" || i.status === "overdue"; }
+  function certWait(i) { var c = certOf(i); return !!c && invOpenSt(i) && (c.status === "pending" || c.status === "question"); }
+  function certMine(i) { return isArch() && certWait(i); }
+  function certName() { return (S.data && S.data.certifier) || "the architect"; }
+  function invDueNow(i) { var d = i.amount - (i.retainage || 0), c = certOf(i); return c && c.status === "approved" && c.amount != null ? Math.min(d, c.amount) : d; }
+  function certPill(i) {
+    var c = certOf(i); if (!c || !invOpenSt(i)) return "";
+    if (c.status === "approved") return '<span class="pill ' + (i.status === "overdue" ? "bad" : "ok") + '">' + (i.status === "overdue" ? "Overdue" : isArch() ? "Approved" : "Ready to pay") + '</span><div class="muted small">Approved by ' + esc(first(c.by.replace(/ \(.*$/, "")) || certName()) + "</div>";
+    if (isArch()) return '<span class="pill gold">' + (c.status === "question" ? "You asked a question" : "Needs your approval") + "</span>";
+    return '<span class="pill gold">Waiting for ' + esc(certName()) + "</span>" + (c.status === "question" ? '<div class="muted small">' + esc(certName()) + " asked a question</div>" : "");
+  }
+  function invDetailModal(m) {
+    var i = payInv(m.id), x = '<button type="button" class="icon-btn inv-x" data-a="close" aria-label="Close">' + ICON.x + "</button>";
+    if (!i) return x + '<h2>Invoice</h2><p class="muted">This invoice isn\'t here anymore.</p>';
+    var c = certOf(i), full = i.amount - (i.retainage || 0), nm = certName(), now = invDueNow(i), con = (S.data.contract || {}).lines || [], by = {};
+    con.forEach(function (l) { by[l.id] = l; });
+    var ks = Object.keys(i.lines || {}).filter(function (k) { return Number(i.lines[k]); }), billedTo = contractMath().byLine;
+    var lines = ks.length ? '<div class="card tbl inv-lines" data-lenis-prevent><table class="t"><thead><tr><th>Contract line</th><th class="num">This invoice</th><th class="num">Billed to date</th></tr></thead><tbody>' +
+      ks.map(function (k) { var l = by[k] || {}; return "<tr><td>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title || "Contract line") + (l.amount ? '<small class="muted">of ' + money(l.amount) + "</small>" : "") + '</td><td class="num"><b style="font-weight:500">' + money(i.lines[k]) + '</b></td><td class="num">' + (l.amount ? money(billedTo[k] || 0) + '<small class="muted">' + pctOf(billedTo[k] || 0, l.amount) + "% of the line</small>" : "—") + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" : "";
+    var sum = '<div class="co-rows inv-sum"><div><span>Work billed</span><b>' + money(i.amount) + "</b></div>" +
+      (i.retainage ? "<div><span>" + (i.retainage > 0 ? "Retainage held (paid at completion)" : "Retainage released") + "</span><b>" + (i.retainage > 0 ? "−" : "+") + money(Math.abs(i.retainage)) + "</b></div>" : "") +
+      '<div' + (Math.abs(now - full) > 0.004 ? "" : ' class="co-new"') + "><span>" + (Math.abs(now - full) > 0.004 ? "Invoice amount" : "Amount due" + (i.due ? " · " + day(i.due) : "")) + "</span><b>" + money(full) + "</b></div>" +
+      (Math.abs(now - full) > 0.004 ? '<div class="co-new"><span>To pay now · certified by ' + esc(first(c.by)) + (i.due ? " · due " + day(i.due) : "") + "</span><b>" + money(now) + "</b></div>" : "") + "</div>";
+    var st = "", act = "";
+    if (i.status === "paid") st = '<div class="inv-st ok"><i></i><div><b>Paid' + (i.paid_date ? " · " + day(i.paid_date) : "") + "</b></div></div>";
+    else if (!invOpenSt(i)) st = '<div class="inv-st"><i></i><div><b>' + esc(i.status === "draft" ? "Draft · only Blue Sierra sees it" : "Void") + "</b></div></div>";
+    else if (c && c.status === "approved") st = '<div class="inv-st ok"><i></i><div><b>Approved by ' + esc(c.by) + (c.at ? " · " + day(String(c.at).slice(0, 10)) : "") + "</b><span>" + (isArch() ? "Next: the owner pays " + money(now) + "." : staff() ? "Next: the client pays " + money(now) + "." : "Ready to pay: " + money(now) + ".") + "</span>" + (c.note ? '<span class="muted">' + esc(c.note) + "</span>" : "") + "</div></div>";
+    else if (certWait(i)) st = '<div class="inv-st wait"><i></i><div><b>' + (isArch() ? "Waiting for your approval" : "Waiting for " + esc(nm) + "'s approval") + "</b><span>" +
+      (isArch() ? "Check each line. Approve it, certify a different amount, or ask Blue Sierra a question. The owner pays once you approve." : staff() ? "Then the client gets an email to pay." : "You'll get an email as soon as " + esc(nm) + " approves it. Then you can pay here.") + "</span>" +
+      (c.status === "question" ? '<span class="muted">' + esc(nm) + " asked a question in #architect.</span>" : "") + "</div></div>";
+    else st = '<div class="inv-st ' + (i.status === "overdue" ? "bad" : "wait") + '"><i></i><div><b>' + (i.status === "overdue" ? "Overdue" : "Due" + (i.due ? " " + day(i.due) : "")) + "</b></div></div>";
+    if (certMine(i) && !S.me.viewOnly || (S.me.admin && certWait(i) && !S.viewAs)) {
+      act = '<form class="form inv-cert" data-form="invCert" data-id="' + esc(i.id) + '">' + (isArch() ? "" : '<p class="muted small" style="margin:0 0 8px">' + esc(certName().replace(/^the /, "The ")) + " approved it by email or phone? Record it here.</p>") +
+        '<label class="f">Amount you certify<input type="number" name="amount" step="0.01" min="0" max="' + full.toFixed(2) + '" value="' + full.toFixed(2) + '"></label>' +
+        '<label class="f">Note <span class="muted small">(needed only if you certify less, or to ask a question)</span><textarea name="note" rows="2" placeholder="e.g. Line 1.05 is about 80% done, not 100%"></textarea></label>' +
+        '<div class="actions"><button type="button" class="btn ghost" data-a="invAsk" data-id="' + esc(i.id) + '">Ask a question</button><button class="btn" type="submit">' + (isArch() ? "Approve" : "Record approval") + "</button></div></form>";
+    } else if (payOn(i)) act = '<div class="actions">' + payBtn(i) + "</div>";
+    return x + '<div class="inv-detail"><span class="eyebrow">' + esc(S.data.project.name) + '</span><h2 style="margin:2px 0 4px">Invoice ' + esc(i.number) + "</h2>" + (i.title ? '<p class="muted" style="margin:0 0 12px">' + esc(i.title) + "</p>" : "") +
+      st + (lines ? '<div class="inv-h">What this invoice bills</div>' + lines : "") + sum +
+      (staff() && i.notes ? '<p class="muted small inv-notes">' + esc(i.notes) + "</p>" : "") +
+      (i.pdf ? '<div class="actions" style="justify-content:flex-start"><button type="button" class="btn ghost sm" data-a="invOpen" data-id="' + esc(i.id) + '" data-n="' + esc("Invoice " + (i.number || "") + ".pdf") + '">See the PDF</button></div>' : "") + act + "</div>";
+  }
+  async function invCertSend(id, decision, amount, note, btn) {
+    if (S.viewAs) return toast("Preview: on " + certName() + "'s own login this " + (decision === "question" ? "sends the question" : "approves the invoice") + ". Nothing was saved.");
+    if (decision === "question" && !note) return toast("Write your question in the note first.");
+    run(btn, async function () {
+      await call("certifyInvoice", { projectId: S.pid, invoiceId: id, decision: decision, amount: amount, note: note });
+      S.modal = null; if (S.money) S.money[S.pid] = null; await refresh(true); toast(decision === "question" ? "Question sent to Blue Sierra" : "Approved. The owner can pay now.");
+    });
+  }
   function payBtn(i) { var pend = (S.data.pay.pending || []).indexOf(i.id) > -1;
     return pend ? '<span class="pill gold" title="Blue Sierra marks it Paid when the money arrives">Payment on its way</span>' : '<button class="btn sm" data-a="payOpen" data-id="' + esc(i.id) + '">Pay</button>'; }
   function payNote() {
@@ -6641,6 +6700,14 @@
     var t = { demo: "<b>Card and bank (ACH) payments: demo.</b> They turn on when the Stripe key is added to the server settings (STRIPE_SECRET).", test: "<b>Card and bank payments: Stripe test mode.</b> Only Stripe test cards work, no real money.", live: "<b>Card and bank payments: on.</b> Paid invoices are marked Paid by themselves." }[md];
     t += " " + (pd.wire ? "<b>Wire:</b> clients see your bank details and the invoice reference; you mark it Paid when it arrives." : "<b>Wire:</b> add your bank details to the server settings (WIRE_INFO) and clients will see them.") + " Card fee the client pays: " + (pd.cardPct == null ? 3 : pd.cardPct) + "%. Try it with «Preview as client».";
     return '<p class="muted small pay-note" style="margin-top:10px">' + t + "</p>"; }
+  function invCss() { if (document.getElementById("inv-css")) return; var st = document.createElement("style"); st.id = "inv-css";
+    st.textContent = "#bs-portal tr.inv-row{cursor:pointer}#bs-portal tr.inv-row:hover td{background:var(--surf-h,#f3f1ec)}#bs-portal .inv-x{position:absolute;top:14px;right:14px}" +
+      "#bs-portal .inv-st{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);margin:0 0 14px}#bs-portal .inv-st i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--muted,#999)}" +
+      "#bs-portal .inv-st.wait i{background:#D9A400}#bs-portal .inv-st.ok i{background:var(--ok,#2f7d4f)}#bs-portal .inv-st.bad i{background:#E5484D}#bs-portal .inv-st div{display:flex;flex-direction:column;gap:3px}#bs-portal .inv-st b{font-weight:600}" +
+      "#bs-portal .inv-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}#bs-portal .inv-lines{margin:0 0 12px;overflow:visible}#bs-portal .inv-lines .t{min-width:0;width:100%}#bs-portal .inv-lines th,#bs-portal .inv-lines td{white-space:normal;padding:9px 10px}#bs-portal .inv-lines td small{display:block}" +
+      "#bs-portal .inv-sum{margin:0 0 14px;display:flex;flex-direction:column}#bs-portal .inv-sum>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}#bs-portal .inv-sum>div b{font-weight:500;font-variant-numeric:tabular-nums}#bs-portal .inv-sum>div.co-new{font-weight:600;border-bottom:0}#bs-portal .inv-sum>div.co-new b{font-weight:600;font-size:17px}#bs-portal .inv-notes{white-space:pre-wrap}" +
+      "#bs-portal .inv-cert{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}#bs-portal .inv-cert .actions{margin-top:8px}";
+    document.head.appendChild(st); }
   function payInv(id) { return ((S.data && S.data.invoices) || []).filter(function (x) { return x.id === id; })[0]; }
   root.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a]"); if (!b || !/^pay(Open|Go|WireSent|Back)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -6667,9 +6734,10 @@
   /* Links from emails: &co=<id> opens «Review & sign», &pay=<session> confirms a payment, right after the project loads. */
   var _routeCo = route;
   route = async function () {
-    var h = location.hash, co = (h.match(/[&#]co=([\w-]+)/) || [])[1], pay = (h.match(/[&#]pay=(cs_\w+)/) || [])[1];
-    if (co || pay) history.replaceState(null, "", h.replace(/&(co|pay)=[^&]*/g, ""));
+    var h = location.hash, co = (h.match(/[&#]co=([\w-]+)/) || [])[1], pay = (h.match(/[&#]pay=(cs_\w+)/) || [])[1], ivd = (h.match(/[&#]inv=([\w-]+)/) || [])[1];
+    if (co || pay || ivd) history.replaceState(null, "", h.replace(/&(co|pay|inv)=[^&]*/g, ""));
     var res = await _routeCo.apply(this, arguments);
+    if (ivd && S.data && payInv(ivd)) { invCss(); S.modal = { type: "invDetail", id: ivd }; keepScroll(render); }
     if (co && S.data && asClient()) { coCss(); S.modal = { type: "lsxCoSign", id: co }; keepScroll(render); }
     if (pay && S.data) payReturn(pay);
     return res;
@@ -6871,7 +6939,7 @@
   lsModal = function (m) {
     if (m.type === "lsxPay") {
       var inv = payInv(m.id); if (!inv) return '<h2>Pay</h2><p class="muted">This invoice is no longer open.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
-      var due = inv.amount - (inv.retainage || 0), o = payOpts(), fee = Math.round(due * o.pct) / 100, demo = payMode() === "demo";
+      var due = invDueNow(inv), o = payOpts(), fee = Math.round(due * o.pct) / 100, demo = payMode() === "demo";
       var head = '<div class="co-doc"><span class="eyebrow">' + esc(S.data.project.name) + " · invoice " + esc(inv.number) + '</span><div class="co-rows"><div class="co-new"><span>Amount due</span><b>' + money(due) + "</b></div></div></div>";
       var opt = function (v, t, sub, on) { return '<label class="co-agree" style="border:1px solid var(--line);padding:12px;margin:0"><input type="radio" name="pm" value="' + v + '"' + (on ? " checked" : "") + "><span><b>" + t + '</b><br><span class="muted small">' + sub + "</span></span></label>"; };
       if (m.step === "wire") {
@@ -7559,6 +7627,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-17k", fecha: "Dec 17 (night)", puntos: ["Tap any invoice to open it: every line it bills, the totals and the PDF.", "The architect approves each invoice in the portal (or certifies less, or asks a question). The client sees «Waiting for the architect» and pays once it's approved."] },
     { id: "2026-12-17j", fecha: "Dec 17 (evening)", puntos: ["Tapping an older message in the Inbox takes you right to it.", "The Inbox count is red, and only the Inbox lights up while it's open."] },
     { id: "2026-12-17i", fecha: "Dec 17 (evening)", puntos: ["While something loads, the Plasco mark builds itself tile by tile."] },
     { id: "2026-12-17h", fecha: "Dec 17 (evening)", puntos: ["Tap PDF on an invoice and it opens right here in the portal, no download."] },
