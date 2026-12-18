@@ -15,7 +15,7 @@ TABLES.People = TABLES.People.concat(["perms", "supervisor", "lang", "pay_type",
 function ttIsLabor(p) { if (p && p.crew_level == null && p.email && !p.preview) p = findPerson(p.email) || p; return !!p && p.role === "crew" && String(p.crew_level || "") === "labor"; }
 /* Preview as #labor (clock only) or #pm (crew supervisor / project manager): a make-believe crew member of that level. */
 if (typeof previewMe === "function") { var ttPreviewMe0 = previewMe;
-  previewMe = function (role) { if (role === "labor" || role === "pm") { var p = ttPreviewMe0("crew"); p.crew_level = role === "labor" ? "labor" : "supervisor"; p.name = role === "labor" ? "Labor preview" : "PM preview"; if (role === "labor") { p.project_ids = ""; p.projects = []; } return p; } return ttPreviewMe0(role); }; }
+  previewMe = function (role, pid) { if (role === "labor" || role === "pm") { var p = ttPreviewMe0("crew", pid); p.crew_level = role === "labor" ? "labor" : "supervisor"; p.name = role === "labor" ? "Labor preview" : "PM preview"; if (role === "labor") { p.project_ids = ""; p.projects = []; } return p; } return ttPreviewMe0(role, pid); }; }
 if (typeof canSee === "function") { var ttCanSee0 = canSee;
   canSee = function (me, pid) { return ttIsLabor(me) ? false : ttCanSee0(me, pid); }; }   // enforced on the server: every project, chat, file and plan goes through canSee
 if (typeof publicMe === "function") { var ttPublicMe0 = publicMe;
