@@ -32,7 +32,11 @@ NO_LOCK.lsHome = 1; NO_LOCK.lsProperty = 1; NO_LOCK.lsReportIssue = 1; NO_LOCK.l
 function lsCrewsOf(me) { if (me.preview) return me.preview === "crew" && me.preview_ls ? rows("LsCrews").filter(function (c) { return c.id === me.preview_ls; }) : []; var e = normEmail(me.email); return rows("LsCrews").filter(function (c) { return splitIds(c.members).map(normEmail).indexOf(e) > -1 || normEmail(c.lead) === e; }); }
 function lsClientProps(me) { if (me.preview) return me.preview === "client" && me.preview_ls ? rows("LsProps").filter(function (p) { return p.id === me.preview_ls && p.status !== "deleted"; }) : []; var e = normEmail(me.email); return rows("LsProps").filter(function (p) { return p.status !== "deleted" && splitIds(p.client_emails).map(normEmail).indexOf(e) > -1; }); }
 function lsRole(me) {
-  if (me.preview) return me.preview === "client" ? "client" : me.preview === "crew" ? "crew" : "";
+  // 17-dic (Jesús): «No tendría que salirle a Mika [My property]… apenas estamos en construcción». Previewed from inside a project, the
+  // maintenance tab shows only if that project's real clients (crew) have maintenance; from Home the picker still previews any property.
+  if (me.preview) { var pr = me.preview === "client" ? "client" : me.preview === "crew" ? "crew" : ""; if (!pr || !me.preview_pid || me.preview_ls) return pr;
+    var real = rows("People").filter(function (x) { return x.role === pr && isTrue(x.active) && splitIds(x.project_ids).indexOf(me.preview_pid) > -1; });
+    return real.some(function (x) { return pr === "client" ? lsClientProps(x).length : lsCrewsOf(x).length; }) ? pr : ""; }
   if (isStaff(me)) return "office";
   if (lsCrewsOf(me).length) return "crew";
   if (lsClientProps(me).length) return "client";
