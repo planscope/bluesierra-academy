@@ -1053,3 +1053,6 @@ html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
 #bs-portal .sk-ld-txt{font-size:13px;color:var(--muted);letter-spacing:.01em}
 @keyframes skLdBuild{0%{transform:scale(0);opacity:0}14%,62%{transform:scale(1);opacity:1}76%,100%{transform:scale(0);opacity:0}}
 @media (prefers-reduced-motion:reduce){#bs-portal .sk-ld-t{animation:none}}
+
+/* 17-dic (Jesús): the Inbox count in red, so new things stand out. */
+#bs-portal[data-skin=plasco] .sk-n.sk-n-new,#bs-portal[data-skin=plasco][data-theme=dark] .sk-n.sk-n-new{background:#E5484D;color:#fff;border-radius:999px}
