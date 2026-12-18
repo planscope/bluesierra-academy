@@ -1106,7 +1106,7 @@ var ACTIONS = {
     });
     return {};
   },
-  deleteChecklistItem: function (me, b) { needStaff(me); var it = findBy("Checklist", "id", b.itemId); if (it) { needProject(me, it.project_id); removeWhere("Checklist", function (r) { return r.id === it.id; }); } return {}; },
+  deleteChecklistItem: function (me, b) { needStaff(me); var it = findBy("Checklist", "id", b.itemId); if (it) { needProject(me, it.project_id); removeWhere("Checklist", function (r) { return r.id === it.id; }); if (ckRows().some(function (n) { return n.item_id === it.id; })) removeWhere("CheckNotes", function (n) { return n.item_id === it.id; }); } return {}; },
   toggleChecklist: function (me, b) {
     var it = findBy("Checklist", "id", b.itemId); if (!it) throw new Error("Item not found.");
     var p = needProject(me, it.project_id);
@@ -2335,7 +2335,8 @@ function checkOut(c, me, ppl) {
     assignees: splitIds(c.assignee).map(function (e) { return footOf(e, "", ppl); }), mine: isAssigned(c, me.email), can: canCheck(me, c),
     doneFoot: isTrue(c.done) ? footOf(c.done_email || "", c.done_at, ppl) || { name: c.done_by, at: c.done_at } : null,
     edited: footOf(c.edited_by || c.created_by, c.edited_at, ppl),
-    reactions: Object.keys(r).map(function (e) { return { e: e, n: r[e].length, mine: r[e].indexOf(me.email) > -1, who: names(r[e]) }; }) };
+    reactions: Object.keys(r).map(function (e) { return { e: e, n: r[e].length, mine: r[e].indexOf(me.email) > -1, who: names(r[e]) }; }),
+    notes: typeof ckNotesOut === "function" ? ckNotesOut(me, c.id) : [] };
 }
 function schedOut(x, team, ppl) {
   var o = { id: x.id, kind: x.kind, title: x.title, start: x.start, end: x.end, phase: x.phase, owner: x.owner, status: x.status, sort: x.sort,
@@ -2665,6 +2666,7 @@ function needsOf(p, ck, sc, inv, me) {
   var t = today(), lim = Utilities.formatDate(new Date(Date.now() + 14 * 864e5), CONFIG.TZ, "yyyy-MM-dd");
   return {
     // Things assigned to me by name (any role): they show up in my alerts and my to-dos.
+    asks: typeof ckAsksFor === "function" ? ckAsksFor(me, p, ck) : [],
     mine: me ? ck.filter(function (c) { return c.project_id === p.id && isAssigned(c, me.email) && !isTrue(c.done); }).map(function (c) { return { id: c.id, item: c.item, due: c.due, aud: audView(me, c.aud), by: c.created_by }; }).slice(0, 12) : [],
     todos: ck.filter(function (c) { return c.project_id === p.id && c.owner === "client" && !isTrue(c.done); }).map(function (c) { return { id: c.id, item: c.item, due: c.due }; }).slice(0, 8),
     dates: sc.filter(function (x) { return x.project_id === p.id && x.kind !== "task" && x.status !== "done" && x.start >= t && x.start <= lim; })
@@ -3650,7 +3652,7 @@ function markFilesIn(p, list) {
   return saveAttachments(p, list).map(function (f) { return { id: f.id, name: f.name }; });
 }
 function markFilesOut(v) { return parseJson(v, []).map(function (f) { return { id: f.id, thumb: img(f.id, 600), full: img(f.id, 2000) }; }); }
-PREFETCH.getProject = (PREFETCH.getProject || []).concat(["PlanMarks", "MarkReplies"]);
+PREFETCH.getProject = (PREFETCH.getProject || []).concat(["PlanMarks", "MarkReplies", "CheckNotes"]);
 ["markAdd", "markReply", "markDone", "markShare", "markDelete"].forEach(function (a) { PREFETCH[a] = ["Projects", "People", "Plans", "PlanMarks", "MarkReplies", "Messages"]; });
 var MARK_AUDS = ["client", "architect"];
 function markAud(v) { return splitIds(v).filter(function (a, i, l) { return MARK_AUDS.indexOf(a) > -1 && l.indexOf(a) === i; }); }
@@ -3707,6 +3709,67 @@ function markNotify(p, me, m, d, verb, text) {
     safeMail(function () { sendMail(x.email, me.name + " mentioned you on a plan · " + p.name, "<p>Hi " + esc(first(x.name)) + ",</p><p><b>" + esc(me.name) + "</b> mentioned you on <b>" + esc(d.set + " · " + markSheetName(d, m.sheet_n)) + "</b> (mark " + m.num + ") on " + esc(p.name) + ":</p><blockquote style='border-left:3px solid #ddd;margin:0;padding-left:12px;color:#333'>" + nl2br(esc(text)) + "</blockquote>" + button("Open the plan", deep(p.id, "plans"))); });
   });
 }
+/* ---------- #680 (Jesús, 17-dic «Acepto, que Academy haga lo de las notas de Nayeli»): notes and questions on each to-do ----------
+   Nayeli: «no puedo ponerle notas como feedback ahí, de cómo preguntar? o decir a qué te refieres o dame más detail».
+   Notes stay on the to-do (never in Messages). They are the team's: a client or architect reads only the notes marked for them
+   (their own notes always are). One email to whoever made the to-do and one to each person on it (plus @mentions), never twice. */
+TABLES.CheckNotes = ["id", "item_id", "project_id", "author", "author_email", "at", "text", "files", "kind", "client", "answered_by", "answered_at"];
+PREFETCH.listProjects = PREFETCH.listProjects.concat(["CheckNotes"]);
+["ckNote", "ckNoteAnswered"].forEach(function (a) { PREFETCH[a] = ["Projects", "People", "Checklist", "CheckNotes"]; });
+function ckRows() { try { return rows("CheckNotes"); } catch (e) { return []; } }
+function ckSees(me, it) { return audOk(me, it.aud) || isAssigned(it, me.email); }
+function ckNoteSees(me, n) { return !isOutside(me) || isTrue(n.client) || n.author_email === me.email; }
+function ckOutsideSees(it) { var l = audList(it.aud); return !l.length || l.indexOf("client") > -1 || l.indexOf("architect") > -1; }
+function ckNotesOut(me, itemId) {
+  return ckRows().filter(function (n) { return n.item_id === itemId && ckNoteSees(me, n); }).map(function (n) {
+    return { id: n.id, author: n.author, akey: keyOf(n.author_email), at: n.at, text: n.text, files: markFilesOut(n.files), kind: n.kind === "question" ? "question" : "note",
+      client: isTrue(n.client), answered: !!n.answered_at, answered_by: n.answered_by || "", mine: n.author_email === me.email };
+  });
+}
+function ckAsksFor(me, p, ck) {
+  if (!me) return [];
+  var items = {}; ck.forEach(function (c) { if (c.project_id === p.id && !isTrue(c.done) && (c.created_by === me.email || isAssigned(c, me.email)) && ckSees(me, c)) items[c.id] = c; });
+  return ckRows().filter(function (n) { return n.project_id === p.id && items[n.item_id] && n.kind === "question" && !n.answered_at && n.author_email !== me.email && ckNoteSees(me, n); })
+    .map(function (n) { return { id: n.item_id, item: items[n.item_id].item, q: String(n.text || "").slice(0, 90), by: n.author }; }).slice(0, 12);
+}
+function ckNotify(p, me, it, n) {
+  var sent = {}; sent[me.email] = 1;
+  var to = [it.created_by].concat(splitIds(it.assignee)), ppl = peopleIndex();
+  membersOf(p).forEach(function (x) { if (mentions(n.text, x.name)) to.push(x.email); });
+  to.forEach(function (email) {
+    var x = ppl[email]; if (!email || sent[email] || !x || !isTrue(x.active)) return; sent[email] = 1;
+    if (!ckSees(x, it) || !ckNoteSees(x, n)) return;                                   // a team note never reaches the client
+    try { if (MailApp.getRemainingDailyQuota() < CONFIG.MAIL_RESERVE) return; } catch (e) {}
+    var q = n.kind === "question";
+    safeMail(function () { sendMail(x.email, me.name + (q ? " asked about a to-do" : " left a note on a to-do") + " · " + p.name,
+      "<p>Hi " + esc(first(x.name)) + ",</p><p><b>" + esc(me.name) + "</b> " + (q ? "asked" : "wrote") + " on <b>" + esc(it.item) + "</b>:</p><blockquote style='border-left:3px solid #ddd;margin:0 0 12px;padding:4px 12px'>" + esc(n.text) + "</blockquote>" +
+      button(q ? "Answer it" : "Open the to-do", deep(p.id, "checklist") + "&ck=" + encodeURIComponent(it.id))); }, "");
+  });
+}
+ACTIONS.ckNote = function (me, b) {
+  if (me.preview) throw new Error("You're in preview. Nothing is saved.");
+  if (typeof markLabor === "function" && markLabor(me)) throw new Error("You can't write here.");
+  var it = findBy("Checklist", "id", b.itemId); if (!it) throw new Error("That to-do isn't there anymore.");
+  var p = needProject(me, it.project_id); if (!ckSees(me, it)) throw new Error("That to-do isn't there anymore.");
+  var cid = /^cn[\w-]{6,30}$/.test(String(b.cid || "")) ? String(b.cid) : "";
+  if (cid && ckRows().some(function (n) { return n.id === cid; })) return { notes: ckNotesOut(me, it.id) };   // sent again after a lost connection
+  var text = clean(b.text, 2000), files = markFilesIn(p, b.files); if (!text && !files.length) throw new Error("Write the note.");
+  if (!text) text = files.length === 1 ? "(photo)" : "(" + files.length + " photos)";
+  var n = { id: cid || newId("cn"), item_id: it.id, project_id: p.id, author: me.name, author_email: me.email, at: now(), text: text, files: files.length ? JSON.stringify(files) : "",
+    kind: b.kind === "question" ? "question" : "note", client: isOutside(me) || (!!b.client && isStaff(me) && ckOutsideSees(it)) ? "yes" : "", answered_by: "", answered_at: "" };
+  insert("CheckNotes", n);
+  ckNotify(p, me, it, n);
+  return { notes: ckNotesOut(me, it.id) };
+};
+ACTIONS.ckNoteAnswered = function (me, b) {
+  if (me.preview) throw new Error("You're in preview. Nothing is saved.");
+  var n = findBy("CheckNotes", "id", b.noteId); if (!n) throw new Error("That note isn't there anymore.");
+  var it = findBy("Checklist", "id", n.item_id); if (!it) throw new Error("That to-do isn't there anymore.");
+  needProject(me, it.project_id); if (!ckSees(me, it) || !ckNoteSees(me, n)) throw new Error("That note isn't there anymore.");
+  if (isOutside(me) && n.author_email !== me.email && it.created_by !== me.email && !isAssigned(it, me.email)) throw new Error("Blue Sierra marks this one.");
+  update("CheckNotes", "id", n.id, b.open ? { answered_by: "", answered_at: "" } : { answered_by: me.name, answered_at: now() });
+  return { notes: ckNotesOut(me, it.id) };
+};
 ACTIONS.markAdd = function (me, b) {
   if (!markCanWrite(me)) throw new Error("You can't add marks.");
   var p = needProject(me, b.projectId), d = findBy("Plans", "id", b.planId);

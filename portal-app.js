@@ -14,7 +14,7 @@
   var LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 33" fill="none" aria-label="Blue Sierra"><path d="M104.849 16.552V16.2315C107.476 14.7578 108.756 14.4372 108.756 9.43255C108.756 4.42785 105.045 1.22217 98.8988 1.22217H86.4151V32.7144H99.7298C106.005 32.7144 109.845 29.4418 109.845 24.2505C109.845 20.7864 108.116 18.1597 104.849 16.552ZM89.5528 4.04508V3.98289H98.8988C103.187 3.98289 105.618 6.16466 105.618 9.62872C105.618 13.0928 103.25 15.2746 98.8988 15.2746H89.5528V4.04508ZM99.7298 29.8293V29.7671H89.5528V18.1597H99.7298C104.209 18.1597 106.645 20.3414 106.645 23.9969C106.645 27.6523 104.147 29.8341 99.7298 29.8341V29.8293Z" fill="currentColor"></path><path d="M117.013 1.22717H114.004V32.7194H117.013V1.22717Z" fill="currentColor"></path><path d="M135.643 23.0957C135.643 27.3301 133.465 29.8277 129.884 29.8277C126.302 29.8277 124.248 27.3923 124.248 23.0957V9.62708H121.24V23.2249C121.24 29.1243 124.248 32.7176 129.115 32.7176C131.741 32.7176 134.11 31.6937 135.39 29.7655H135.648V32.1386H138.595V9.62708H135.648V23.0957H135.643Z" fill="currentColor"></path><path d="M151.776 8.98965C146.016 8.98965 141.728 13.9943 141.728 20.8555C141.728 27.7166 146.016 32.7213 152.034 32.7213C154.402 32.7213 156.389 32.018 158.113 30.6687C159.775 29.3864 160.864 27.7166 161.251 25.664H158.304C157.473 28.2285 156.193 29.9606 151.967 29.9606C147.74 29.9606 144.989 26.6879 144.669 21.621H161.571C161.633 20.9177 161.633 20.3387 161.633 19.9512L161.762 19.889C161.762 13.8604 157.535 8.98486 151.776 8.98486V8.98965ZM144.798 18.9273C145.376 14.4393 147.998 11.7456 151.776 11.7456C155.553 11.7456 158.304 14.6307 158.82 18.9273H144.798Z" fill="currentColor"></path><path d="M261.364 9.62581V13.0229H261.106C259.697 10.3291 259.439 9.04688 253.742 9.04688C248.045 9.04688 243.894 14.0994 243.885 20.8792C243.899 27.6638 247.992 32.7115 253.742 32.7115C256.813 32.7115 259.697 31.4293 261.106 28.7355H261.364V32.1326H264.311V9.62581H261.364ZM254.196 29.8886C249.907 29.8886 247.027 26.2954 247.027 20.9079C247.027 15.5204 249.907 11.9272 254.196 11.9272C258.484 11.9272 261.364 15.5204 261.364 20.9079C261.364 26.2954 258.484 29.8886 254.196 29.8886Z" fill="currentColor"></path><path d="M178.08 14.4352C172.321 13.5356 170.143 12.2534 170.143 8.59793C170.143 4.9425 172.574 2.9521 177.249 2.9521C181.925 2.9521 185.316 5.64583 185.316 9.62184H188.386C188.257 4.36356 183.778 0 177.374 0C170.969 0 167.001 3.59324 167.001 8.66013C167.001 13.727 169.88 16.1002 177.947 17.4447C183.324 18.3442 185.373 19.4303 185.373 23.5355C185.373 27.6407 183.582 29.7555 177.947 29.7555C172.311 29.7555 168.921 25.9086 168.921 21.6121H165.85L165.788 21.6743C165.85 27.5115 171.227 32.7076 177.822 32.7076C184.418 32.7076 188.577 28.7937 188.577 23.5355C188.577 18.2772 185.378 15.5165 178.08 14.4304V14.4352Z" fill="currentColor"></path><path d="M195.235 10.2019H192.226V32.7135H195.235V10.2019Z" fill="currentColor"></path><path d="M195.235 3.79077H192.226V6.35532H195.235V3.79077Z" fill="currentColor"></path><path d="M208.745 8.98965C202.986 8.98965 198.692 13.9943 198.692 20.8555C198.692 27.7166 202.981 32.7213 208.998 32.7213C211.367 32.7213 213.354 32.018 215.078 30.6687C216.744 29.3864 217.828 27.7166 218.215 25.664H215.269C214.438 28.2285 213.158 29.9606 208.931 29.9606C204.705 29.9606 201.954 26.6879 201.634 21.621H218.535C218.597 20.9177 218.597 20.3387 218.597 19.9512L218.726 19.889C218.726 13.8604 214.5 8.98486 208.74 8.98486L208.745 8.98965ZM201.768 18.9273C202.346 14.4393 204.967 11.7456 208.745 11.7456C212.523 11.7456 215.273 14.6307 215.784 18.9273H201.763H201.768Z" fill="currentColor"></path><path d="M225.518 12.8951H225.26V10.2014H222.251V32.7129H225.322V19.3065C225.322 15.5218 226.602 13.0195 229.677 13.0195H232.046V10.0674H230.766C227.886 10.0674 226.415 10.7707 225.518 12.8903V12.8951Z" fill="currentColor"></path><path d="M244.529 10.0772H243.249C240.37 10.0772 238.899 10.7805 238.001 12.9001H237.743V10.2064H234.734V32.7179H237.805V19.3115C237.805 15.5268 239.085 13.0245 242.161 13.0245H244.529V10.0724V10.0772Z" fill="currentColor"></path><path d="M70.1781 11.0273H71.0186V7.48188H72.3749V6.78333H68.8218V7.48188H70.1781V11.0273Z" fill="currentColor"></path><path d="M73.5883 8.52885C73.6026 8.1413 73.6217 7.73461 73.6217 7.34227H73.6695C73.765 7.71547 73.8892 8.21785 73.9656 8.54321L74.7297 10.9594H75.6037L76.3678 8.60541C76.492 8.21785 76.6161 7.71547 76.726 7.34227H76.7737C76.788 7.79202 76.788 8.19871 76.8024 8.52885L76.96 11.0264H77.8005L77.4758 6.78247H76.2627L75.532 8.87334C75.4413 9.18434 75.3458 9.54319 75.2359 9.93553H75.2216C75.1118 9.50013 75.0354 9.18913 74.9398 8.85899L74.2092 6.78726H72.9484L72.6379 11.0312H73.4498L73.6026 8.53364L73.5883 8.52885Z" fill="currentColor"></path><path d="M13.2566 21.4173C13.1553 21.5191 12.9864 21.5191 12.885 21.4173L0.448804 8.8226C0.284725 8.65286 0 8.77411 0 9.01174V32.4504C0 32.5959 0.11582 32.7171 0.260596 32.7171H25.8762C25.8762 32.7171 25.9052 32.7171 25.9196 32.7171V8.30854C25.8424 8.29399 25.7604 8.31823 25.6928 8.38128L13.2566 21.4173Z" fill="currentColor"></path><path d="M56.0472 7.44852C55.9519 7.34675 55.7975 7.34675 55.7022 7.44852L42.1276 21.4306C42.0323 21.5324 41.8779 21.5324 41.7826 21.4306L30.251 8.40328C30.1965 8.34028 30.1239 8.32089 30.0558 8.32574V32.7132C30.0558 32.7132 30.0694 32.7132 30.0785 32.7132H46.5405L46.6131 32.6356L55.7022 22.2593C55.7975 22.1576 55.9519 22.1576 56.0472 22.2593L65.9671 32.6356C66.0125 32.6841 66.0761 32.7132 66.1396 32.7132H79.0196C79.2375 32.7132 79.3465 32.4272 79.1921 32.2576L56.0472 7.44368V7.44852Z" fill="currentColor"></path></svg>';
   /* 15-dic (Jesús, #539): «lo vas a poner en el nuevo sitio que diseñamos, no el actual» → the Plasco look is the default for everyone. ?skin=bs keeps the old look on that device as a fallback; ?skin=plasco returns to the default. */
   var SKIN = (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("skin"); if (q === "plasco") localStorage.removeItem("bsp-skin"); else if (q === "bs") localStorage.setItem("bsp-skin", "bs"); v = localStorage.getItem("bsp-skin") || ""; } catch (e) {} return (v || SET.skin || "plasco") === "plasco" ? "plasco" : ""; })();
-  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq12"; document.head.appendChild(skl); } }
+  if (SKIN) { root.setAttribute("data-skin", "plasco"); if (!document.querySelector('link[href*="portal-plasco.css"]')) { var skl = document.createElement("link"); skl.rel = "stylesheet"; skl.href = BASE + "portal-plasco.css?v=" + (SET.v || "1") + "-tq13"; document.head.appendChild(skl); } }
   /* 17-dic (Jesús «Acepto», #632, after a 7-person panel): «toques» over the Plasco look — the job's latest photo as its cover, calmer cards, state-only colors.
      ?tq=off turns them off on that device; ?tq=on brings them back. */
   var TQ = !!SKIN && (function () { var v = ""; try { var q = new URLSearchParams(location.search).get("tq"); if (q === "on") localStorage.removeItem("bsp-tq"); else if (q === "off") localStorage.setItem("bsp-tq", "off"); v = localStorage.getItem("bsp-tq") || ""; } catch (e) {} return v !== "off"; })();
@@ -777,7 +777,7 @@
   function stat(label, big, small) { return '<div class="card stat"><div class="eyebrow">' + label + "</div><b>" + big + "</b><span>" + small + "</span></div>"; }
 
   /* «What we need from you»: the client's / architect's open to-dos with ✓ and a Comment button that opens their chat with the item quoted. */
-  function needRow(c) { return '<div class="need-row">' + checkRow(c) + '<button class="btn ghost sm need-cmt" data-a="ckComment" data-id="' + esc(c.id) + '">💬 Comment</button></div>'; }
+  function needRow(c) { return '<div class="need-row">' + checkRow(c) + "</div>"; }   // #680: notes live on the to-do (Ask), not in Messages
   function needCss() { if (document.getElementById("need-css")) return; var st = document.createElement("style"); st.id = "need-css";
     st.textContent = "#bs-portal .need-list{display:flex;flex-direction:column;gap:8px}#bs-portal .need-row{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:2px 0 12px}" +
       "#bs-portal .need-row .ck{border:0;background:none;margin:0}#bs-portal .need-cmt{margin-left:56px}";
@@ -1348,20 +1348,21 @@
   function notifModel() {
     var dis = dismissed(), td = today();
     var items = (S.notif || []).filter(function (it) { return !it.mine && !dis[it.id]; }), fresh = items.filter(function (it) { return it.unread; }), old = items.filter(function (it) { return !it.unread; }).slice(0, 8);
-    var groups = { pay: [], ask: [], todo: [], soon: [] };
+    var groups = { pay: [], ask: [], ckq: [], todo: [], soon: [] };
     (S.projects || []).filter(function (p) { return p.status !== "archived" && p.status !== "deleted"; }).forEach(function (p) {
       var n = p.needs || {}, where = (S.projects || []).length > 1 ? p.name : "";
       var add = function (g, x) { x.key = "need:" + (x.ref || g + p.id) + ":" + td; if (!dis[x.key]) groups[g].push(x); };
       (n.invoices || []).forEach(function (i) { if (!staff() || i.overdue) add("pay", { tone: i.overdue ? "red" : "green", text: "Invoice " + i.number + " · " + money(i.amount) + (i.due ? (i.overdue ? " · overdue since " : " · due ") + day(i.due) : ""), ref: "invoice:" + i.id, p: p.id, where: where }); });
       if (p.openQuestions && (staff() || asClient())) add("ask", { tone: "gold", text: staff() ? p.openQuestions + " question" + (p.openQuestions > 1 ? "s" : "") + " waiting on the client" : "Blue Sierra asked you " + (p.openQuestions > 1 ? p.openQuestions + " questions" : "a question"), chat: true, p: p.id, where: where });
+      (n.asks || []).forEach(function (a) { add("ckq", { tone: "gold", text: a.by.split(" ")[0] + " asked on «" + a.item + "»: " + a.q, ref: "ckq:" + a.id, ckq: a.id, p: p.id, where: where }); });
       if (asClient()) (n.todos || []).forEach(function (c) { add("todo", { tone: "purple", text: c.item + (c.due ? " · by " + day(c.due) : ""), ref: "check:" + c.id, p: p.id, where: where }); });
       (n.mine || []).forEach(function (c) { if ((n.todos || []).some(function (t) { return t.id === c.id; }) && asClient()) return; add("todo", { tone: "purple", text: c.item + (c.due ? " · by " + day(c.due) : "") + (c.by ? "" : ""), ref: "check:" + c.id, p: p.id, where: where }); });
       (n.dates || []).filter(function (x) { return team() || x.owner === "client" || ["decision", "meeting", "payment", "inspection"].indexOf(x.kind) > -1; }).forEach(function (x) {
         add("soon", { tone: "blue", ico: { decision: "🤔", meeting: "🤝", payment: "💵", inspection: "🔎", milestone: "🏁", deadline: "⏰" }[x.kind] || "📅", text: day(x.start) + " · " + x.title, ref: "sched:" + x.id, p: p.id, where: where });
       });
     });
-    var nNeeds = groups.pay.length + groups.ask.length + groups.todo.length + groups.soon.length;
-    return { fresh: fresh, old: old, groups: groups, nNeeds: nNeeds, needs: [].concat(groups.pay, groups.ask, groups.todo, groups.soon) };
+    var nNeeds = groups.pay.length + groups.ask.length + groups.ckq.length + groups.todo.length + groups.soon.length;
+    return { fresh: fresh, old: old, groups: groups, nNeeds: nNeeds, needs: [].concat(groups.pay, groups.ask, groups.ckq, groups.todo, groups.soon) };
   }
   function bellButton() {
     var m = notifModel(), n = m.fresh.length;
@@ -1382,13 +1383,13 @@
         '<span class="n-face">' + av(it.author, it.avatar, it.role, "sm", it.akey) + '<i class="nb nb-' + evk + '">' + ev + '</i></span><span class="n-txt">' + line + "<small>" + day(it.at) + ((S.projects || []).length > 1 ? " · " + esc(it.project) : "") + "</small></span></button>" +
         '<button class="n-x" data-a="nClear" data-id="' + esc(it.id) + '" aria-label="Clear">' + ICON.x + '</button></div>';
     };
-    var tiles = [["pay", ICON.dollar, staff() ? "Overdue" : "To pay"], ["ask", ICON.chat, "Questions"], ["todo", ICON.todo, "To-dos"], ["soon", ICON.calendar, "Next 2 weeks"]].filter(function (t) { return m.groups[t[0]].length; });
+    var tiles = [["pay", ICON.dollar, staff() ? "Overdue" : "To pay"], ["ask", ICON.chat, "Questions"], ["ckq", ICON.question, "Questions for me"], ["todo", ICON.todo, "To-dos"], ["soon", ICON.calendar, "Next 2 weeks"]].filter(function (t) { return m.groups[t[0]].length; });
     var open = S.needOpen && m.groups[S.needOpen] && m.groups[S.needOpen].length ? S.needOpen : null;
     var day0 = tiles.length ? '<div class="bp-sec">Your day</div><div class="day-tiles">' + tiles.map(function (t) {
         var g = m.groups[t[0]]; return '<button class="day-tile t-' + t[0] + (open === t[0] ? " on" : "") + '" data-a="needOpen" data-v="' + t[0] + '"><span class="dt-ico">' + t[1] + '</span><b>' + g.length + "</b><span>" + t[2] + "</span></button>";
       }).join("") + "</div>" +
       (open ? '<div class="needs">' + m.groups[open].map(function (n) {
-        return '<div class="need t-' + n.tone + '"><button class="need-go" ' + (n.chat ? 'data-a="actOpen" data-p="' + esc(n.p) + '" data-c="client" data-th=""' : 'data-a="ref" data-ref="' + esc(n.ref) + '" data-p="' + esc(n.p) + '"') + ">" + (n.ico ? n.ico + " " : "") + esc(n.text) + (n.where ? "<small>" + esc(n.where) + "</small>" : "") + '</button><button class="n-x" data-a="needClear" data-k="' + esc(n.key) + '" title="Hide until tomorrow">✕</button></div>';
+        return '<div class="need t-' + n.tone + '"><button class="need-go" ' + (n.chat ? 'data-a="actOpen" data-p="' + esc(n.p) + '" data-c="client" data-th=""' : n.ckq ? 'data-a="ckqOpen" data-id="' + esc(n.ckq) + '" data-p="' + esc(n.p) + '"' : 'data-a="ref" data-ref="' + esc(n.ref) + '" data-p="' + esc(n.p) + '"') + ">" + (n.ico ? n.ico + " " : "") + esc(n.text) + (n.where ? "<small>" + esc(n.where) + "</small>" : "") + '</button><button class="n-x" data-a="needClear" data-k="' + esc(n.key) + '" title="Hide until tomorrow">✕</button></div>';
       }).join("") + "</div>" : "") : "";
     var caught = !m.fresh.length && !m.nNeeds;
     return '<div class="bell-bg" data-a="bellClose"></div><div class="bell-panel" role="dialog" aria-label="Notifications" data-lenis-prevent>' +
@@ -2478,11 +2479,81 @@
         (done && df ? '<span class="ck-foot">' + foot(df, "Done by") + "Done by " + esc(first(df.name)) + " · " + day(df.at || c.done_at) + "</span>" : c.due ? "<small>Due " + day(c.due) + "</small>" : "") +
         (!done && ef && staff() ? '<span class="ck-foot muted">' + foot(ef, "Last edited by") + "</span>" : "") +
         (c.reactions || []).map(function (r) { return '<button class="rx' + (r.mine ? " mine" : "") + '" data-a="ckReact" data-id="' + esc(c.id) + '" data-e="' + esc(r.e) + '" title="' + esc(r.who.join(", ")) + '">' + r.e + " " + r.n + "</button>"; }).join("") +
-        ((c.reactions || []).some(function (r) { return r.mine && r.e === "👍"; }) ? "" : '<button class="rx add" data-a="ckReact" data-id="' + esc(c.id) + '" data-e="👍" title="Like">👍</button>') + "</div></div>" +
+        ((c.reactions || []).some(function (r) { return r.mine && r.e === "👍"; }) ? "" : '<button class="rx add" data-a="ckReact" data-id="' + esc(c.id) + '" data-e="👍" title="Like">👍</button>') + ckAskBtn(c) + "</div>" + ckSum(c) + "</div>" +
       who +
-      (staff() ? '<span class="ck-tools"><button class="icon-btn" data-a="pin" data-kind="check" data-id="' + esc(c.id) + '" title="' + (pinned ? "Unpin" : "Pin to Home") + '">📌</button><button class="icon-btn" data-a="modal" data-m="check" data-id="' + esc(c.id) + '" aria-label="Edit">✎</button><button class="icon-btn" data-a="delCheck" data-id="' + esc(c.id) + '" aria-label="Delete">×</button></span>' : "<span></span>") + "</div>";
+      (staff() ? '<span class="ck-tools"><button class="icon-btn" data-a="pin" data-kind="check" data-id="' + esc(c.id) + '" title="' + (pinned ? "Unpin" : "Pin to Home") + '">📌</button><button class="icon-btn" data-a="modal" data-m="check" data-id="' + esc(c.id) + '" aria-label="Edit">✎</button><button class="icon-btn" data-a="delCheck" data-id="' + esc(c.id) + '" aria-label="Delete">×</button></span>' : "<span></span>") + (S.ckOpen === c.id ? ckThread(c) : "") + "</div>";
   }
+  /* ---------- #680 (Jesús, 17-dic «Acepto, que Academy haga lo de las notas de Nayeli»): notes and questions on each to-do ----------
+     Ask opens the conversation right under the to-do (text, voice, @, photo). A question shows «1 open question» until someone taps
+     Mark answered. Notes are the team's unless marked «Visible to client». Without signal a note waits («Sending…») and goes by itself. */
+  function ckNotes(c) { return (c.notes || []).concat(ckqLoad().filter(function (q) { return q.itemId === c.id; }).map(function (q) { return { id: q.cid, author: S.me.name, at: q.at, text: q.text, kind: q.kind, client: q.client, mine: true, pending: q.waiting ? "wait" : "send", files: [] }; })); }
+  function ckOpenQ(c) { return (c.notes || []).filter(function (n) { return n.kind === "question" && !n.answered; }).length; }
+  function ckOutsideSees(c) { var l = c.aud || []; return !l.length || l.indexOf("client") > -1 || l.indexOf("architect") > -1; }
+  function ckAskBtn(c) { var n = ckNotes(c).length, on = S.ckOpen === c.id;
+    return '<button class="ck-ask' + (on ? " on" : "") + '" data-a="ckAsk" data-id="' + esc(c.id) + '" aria-expanded="' + on + '">' + ICON.chat + "<span>" + (n ? n + (n === 1 ? " note" : " notes") : "Ask") + "</span></button>"; }
+  function ckSum(c) {
+    var q = ckOpenQ(c), all = ckNotes(c), last = all[all.length - 1];
+    return (q ? '<button class="ck-q" data-a="ckAsk" data-id="' + esc(c.id) + '">' + q + " open question" + (q > 1 ? "s" : "") + "</button>" : "") +
+      (last && S.ckOpen !== c.id ? '<div class="ck-last">' + esc(first(last.author)) + ": " + esc(String(last.text).slice(0, 110)) + "</div>" : ""); }
+  function ckThread(c) {
+    var staffV = !(asClient() || isArch()), canW = !(S.me && S.me.viewOnly), k = S.ckKind || "question";
+    var list = ckNotes(c).map(function (n) {
+      var q = n.kind === "question", who = team() || n.mine || c.mine;
+      return '<div class="ck-n' + (n.pending ? " pending" : "") + '"><div class="ck-n-h"><b>' + esc(n.author) + '</b><span class="muted small">' + (n.pending ? (n.pending === "wait" ? "No signal · it sends by itself" : "Sending…") : esc(markWhen(n.at))) + "</span>" +
+        '<span class="ck-kind ' + (q ? "q" : "n") + '">' + (q ? "Question" : "Note") + "</span>" + (n.client && staffV ? '<span class="ck-vis">Visible to client</span>' : "") + "</div>" +
+        '<p class="ck-n-t">' + markText(n.text) + "</p>" + markFilesHtml(n.files) +
+        (q && !n.pending ? (n.answered ? '<div class="ck-ans muted small">Answered' + (n.answered_by ? " · " + esc(first(n.answered_by)) : "") + (who ? ' <button class="link small" data-a="ckAnswered" data-id="' + esc(n.id) + '" data-c="' + esc(c.id) + '" data-v="open">Reopen</button>' : "") + "</div>"
+          : who ? '<button class="btn ghost sm ck-ansb" data-a="ckAnswered" data-id="' + esc(n.id) + '" data-c="' + esc(c.id) + '">Mark answered</button>' : "") : "") + "</div>";
+    }).join("");
+    var comp = !canW ? '<p class="muted small">You have view-only access.</p>' :
+      '<div class="ck-comp" data-item="' + esc(c.id) + '"><div class="ck-kinds" role="radiogroup" aria-label="Kind of note">' + [["question", "Question"], ["note", "Note"]].map(function (o) { return '<button type="button" class="chip' + (k === o[0] ? " on" : "") + '" role="radio" aria-checked="' + (k === o[0]) + '" data-a="ckKind" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      '<textarea class="ck-ta" rows="2" maxlength="2000" aria-label="Your ' + k + '" placeholder="' + (k === "question" ? "What do you need to know? Use @ to notify someone." : "Add detail for the team. Use @ to notify someone.") + '"></textarea>' +
+      '<div class="ck-tools2">' + (fnRec() ? '<button type="button" class="btn ghost sm" data-a="ckTalk" aria-pressed="' + !!S.ckListening + '">' + (S.ckListening ? "Stop" : "Talk") + "</button>" : "") +
+      '<label class="btn ghost sm ck-photo">Photo<input type="file" accept="image/*" multiple hidden data-ck-files></label>' +
+      (S.ckFiles || []).map(function (fl, i) { return '<span class="mk-thumb"><img src="' + fl.data + '" alt=""><button type="button" data-a="ckFileDel" data-i="' + i + '" aria-label="Remove photo">✕</button></span>'; }).join("") +
+      (staff() && ckOutsideSees(c) ? '<label class="ck-vis-t"><input type="checkbox" name="ckvis"' + (S.ckVis ? " checked" : "") + "> Visible to client</label>" : "") +
+      '<button type="button" class="btn sm ck-send" data-a="ckSend" data-id="' + esc(c.id) + '">Send</button></div>' + markAtChips().replace(/data-a="markAt"/g, 'data-a="ckAt"') + "</div>";
+    return '<div class="ck-thread">' + (list || '<p class="muted small" style="margin:0 0 8px">No notes yet. Ask a question or add detail; ' + (staffV ? "only the team sees it unless you mark it for the client." : "Blue Sierra's team will see it.") + "</p>") + comp + "</div>";
+  }
+  function ckKeep(fn) { var t = root.querySelector(".ck-ta"), v = t ? t.value : null, foc = t && document.activeElement === t; fn(); var t2 = root.querySelector(".ck-ta"); if (t2 && v != null) { t2.value = v; if (foc) t2.focus(); } }
+  function ckqKey() { return "bsp-ckq:" + ((S.realMe || S.me || {}).email || ""); }
+  function ckqLoad() { if (!S.ckq) { try { S.ckq = JSON.parse(localStorage.getItem(ckqKey()) || "[]"); } catch (e) { S.ckq = []; } } return S.ckq; }
+  function ckqSave() { try { localStorage.setItem(ckqKey(), JSON.stringify(ckqLoad().map(function (q) { return Object.assign({}, q, { files: [] }); }))); } catch (e) {} }
+  function ckRetry(er) { return !navigator.onLine || /didn.t answer|failed to fetch|load failed|network|offline|busy|timed? ?out|try again|abort/i.test(String((er && er.message) || er)); }
+  function ckSetNotes(id, notes) { var c = ((S.data && S.data.checklist) || []).filter(function (x) { return x.id === id; })[0]; if (c) c.notes = notes; }
+  async function ckqFlush() {
+    var q = ckqLoad(); if (S.ckqBusy || !q.length) return; S.ckqBusy = true;
+    try {
+      for (var i = 0; i < q.length; i++) { var x = q[i]; if (x.done) continue;
+        if (!navigator.onLine) { x.waiting = 1; break; }
+        try { var r = await call("ckNote", { itemId: x.itemId, text: x.text, kind: x.kind, client: x.client, files: x.files || [], cid: x.cid }); x.done = 1; ckSetNotes(x.itemId, r.notes); }
+        catch (er) { if (ckRetry(er)) { x.waiting = 1; break; } x.done = 1; toast("Your note wasn't saved: " + er.message); } }
+    } finally { S.ckq = q.filter(function (x) { return !x.done; }); ckqSave(); S.ckqBusy = false; if (S.data) ckKeep(function () { keepScroll(render); }); }
+  }
+  window.addEventListener("online", function () { ckqFlush(); });
+  setInterval(function () { if (S.me && ckqLoad().length) ckqFlush(); }, 30000);
+  function ckSend(id) {
+    if (S.viewAs) return toast("Preview: on their own login this sends the " + (S.ckKind || "question") + ". Nothing was saved.");
+    var t = root.querySelector(".ck-ta"), txt = ((t && t.value) || "").trim(), fl = S.ckFiles || [], vis = root.querySelector(".ck-comp input[name=ckvis]");
+    if (!txt && !fl.length) return toast((S.ckKind || "question") === "question" ? "Write your question." : "Write the note.");
+    ckqLoad().push({ cid: "cn" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), itemId: id, text: txt, kind: S.ckKind || "question", client: !!(vis && vis.checked), files: fl, at: new Date().toISOString() });
+    ckqSave(); S.ckFiles = []; if (t) t.value = ""; keepScroll(render); ckqFlush();
+  }
+  function ckCss() { if (document.getElementById("ck-css")) return; var st = document.createElement("style"); st.id = "ck-css";
+    st.textContent = "#bs-portal .ck-ask{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid var(--line);background:transparent;color:var(--muted,#6f6b66);font:inherit;font-size:13px;cursor:pointer;border-radius:999px}" +
+      "#bs-portal .ck-ask svg{width:15px;height:15px}#bs-portal .ck-ask:hover,#bs-portal .ck-ask.on{color:var(--ink);border-color:var(--ink)}#bs-portal .ck-ask:focus-visible,#bs-portal .ck-q:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}" +
+      "#bs-portal .ck-q{display:inline-block;align-self:flex-start;width:auto;margin:6px 8px 0 0;padding:3px 10px;border:0;border-radius:999px;background:rgba(217,164,0,.14);color:#8a6500;font:inherit;font-size:12px;font-weight:600;cursor:pointer}" +
+      "#bs-portal .ck-last{margin-top:6px;align-self:stretch;font-size:13px;color:var(--muted,#7a766f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}" +
+      "#bs-portal .ck-thread{grid-column:1/-1;margin-top:10px;padding:12px;border:1px solid var(--line);background:var(--surf-h,rgba(0,0,0,.02))}#bs-portal .ck-n{padding:8px 0;border-bottom:1px solid var(--line)}#bs-portal .ck-n.pending{opacity:.7}" +
+      "#bs-portal .ck-n-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}#bs-portal .ck-n-t{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}" +
+      "#bs-portal .ck-kind{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px}#bs-portal .ck-kind.q{background:rgba(217,164,0,.14);color:#8a6500}#bs-portal .ck-kind.n{background:rgba(0,0,0,.06);color:var(--muted,#6f6b66)}" +
+      "#bs-portal .ck-vis{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(47,111,214,.12);color:#2f6fd6}#bs-portal .ck-ansb{margin-top:4px;min-height:34px}" +
+      "#bs-portal .ck-comp{padding-top:10px}#bs-portal .ck-kinds{display:flex;gap:6px;margin-bottom:8px}#bs-portal .ck-kinds .chip{min-height:34px}#bs-portal .ck-kinds .chip.on{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}#bs-portal .ck-ta{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);background:var(--paper,#fff);color:inherit;resize:vertical}" +
+      "#bs-portal .ck-tools2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}#bs-portal .ck-tools2 .btn{min-height:36px}#bs-portal .ck-send{margin-left:auto}#bs-portal .ck-vis-t{display:inline-flex;align-items:center;gap:6px;font-size:13px}" +
+      "#bs-portal[data-theme=dark] .ck-q,#bs-portal[data-theme=dark] .ck-kind.q{color:#e5b84a}#bs-portal[data-theme=dark] .ck-kind.n{background:rgba(255,255,255,.08)}";
+    document.head.appendChild(st); }
   function tabChecklist() {
+    ckCss();
     var all = S.data.checklist, f = S.ckFilter || "all";
     var has = function (a) { return all.some(function (c) { return (c.aud || []).indexOf(a) > -1; }); };
     var filters = [["all", "All"], ["mine", "Mine"]].concat(["client", "architect", "team", "crew"].filter(has).map(function (a) { return [a, "#" + a]; }));
@@ -2956,7 +3027,6 @@
       case "close": S.modal = null; S.scDraft = null; S.markPlace = false; S.markDraft = null; S.markSel = null; S.markFiles = []; keepScroll(render); if (S.verLater) { S.verLater = false; liveReload(); } return;
       case "unpick": S.pending.splice(+b.dataset.i, 1); return keepScroll(render);
       case "phDay": S.phOpen = S.phOpen || {}; (function (k) { var el = b.closest(".ph-day"); S.phOpen[k] = !(el && el.classList.contains("open")); })(b.dataset.k); return keepScroll(render);
-      case "ckComment": (function (c) { if (!c) return; S.chan = asClient() ? "client" : "architect"; S.ckQuote = "Re: «" + c.item + "» — "; go(S.pid, "messages"); setTimeout(function () { var ta = root.querySelector('form[data-form="chat"] textarea'); if (ta && S.ckQuote) { ta.value = S.ckQuote; S.ckQuote = null; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 80); })(S.data.checklist.filter(function (x) { return x.id === b.dataset.id; })[0]); return;
       case "lb": S.lb = { i: +b.dataset.i }; return keepScroll(render);
       case "lbClose": S.lb = null; return keepScroll(render);
       case "phApprove": run(b, async function () { await call("photoApprove", { projectId: S.pid, photoIds: [b.dataset.id] }); await refresh(true); toast("Shared with the client ✓"); }); return;
@@ -2965,8 +3035,30 @@
       case "lbNext": S.lb.i = (S.lb.i + 1) % lbList().length; return keepScroll(render);
       case "lbFile": var sibs = [].slice.call(b.parentNode.querySelectorAll("[data-a=lbFile]"));   // 17-dic: a chat photo opens here, not in a new tab
         S.lb = { list: sibs.map(function (x) { return { full: x.dataset.full, caption: x.dataset.name }; }), i: Math.max(0, sibs.indexOf(b)) }; return keepScroll(render);
-      case "toggle": run(null, async function () { await call("toggleChecklist", { itemId: b.dataset.id }); await reload(); }); return;
-      case "delCheck": sure("Delete this checklist item?", function () { run(null, async function () { await call("deleteChecklistItem", { itemId: b.dataset.id }); await reload(); }); }); return;
+      case "toggle": (function (c) {
+          var go1 = function () { run(null, async function () { await call("toggleChecklist", { itemId: b.dataset.id }); await reload(); }); };
+          var q = c && !isDone(c.done) ? ckOpenQ(c) : 0;
+          if (q) return sure("This to-do has " + (q === 1 ? "an open question" : q + " open questions") + ". Mark it done anyway?", go1, "Mark done");   // #680 QA
+          go1(); })((S.data.checklist || []).filter(function (x) { return x.id === b.dataset.id; })[0]); return;
+      case "ckAsk": S.ckOpen = S.ckOpen === b.dataset.id ? null : b.dataset.id; S.ckFiles = []; keepScroll(render); if (S.ckOpen) setTimeout(function () { var t = root.querySelector(".ck-ta"); if (t) t.focus({ preventScroll: false }); }, 30); return;
+      case "ckKind": S.ckKind = b.dataset.v; return ckKeep(function () { keepScroll(render); });
+      case "ckAt": { var ta2 = root.querySelector(".ck-ta"); if (ta2) { ta2.value = ta2.value + (ta2.value && !/\s$/.test(ta2.value) ? " " : "") + "@" + b.dataset.name + " "; ta2.focus(); } return; }
+      case "ckFileDel": (S.ckFiles || []).splice(+b.dataset.i, 1); return ckKeep(function () { keepScroll(render); });
+      case "ckSend": return ckSend(b.dataset.id);
+      case "ckAnswered": if (S.viewAs) return toast("Preview: nothing is saved."); run(b, async function () { var r = await call("ckNoteAnswered", { noteId: b.dataset.id, open: b.dataset.v === "open" }); ckSetNotes(b.dataset.c, r.notes); ckKeep(function () { keepScroll(render); }); toast(b.dataset.v === "open" ? "Open again" : "Marked answered"); }); return;
+      case "ckTalk": {
+        if (S.ckListening && S.ckRec) { try { S.ckRec.stop(); } catch (e) {} return; }
+        var R2 = fnRec(); if (!R2) return toast("Talking isn't available in this browser. Use your keyboard's mic.");
+        var t0 = root.querySelector(".ck-ta"), base2 = t0 && t0.value ? t0.value.replace(/\s+$/, "") + " " : "", rec2 = new R2();
+        rec2.lang = fnLang() === "es" ? "es-MX" : "en-US"; rec2.continuous = true; rec2.interimResults = true;
+        rec2.onresult = function (ev) { var fin = "", tmp = ""; for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) fin += ev.results[i][0].transcript; else tmp += ev.results[i][0].transcript; } var t = root.querySelector(".ck-ta"); if (t) t.value = base2 + fin + (tmp ? " " + tmp : ""); };
+        rec2.onerror = function (ev) { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("Allow the microphone for this site to talk."); };
+        rec2.onend = function () { S.ckListening = false; S.ckRec = null; ckKeep(function () { keepScroll(render); }); };
+        S.ckRec = rec2; S.ckListening = true; try { rec2.start(); } catch (x) { S.ckListening = false; S.ckRec = null; return toast("Couldn't start the mic."); }
+        return ckKeep(function () { keepScroll(render); });
+      }
+      case "ckqOpen": S.bell = false; S.ckOpen = b.dataset.id; return openRef("check:" + b.dataset.id, b.dataset.p);
+      case "delCheck": sure(((S.data.checklist || []).filter(function (x) { return x.id === b.dataset.id; }).map(function (c) { var n = (c.notes || []).length, q = ckOpenQ(c); return n ? "Delete this to-do and its " + (n === 1 ? "note" : n + " notes") + (q ? " (" + q + " still open)" : "") + "?" : ""; })[0]) || "Delete this checklist item?", function () { run(null, async function () { await call("deleteChecklistItem", { itemId: b.dataset.id }); await reload(); }); }); return;
       case "closeQ": run(b, async function () { await call("closeQuestion", { questionId: b.dataset.id }); await reload(true); }); return;
       case "accessTog": run(b, async function () { await call("setAccess", { email: b.dataset.email, access: b.dataset.v }); await refresh(true); toast(b.dataset.v === "view" ? "Now view-only ✓" : "Can now write ✓"); }); return;
       case "removePerson": sure("Remove " + b.dataset.email + " from this project?", function () { run(null, async function () { await call("removePerson", { projectId: S.pid, email: b.dataset.email }); await reload(); ping(); toast("Access removed"); }); }); return;
@@ -3805,7 +3897,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261217231500";
+  var BUILD = "20261218011000";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -3949,6 +4041,11 @@
       setTimeout(function () { var ta = root.querySelector(".mk-panel .mk-text"); if (ta) ta.focus({ preventScroll: true }); }, 80);
     }
     root.addEventListener("pointerup", mdEnd, true); root.addEventListener("pointercancel", mdEnd, true);
+    root.addEventListener("change", function (e) {
+      var ci = e.target; if (!ci.matches || !ci.matches("[data-ck-files]")) return;
+      var cl = [].slice.call(ci.files || []).filter(function (f) { return /^image\//.test(f.type); }).slice(0, 4);
+      Promise.all(cl.map(function (f) { return resize(f, 1600); })).then(function (list) { S.ckFiles = (S.ckFiles || []).concat(list).slice(0, 4); ckKeep(function () { keepScroll(render); }); }).catch(function (er) { toast(er.message); });
+    });
     root.addEventListener("change", function (e) {
       var inp = e.target; if (!inp.matches || !inp.matches("[data-mk-files]")) return;
       var fl = [].slice.call(inp.files || []).filter(function (f) { return /^image\//.test(f.type); }).slice(0, 4);
@@ -6734,8 +6831,9 @@
   /* Links from emails: &co=<id> opens «Review & sign», &pay=<session> confirms a payment, right after the project loads. */
   var _routeCo = route;
   route = async function () {
-    var h = location.hash, co = (h.match(/[&#]co=([\w-]+)/) || [])[1], pay = (h.match(/[&#]pay=(cs_\w+)/) || [])[1], ivd = (h.match(/[&#]inv=([\w-]+)/) || [])[1];
-    if (co || pay || ivd) history.replaceState(null, "", h.replace(/&(co|pay|inv)=[^&]*/g, ""));
+    var h = location.hash, co = (h.match(/[&#]co=([\w-]+)/) || [])[1], pay = (h.match(/[&#]pay=(cs_\w+)/) || [])[1], ivd = (h.match(/[&#]inv=([\w-]+)/) || [])[1], ckd = (h.match(/[&#]ck=([\w-]+)/) || [])[1];
+    if (ckd) { S.ckOpen = ckd; S.flash = "ck-" + ckd; S.flashTry = 0; }
+    if (co || pay || ivd || ckd) history.replaceState(null, "", h.replace(/&(co|pay|inv|ck)=[^&]*/g, ""));
     var res = await _routeCo.apply(this, arguments);
     if (ivd && S.data && payInv(ivd)) { invCss(); S.modal = { type: "invDetail", id: ivd }; keepScroll(render); }
     if (co && S.data && asClient()) { coCss(); S.modal = { type: "lsxCoSign", id: co }; keepScroll(render); }
@@ -7627,6 +7725,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-18a", fecha: "Dec 17 (late)", puntos: ["Every to-do has an «Ask» button: ask a question or leave a note right under it, with voice, photo or @ to notify someone.", "A question shows «1 open question» until someone taps «Mark answered». The person who made the to-do and the people on it get one email.", "Notes are for the team. The client only sees the ones marked «Visible to client».", "«Questions for me» in the Inbox lists what people asked you."] },
     { id: "2026-12-17k", fecha: "Dec 17 (night)", puntos: ["Tap any invoice to open it: every line it bills, the totals and the PDF.", "The architect approves each invoice in the portal (or certifies less, or asks a question). The client sees «Waiting for the architect» and pays once it's approved."] },
     { id: "2026-12-17j", fecha: "Dec 17 (evening)", puntos: ["Tapping an older message in the Inbox takes you right to it.", "The Inbox count is red, and only the Inbox lights up while it's open."] },
     { id: "2026-12-17i", fecha: "Dec 17 (evening)", puntos: ["While something loads, the Plasco mark builds itself tile by tile."] },
