@@ -2203,6 +2203,123 @@
     });
   });
 
+  /* ---------------- New project from the contract (Jesús, 17-dic-2026) ----------------
+     «si Sareli va a subir un proyecto, ella nada más suba el contrato… y en base al contrato, tú como portal vas a poder analizar todo
+     y formar el proyecto». Plan after the panel: ~/Chief/borradores/portal-contrato-a-proyecto/PROPUESTA-v2-FINAL.md.
+     The page reads the PDF's text here (PDF.js), the server drafts the project (contractRead), the office checks it, and only then
+     «Create project — not shared yet» makes it: lines exactly as in the contract, the PDF saved, nobody invited, no emails. */
+  function ctrSum(ls) { return Math.round((ls || []).reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0) * 100) / 100; }
+  function ctrMismatch(d) { if (!d || !d.lines || !d.lines.length || d.total == null) return ""; var sm = ctrSum(d.lines);
+    return Math.abs(sm - d.total) > Math.max(1, d.lines.length * 0.01) ? "The lines add up to " + money(sm) + " but the contract total is " + money(d.total) + "." : ""; }
+  function ctrPrefill(d) { return { name: d.name || d.address || "", client_name: d.client_name || "", address: d.address || "", city: d.city || "", summary: d.summary || "", retainage_pct: d.retainage_pct || 0, architect_name: d.architect_name || "" }; }
+  function ctrCss() { if (document.getElementById("ctr-css")) return; var st = document.createElement("style"); st.id = "ctr-css";
+    st.textContent = "#bs-portal .ctr-drop{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:16px;border:1.5px dashed var(--line);margin:0 0 14px;cursor:pointer}#bs-portal .ctr-drop.over{border-color:#D9A400;background:rgba(217,164,0,.06)}" +
+      "#bs-portal .ctr-drop b{font-size:15px}#bs-portal .ctr-drop .muted{font-size:13px}#bs-portal .ctr-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}#bs-portal .ctr-or:before,#bs-portal .ctr-or:after{content:'';flex:1;border-top:1px solid var(--line)}" +
+      "#bs-portal .ctr-card{border:1px solid var(--line);padding:14px;margin:0 0 14px}#bs-portal .ctr-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}#bs-portal .ctr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}" +
+      "#bs-portal .ctr-kpis div{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}#bs-portal .ctr-kpis b{font-size:16px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}" +
+      "#bs-portal .ctr-checks{margin:8px 0 0;padding:10px 12px;background:rgba(217,164,0,.08);border-left:3px solid #D9A400;font-size:13px}#bs-portal .ctr-checks b{display:block;margin-bottom:4px}#bs-portal .ctr-checks li{margin:2px 0 2px 16px}" +
+      "#bs-portal .ctr-ok{margin:8px 0 0;font-size:13px;color:var(--ok,#2f7d4f)}#bs-portal .ctr-twin{margin:0 0 14px;padding:12px 14px;border:1px solid #D9A400;background:rgba(217,164,0,.07)}#bs-portal .ctr-acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}" +
+      "#bs-portal .ctr-lines{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:10px}#bs-portal .ctr-lines td,#bs-portal .ctr-lines th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}" +
+      "#bs-portal .ctr-lines th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:500}#bs-portal .ctr-lines .n{text-align:right;white-space:nowrap}#bs-portal .ctr-lines tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}" +
+      "#bs-portal .ctr-lines small{display:block;color:var(--muted)}#bs-portal .ctr-lines tr.zero td{opacity:.55}#bs-portal .ctr-more{font-size:13px;margin-top:10px}#bs-portal .ctr-more summary{cursor:pointer;color:var(--muted)}";
+    document.head.appendChild(st); }
+  function ctrPanel(m) {
+    ctrCss(); var c = m.ctr;
+    if (!c) return '<label class="ctr-drop" data-ctr-drop><b>Start from the contract</b><span class="muted">Drop the signed contract or the bid (PDF). The portal reads it and fills in the project: address, client, every price line and the total. Nothing is created until you check it.</span>' +
+      '<span class="btn sm">Choose the PDF</span><input type="file" accept="application/pdf" data-ctr-new hidden></label><div class="ctr-or">or fill it in by hand</div>';
+    if (c.busy) return '<div class="ctr-card"><b>Reading ' + esc(c.name) + "…</b><div class=\"muted small\">" + esc(c.step || "") + "</div></div>";
+    if (c.err) return '<div class="ctr-card"><b>Couldn\'t read ' + esc(c.name) + '</b><p class="muted small" style="margin:4px 0 8px">' + esc(c.err) + '</p><button type="button" class="btn sm ghost" data-a="ctrAgain">Try another PDF</button></div><div class="ctr-or">or fill it in by hand</div>';
+    var d = c.draft, ls = d.lines || [], why = ctrMismatch(d), twins = (c.matches || []).filter(function (x) { return !c.notSame; });
+    var twin = twins.length ? '<div class="ctr-twin"><b>' + (twins[0].how === "same" ? "This job is already in the portal" : "Is it this one?") + "</b>" +
+      twins.map(function (t) { return '<div class="muted small">' + esc(t.name) + (t.address && t.address !== t.name ? " · " + esc(t.address) : "") + (t.status === "archived" ? " · archived" : "") + (t.created_at ? " · added " + day(String(t.created_at).slice(0, 10)) : "") + "</div>"; }).join("") +
+      '<div class="ctr-acts"><button type="button" class="btn sm" data-a="ctrFill" data-id="' + esc(twins[0].id) + '">Fill that one in</button><button type="button" class="btn sm ghost" data-a="ctrNotSame">No, it\'s a different job</button></div>' +
+      '<div class="muted small" style="margin-top:6px">Fill in only adds what that project is missing. It never changes what someone already typed or invoices already billed.</div></div>' : "";
+    var checks = (c.checks || []).slice();
+    var rows = ls.map(function (l) { var its = (l.items || []).length;
+      return '<tr' + (l.amount ? "" : ' class="zero"') + '><td>' + esc(l.number) + "</td><td>" + esc(l.title) + (its ? "<small>" + its + " items inside</small>" : "") + '</td><td class="n">' + money(l.amount || 0) + "</td></tr>"; }).join("");
+    return twin + '<div class="ctr-card"><div class="ctr-top"><div><b>From the contract</b><div class="muted small">' + esc(c.name) + " · " + (c.engine === "ai" ? "read by Nahual: check the lines against the PDF" : "read line by line") + '</div></div><button type="button" class="btn sm ghost" data-a="ctrAgain">Use another PDF</button></div>' +
+      '<div class="ctr-kpis"><div><span>Contract total</span><b>' + (d.total != null ? money(d.total) : "—") + "</b></div><div><span>Price lines</span><b>" + ls.length + "</b></div><div><span>Things to check</span><b>" + checks.length + "</b></div></div>" +
+      (checks.length ? '<div class="ctr-checks"><b>Check before you create it</b><ul style="margin:0;padding:0">' + checks.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : '<div class="ctr-ok">✓ The lines add up to the contract total.</div>') +
+      (ls.length ? '<table class="ctr-lines"><thead><tr><th>#</th><th>Line</th><th class="n">Amount</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td></td><td>TOTAL of the lines</td><td class="n">' + money(ctrSum(ls)) + "</td></tr></tfoot></table>" : "") +
+      ((d.emails || []).length ? '<div class="ctr-more muted">Emails in the contract (nobody is invited): ' + d.emails.map(esc).join(", ") + "</div>" : "") +
+      ((d.exclusions || []).length ? '<details class="ctr-more"><summary>Exclusions (' + d.exclusions.length + ")</summary><ul>" + d.exclusions.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" : "") +
+      '</div><div class="muted small" style="margin:-4px 0 12px">Check the fields below. You can change anything before creating it.</div>';
+  }
+  function ctrFormBits(m) { var why = ctrMismatch(m.ctr.draft);
+    return (why ? '<label class="f">Why it doesn\'t match <span class="muted small">(' + esc(why) + ' Fix the PDF, or say why: e.g. «alternates not included»)</span><textarea name="ctr_reason" rows="2"></textarea></label>' : "") +
+      '<p class="muted small" style="margin:4px 0 0">Creating it adds the ' + (m.ctr.draft.lines || []).length + " price lines to Contract & billing and saves the PDF as the signed contract. Nobody is invited and no email goes out; invite the client later from People.</p>"; }
+  async function pdfText(file) {
+    var lib = await pdfjs(), pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise, out = [];
+    for (var n = 1; n <= Math.min(pdf.numPages, 40); n++) {
+      var pg = await pdf.getPage(n), tc = await pg.getTextContent(), rowsY = [];
+      tc.items.forEach(function (it) { var str = it.str; if (!str || !str.trim()) return; var y = it.transform[5], x = it.transform[4];
+        var r = rowsY.filter(function (q) { return Math.abs(q.y - y) <= 2.5; })[0]; if (!r) { r = { y: y, parts: [] }; rowsY.push(r); } r.parts.push({ x: x, s: str, w: it.width || 0 }); });
+      rowsY.sort(function (a, b) { return b.y - a.y; }).forEach(function (r) { r.parts.sort(function (a, b) { return a.x - b.x; });
+        var line = "", end = null; r.parts.forEach(function (q) { line += (end != null && q.x - end > 1.5 && !/\s$/.test(line) ? " " : "") + q.s; end = q.x + q.w; }); out.push(line.replace(/\s+/g, " ").trim()); });
+    }
+    try { pdf.destroy(); } catch (e) {}
+    return out.join("\n");
+  }
+  function ctrAgainRender() { if (S.modal && S.modal.type === "project") { keepScroll(render); ctrFillForm(S.modal); } }
+  /* The redraw keeps what the inputs held (empty), so the values read from the contract go in by hand, only into boxes still empty. */
+  function ctrFillForm(m) { if (!m || !m.ctr || !m.ctr.draft) return; var f = root.querySelector("form[data-form=project]"); if (!f) return; var pre = ctrPrefill(m.ctr.draft);
+    Object.keys(pre).forEach(function (k) { var el = f.elements[k]; if (el && pre[k] !== "" && pre[k] != null && (!String(el.value).trim() || (k === "retainage_pct" && !Number(el.value)))) el.value = pre[k]; }); }
+  async function ctrRead(file) {
+    var m = S.modal; if (!m || m.type !== "project") return;
+    if (file.type && file.type !== "application/pdf") { m.ctr = { name: file.name, err: "Pick a PDF. (Photos of a contract come later; for now fill it in by hand.)" }; return ctrAgainRender(); }
+    if (file.size > 15 * 1024 * 1024) { m.ctr = { name: file.name, err: "That PDF is over 15 MB." }; return ctrAgainRender(); }
+    m.ctr = { name: file.name, file: file, busy: 1, step: "Reading the pages" }; ctrAgainRender();
+    try {
+      var text = await pdfText(file); m.ctr.step = "Finding the address, the client and the price lines"; ctrAgainRender();
+      var r = await call("contractRead", { text: text });
+      if (S.modal !== m) return;
+      m.ctr = { name: file.name, file: file, draft: r.draft, checks: r.checks || [], engine: r.engine, matches: r.matches || [] };
+    } catch (e) { if (S.modal !== m) return; m.ctr = { name: file.name, err: (e && e.message) || "Couldn't read it." }; }
+    ctrAgainRender();
+  }
+  function ctrDataUrl(file) { return new Promise(function (ok, bad) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = function () { bad(new Error("Couldn't read the PDF.")); }; fr.readAsDataURL(file); }); }
+  async function ctrAddLines(pid, d, reason) {
+    var ls = d.lines || [];
+    for (var k = 0; k < ls.length; k++) { var l = ls[k];
+      var notes = [l.desc || ""].concat(k === 0 && reason ? ["Total note: " + reason] : []).filter(Boolean).join("\n").slice(0, 1000);
+      await call("saveContractLine", { projectId: pid, line: { kind: "base", number: l.number, title: l.title, amount: l.amount || 0, status: "approved", date: d.date || "", notes: notes, items: (l.items || []).length ? l.items : undefined } }); }
+  }
+  async function ctrAfterCreate(pid, c, reason) {
+    var bad = [];
+    try { await ctrAddLines(pid, c.draft, reason); } catch (e) { bad.push("price lines: " + e.message); }
+    try { if (c.file) await call("contractUpload", { projectId: pid, name: c.file.name, file: { mime: "application/pdf", data: await ctrDataUrl(c.file) } }); } catch (e) { bad.push("contract PDF: " + e.message); }
+    toast(bad.length ? "Project created. Couldn't add the " + bad.join(" and the ") : "Project created from the contract ✓ Not shared with anyone yet.");
+  }
+  /* «Fill that one in»: the job is already in the portal (Sareli made it). Only what's empty gets filled; nothing typed or billed changes. */
+  async function ctrFill(id, btn) {
+    var c = S.modal && S.modal.ctr; if (!c || !c.draft) return;
+    run(btn, async function () {
+      var g = await call("getProject", { projectId: id }), p = g.project || {}, d = c.draft, pre = ctrPrefill(d), patch = { id: id, name: p.name }, done = [], skipped = [];
+      ["client_name", "address", "city", "summary", "architect_name"].forEach(function (k) { if (!String(p[k] || "").trim() && pre[k]) { patch[k] = pre[k]; done.push(k.replace("_name", "").replace("_", " ")); } });
+      if (!Number(p.retainage_pct) && Number(pre.retainage_pct)) { patch.retainage_pct = pre.retainage_pct; done.push("retainage"); }
+      if (Object.keys(patch).length > 2) await call("saveProject", { project: patch });
+      var lines = ((g.contract || {}).lines || []).filter(function (l) { return l.kind !== "change"; }), invs = (g.invoices || []).filter(function (i) { return i.status !== "void"; });
+      if (!lines.length && !invs.length && (d.lines || []).length) { await ctrAddLines(id, d, ""); done.push(d.lines.length + " price lines"); }
+      else if ((d.lines || []).length) skipped.push(lines.length ? "it already has " + lines.length + " contract line" + (lines.length > 1 ? "s" : "") : "it already has invoices");
+      var hasPdf = !!(g.contract && (g.contract.doc || g.contract.file || g.contract.pdf));
+      if (!hasPdf && c.file) { await call("contractUpload", { projectId: id, name: c.file.name, file: { mime: "application/pdf", data: await ctrDataUrl(c.file) } }); done.push("the contract PDF"); }
+      S.modal = null; S.projects = null;
+      toast((done.length ? "Filled in: " + done.join(", ") + "." : "Nothing was missing.") + (skipped.length ? " Price lines left as they are (" + skipped.join("; ") + ")." : ""));
+      go(id, "budget");
+    });
+  }
+  root.addEventListener("change", function (e) { var t = e.target; if (t.matches && t.matches("input[data-ctr-new]") && t.files && t.files[0]) ctrRead(t.files[0]); });
+  ["dragover", "dragleave", "drop"].forEach(function (ev) { root.addEventListener(ev, function (e) {
+    var z = e.target.closest && e.target.closest("[data-ctr-drop]"); if (!z) return; e.preventDefault();
+    z.classList.toggle("over", ev === "dragover"); if (ev === "drop" && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) ctrRead(e.dataTransfer.files[0]); }); });
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^ctr(Again|Fill|NotSame)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    var m = S.modal; if (!m || m.type !== "project") return;
+    if (b.dataset.a === "ctrAgain") { m.ctr = null; return keepScroll(render); }
+    if (b.dataset.a === "ctrNotSame") { m.ctr.notSame = 1; return keepScroll(render); }
+    if (b.dataset.a === "ctrFill") return ctrFill(b.dataset.id, b);
+  }, true);
+
   /* ---------------- #money: what this job costs and makes, from QuickBooks (admin + people tagged #money) ---------------- */
   async function loadMoney(refresh) {
     var pid = S.pid; S.moneyBusy = S.moneyBusy || {}; if (S.moneyBusy[pid]) return; S.moneyBusy[pid] = 1; S.money = S.money || {};
@@ -2744,8 +2861,8 @@
     var m = S.modal, d = S.data, body = "";
     if (/^(ls|grx)/.test(m.type)) body = lsModal(m);
     if (m.type === "project") {
-      var p = m.id && d ? d.project : {};
-      body = "<h2>" + (m.id ? "Edit project" : "New project") + '</h2><form class="form" data-form="project">' +
+      var p = m.id && d ? d.project : (m.ctr && m.ctr.draft ? ctrPrefill(m.ctr.draft) : {});
+      body = "<h2>" + (m.id ? "Edit project" : "New project") + "</h2>" + (m.id ? "" : ctrPanel(m)) + '<form class="form" data-form="project"' + (!m.id && m.ctr && m.ctr.draft ? ' data-ctr="1"' : "") + ">" +
         '<label class="f">Project name<input type="text" name="name" required value="' + esc(p.name) + '" placeholder="e.g. Hillside Residence"></label>' +
         '<div class="row2"><label class="f">Client name<input type="text" name="client_name" value="' + esc(p.client_name) + '"></label><label class="f">City<input type="text" name="city" value="' + esc(p.city) + '"></label></div>' +
         '<label class="f">Address (only the client and team see it)<input type="text" name="address" value="' + esc(p.address) + '"></label>' +
@@ -2765,7 +2882,8 @@
           '<label class="f">Type <b>' + esc(p.name) + '</b> to confirm<input type="text" data-wipe-confirm autocomplete="off"></label><button type="button" class="btn danger-btn" data-a="wipeProject">Start over</button></details>' : "") +
         (m.id && S.me.admin ? '<details class="danger"><summary>Delete this project</summary><p class="muted small">It disappears for everyone, including the client. Photos and files stay in Google Drive, and you can restore it from Home → Recently deleted.</p><label class="f">Type <b>' + esc(p.name) + '</b> to confirm<input type="text" data-del-confirm autocomplete="off"></label><button type="button" class="btn danger-btn" data-a="delProject" data-id="' + esc(p.id) + '">Delete project</button></details>' : "") +
         (!m.id && S.me.money ? '<label class="check-line qb-line"><input type="checkbox" name="qb" checked> ' + qbLogo() + " Also create it as a customer in QuickBooks, so invoices and costs go to the right job</label>" : "") +
-        '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save</button></div></form>';
+        (!m.id && m.ctr && m.ctr.draft ? ctrFormBits(m) : "") +
+        '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">' + (!m.id && m.ctr && m.ctr.draft ? "Create project — not shared yet" : "Save") + "</button></div></form>";
     }
     if (m.type === "delInv") {
       var di = ((d && d.invoices) || []).filter(function (x) { return x.id === m.id; })[0] || {};
@@ -3422,7 +3540,10 @@
         if (fd.has("billing_set")) { proj.billing_aud = fd.getAll("billing_aud"); if (!fd.get("billing_team")) proj.billing_aud.push("noteam"); }
         var lf = f.querySelector("[name=logo]"); if (lf && lf.files && lf.files[0]) proj.logo = await resize(lf.files[0], 600);
         if (f.dataset.dropLogo) proj.logo = "";
-        var r2 = await call("saveProject", { project: proj }); S.modal = null;
+        var ctrM = !proj.id && S.modal && S.modal.ctr && S.modal.ctr.draft ? S.modal.ctr : null;
+        if (ctrM) { var why = ctrMismatch(ctrM.draft); if (why && !String(v("ctr_reason") || "").trim()) throw new Error(why + " Fix the lines, or write why in «Why it doesn't match»."); }
+        var r2 = await call("saveProject", { project: proj, allowDuplicate: !!(ctrM && ctrM.notSame) }); S.modal = null;
+        if (ctrM) { await ctrAfterCreate(r2.project.id, ctrM, String(v("ctr_reason") || "").trim()); S.projects = null; return go(r2.project.id); }
         if (!proj.id && fd.get("qb")) { try { var qc = await call("qbCreateCustomer", { projectId: r2.project.id }); toast("Project created · in QuickBooks as “" + (qc.name || proj.name) + "”"); } catch (e) { toast("Project created. QuickBooks: " + e.message); } }
         if (!proj.id) { S.projects = null; return go(r2.project.id); }
         await refresh(true); toast("Project saved"); return;
@@ -3915,7 +4036,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261218020135";
+  var BUILD = "20261217194604";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7820,6 +7941,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-18e", fecha: "Dec 17 (night)", puntos: ["New project → drop the contract or bid PDF: the portal reads the address, client, every price line and the total, shows what to check, and creates the project only when you press Create (nobody invited, no emails). If the job is already in the portal, it offers «Fill that one in» instead of making a second one."] },
     { id: "2026-12-18d", fecha: "Dec 17 (late)", puntos: ["Invoice breakdown now reads like an Excel / AIA G703 sheet: Scheduled · Previous · This period · To date · % · Balance, with a TOTAL row and the retainage under it."] },
     { id: "2026-12-18c", fecha: "Dec 17 (late)", puntos: ["Inbox: it scrolls again, and tapping any notice takes you to it.", "Client view opened from a project now shows only that project, exactly what that client sees."] },
     { id: "2026-12-18b", fecha: "Dec 17 (night)", puntos: ["Invoices: tap a contract line (like «Base bid») to see every item behind the amount: its value, what was billed before, this invoice, % done and what's left to bill.", "The contract table opens the same way: tap a line to see its items.", "Office: a contract line can carry its item breakdown, and a new invoice is filled by % done per item; the portal does the math."] },
