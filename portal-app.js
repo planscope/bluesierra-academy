@@ -3915,7 +3915,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261218015846";
+  var BUILD = "20261218015900";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7797,7 +7797,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
-    { id: "2026-12-18c", when: "Dec 17 (late)", items: ["Inbox: it scrolls again, and tapping any notice takes you to it.", "Client view opened from a project now shows only that project, exactly what that client sees."] },
+    { id: "2026-12-18c", fecha: "Dec 17 (late)", puntos: ["Inbox: it scrolls again, and tapping any notice takes you to it.", "Client view opened from a project now shows only that project, exactly what that client sees."] },
     { id: "2026-12-18b", fecha: "Dec 17 (night)", puntos: ["Invoices: tap a contract line (like «Base bid») to see every item behind the amount: its value, what was billed before, this invoice, % done and what's left to bill.", "The contract table opens the same way: tap a line to see its items.", "Office: a contract line can carry its item breakdown, and a new invoice is filled by % done per item; the portal does the math."] },
     { id: "2026-12-18a", fecha: "Dec 17 (late)", puntos: ["Every to-do has an «Ask» button: ask a question or leave a note right under it, with voice, photo or @ to notify someone.", "A question shows «1 open question» until someone taps «Mark answered». The person who made the to-do and the people on it get one email.", "Notes are for the team. The client only sees the ones marked «Visible to client».", "«Questions for me» in the Inbox lists what people asked you."] },
     { id: "2026-12-17k", fecha: "Dec 17 (night)", puntos: ["Tap any invoice to open it: every line it bills, the totals and the PDF.", "The architect approves each invoice in the portal (or certifies less, or asks a question). The client sees «Waiting for the architect» and pays once it's approved."] },
