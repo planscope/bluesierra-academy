@@ -2009,11 +2009,13 @@
       contractBar(m) + "</div>";
   }
   function lineRow(l, m) {
-    var billed = m.byLine[l.id] || 0, counts = l.kind === "base" || l.status === "approved", p = pctOf(billed, l.amount);
-    return "<tr" + (counts ? "" : ' class="muted-row"') + "><td><b style='font-weight:500'>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + "</b>" +
+    var billed = m.byLine[l.id] || 0, counts = l.kind === "base" || l.status === "approved", p = pctOf(billed, l.amount), hasIt = (l.items || []).length > 0, op = hasIt && !!(S.conLine || {})[l.id];
+    if (hasIt) itemsCss();
+    return "<tr" + (hasIt ? ' class="cl-row' + (op ? " on" : "") + (counts ? "" : " muted-row") + '" data-a="conLine" data-l="' + esc(l.id) + '" tabindex="0" role="button" aria-expanded="' + op + '"' : counts ? "" : ' class="muted-row"') + "><td><b style='font-weight:500'>" + (hasIt ? '<span class="il-t">' + ICON_CHEV : "") + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + (hasIt ? "</span>" : "") + "</b>" + (hasIt ? '<small class="muted" style="display:block">' + l.items.length + " items · tap to see them</small>" : "") +
       (l.kind === "change" ? ' <span class="pill ' + ({ approved: "ok", proposed: "gold", rejected: "bad" }[l.status] || "") + '">' + esc(l.status === "draft" ? "Draft · only Blue Sierra sees it" : l.status === "proposed" ? "Proposed, not in total" : l.status === "approved" ? "Approved" : "Rejected") + "</span>" + (l.date ? "<div class='muted small'>" + day(l.date) + "</div>" : "") + coLineNote(l) : "") + "</td>" +
       '<td class="num">' + (l.amount < 0 ? "−" + money(-l.amount) : money(l.amount)) + '</td><td class="num">' + money(billed) + '</td><td class="pc"><div class="mini"><i style="width:' + Math.min(100, Math.max(0, p)) + '%"></i></div><span>' + p + '%</span></td><td class="num">' + money(l.amount - billed) + "</td>" +
-      (staff() ? '<td><button class="icon-btn" data-a="modal" data-m="cline" data-id="' + esc(l.id) + '" aria-label="Edit">✎</button></td>' : "") + "</tr>";
+      (staff() ? '<td><button class="icon-btn" data-a="modal" data-m="cline" data-id="' + esc(l.id) + '" aria-label="Edit">✎</button></td>' : "") + "</tr>" +
+      (op ? '<tr class="cl-open"><td colspan="' + (staff() ? 6 : 5) + '">' + conLineDetail(l, m) + "</td></tr>" : "");
   }
   function contractOnlyView() {
     var c = S.data.contract || { lines: [] }, lines = (c.lines || []).filter(function (l) { return l.status !== "rejected"; });
@@ -2785,7 +2787,12 @@
         '<div class="row2"><label class="f">Invoice number<input type="text" name="number" required value="' + esc(i.number || (m.id ? "" : nextInvNo())) + '"></label><label class="f">Description<input type="text" name="title" value="' + esc(i.title) + '" placeholder="e.g. Pay application 2"></label></div>' +
         (billable.length ? '<fieldset class="lines"><legend>Work billed this period, by contract line</legend>' + billable.map(function (l) {
           var left = l.amount - (cm2.byLine[l.id] || 0) + (cm2.after[i.id] != null && i.lines ? Number(i.lines[l.id] || 0) : 0);
-          return '<label class="lrow"><span>' + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + '<small>Left to bill ' + money(left) + " of " + money(l.amount) + '</small></span><input type="number" step="0.01" data-left="' + left + '" name="line:' + esc(l.id) + '" value="' + esc(i.lines && i.lines[l.id] ? i.lines[l.id] : "") + '" placeholder="0.00"></label>';
+          var its = l.items || [], hasIt = its.length > 0, bef = hasIt ? itemsBefore(m.id ? i : null, l.id, true) : {}, mineIt = {};
+          if (hasIt) { itemsCss(); ((i.items || {})[l.id] || []).forEach(function (x) { mineIt[x.c] = x; }); }
+          return '<label class="lrow"><span>' + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + '<small>Left to bill ' + money(left) + " of " + money(l.amount) + (hasIt ? " · billed item by item below" : "") + '</small></span><input type="number" step="0.01" data-left="' + left + '" name="line:' + esc(l.id) + '" value="' + esc(i.lines && i.lines[l.id] ? i.lines[l.id] : "") + '" placeholder="0.00"' + (hasIt ? " readonly" : "") + "></label>" +
+            (hasIt ? '<div class="it-rows">' + its.map(function (it) { var b = bef[it.c] || 0, t = mineIt[it.c] ? Number(mineIt[it.c].a || 0) : 0, pc = it.v ? Math.round((b + t) / it.v * 1000) / 10 : 0;
+              return '<label class="lrow"><span>' + esc(it.c) + " · " + esc(it.d) + "<small>" + money(it.v) + (b ? " · " + money(b) + " billed before (" + Math.round(b / it.v * 1000) / 10 + "%)" : "") + '</small></span><input type="number" step="0.1" min="0" max="100" data-it="' + esc(l.id) + '" data-c="' + esc(it.c) + '" data-v="' + it.v + '" data-b="' + b + '" value="' + (pc || "") + '" placeholder="% done" aria-label="' + esc(it.c) + ' percent done to date"></label>' +
+                '<input type="text" class="it-note" data-itn="' + esc(l.id) + '" data-c="' + esc(it.c) + '" maxlength="300" value="' + esc(mineIt[it.c] ? mineIt[it.c].n || "" : "") + '" placeholder="Progress note for ' + esc(it.c) + ' (optional, the architect sees it)">'; }).join("") + "</div>" : "");
         }).join("") + "</fieldset>" : "") +
         '<div class="row2"><label class="f">Work billed (USD)' + (billable.length ? " · or fill in the lines above" : "") + '<input type="number" name="amount" step="0.01" required value="' + esc(i.amount == null ? "" : i.amount) + '"' + (i.lines && Object.keys(i.lines).length ? " readonly" : "") + "></label>" +
         '<label class="f">Retainage held (USD)' + (cm2.pct ? " · " + cm2.pct + "%" : "") + '<input type="number" name="retainage" step="0.01" value="' + esc(i.retainage || "") + '" placeholder="0.00"></label></div>' +
@@ -2812,6 +2819,7 @@
         (isCO ? '<div class="row2"><label class="f">Status<select name="status">' + [["draft", "Draft (only Blue Sierra sees it)"], ["proposed", "Proposed (not in the total yet)"], ["approved", "Approved (adds to the contract)"], ["rejected", "Rejected (hidden from the client)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cl.status ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
           '<label class="f">Date<input type="date" name="date" value="' + esc(cl.date) + '"></label></div>' +
           ((((d.project && d.project.billing_aud) || []).indexOf("client") > -1) && cl.status === "proposed" ? '<label class="co-agree" style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:2px 0 6px"><input type="checkbox" name="asksign"' + (m.id ? "" : " checked") + ' style="margin-top:3px"><span>Email the client to review and sign it in the portal<br><span class="muted small">They get a «Review & sign» button. Only while it\'s Proposed.</span></span></label>' : "") : "") +
+        '<label class="f">Item breakdown <span class="muted small">(optional · one per line: number | description | value. The client and the architect see it in each invoice.)</span><textarea name="items" rows="6" placeholder="1.01 | Mobilization & staging | 5500&#10;1.02 | Erosion control & tree protection | 6500">' + esc((cl.items || []).map(function (x) { return x.c + " | " + x.d + " | " + x.v; }).join("\n")) + "</textarea></label>" +
         '<label class="f">Notes (team only)<textarea name="notes" maxlength="1000">' + esc(cl.notes) + "</textarea></label>" +
         '<div class="actions">' + (m.id ? '<button type="button" class="btn ghost" data-a="delLine" data-id="' + esc(m.id) + '" style="margin-right:auto">Delete</button>' : "") + '<button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save</button></div></form>';
     }
@@ -3230,6 +3238,9 @@
   root.addEventListener("mousedown", function (e) { S.downOnBg = !!(e.target.classList && e.target.classList.contains("modal-bg")); });
   /* Invoice form: the lines add up to the work billed, retainage follows the project's % until someone types it, and the amount due updates live. */
   function invoiceMath(f) {
+    var itBy = {};
+    f.querySelectorAll("[data-it]").forEach(function (x) { var v = Number(x.dataset.v), b = Number(x.dataset.b), p = Math.max(0, Math.min(100, Number(x.value) || 0)), a = Math.max(0, Math.round((v * p / 100 - b) * 100) / 100); itBy[x.dataset.it] = (itBy[x.dataset.it] || 0) + a; });
+    Object.keys(itBy).forEach(function (lid) { var li = f.querySelector("[name='line:" + lid + "']"); if (li) li.value = itBy[lid] ? Math.round(itBy[lid] * 100) / 100 : ""; });
     var lines = f.querySelectorAll("[name^='line:']"), pct = Number(f.dataset.pct || 0);
     var split = [].some.call(lines, function (x) { return x.value !== ""; });     // typing in any line makes the total automatic
     if (split) { var t = 0; lines.forEach(function (x) { t += Number(x.value) || 0; }); f.amount.value = Math.round(t * 100) / 100; }
@@ -3417,7 +3428,11 @@
         await refresh(true); toast("Project saved"); return;
       }
       if (kind === "cline") {
-        await call("saveContractLine", { projectId: S.pid, line: { id: S.modal.id || undefined, kind: f.dataset.kind, number: v("number"), title: v("title"), amount: v("amount"), status: v("status"), date: v("date"), notes: v("notes") }, askSign: !!(f.querySelector("[name=asksign]") && f.querySelector("[name=asksign]").checked && v("status") === "proposed") });
+        var itTxt = String(v("items") || "").trim(), itList = itTxt ? itTxt.split(/\n+/).map(function (ln) { var p = ln.split("|").map(function (y) { return y.trim(); }); return p.length < 3 ? null : { c: p[0], d: p.slice(1, -1).join(" | "), v: Number(String(p[p.length - 1]).replace(/[$,\s]/g, "")) }; }) : [];
+        if (itList.some(function (x) { return !x || !x.c || !x.d || !isFinite(x.v); })) return toast("Each item line needs: number | description | value");
+        var itSum = itList.reduce(function (a, x) { return a + x.v; }, 0);
+        if (itList.length && Math.abs(itSum - Number(v("amount"))) > 0.009) return toast("The items add up to " + money(itSum) + " but the line is " + money(Number(v("amount"))) + ".");
+        await call("saveContractLine", { projectId: S.pid, line: { id: S.modal.id || undefined, kind: f.dataset.kind, number: v("number"), title: v("title"), amount: v("amount"), status: v("status"), date: v("date"), notes: v("notes"), items: f.querySelector("[name=items]") ? itList : undefined }, askSign: !!(f.querySelector("[name=asksign]") && f.querySelector("[name=asksign]").checked && v("status") === "proposed") });
         S.modal = null; await refresh(); toast("Contract updated"); return;
       }
       if (kind === "delInv") {
@@ -3433,7 +3448,10 @@
         if (dupNo && !window.confirm("There's already an invoice " + dupNo.number + " on this project. Save a second one with the same number?")) return;
         var file = f.querySelector("[name=pdf]").files[0], pdf = file ? await readPdf(file) : null, lineVals = null;
         if (f.querySelector("[name^='line:']")) { lineVals = {}; f.querySelectorAll("[name^='line:']").forEach(function (x) { if (Number(x.value)) lineVals[x.name.slice(5)] = x.value; }); }
-        var ri = await call("saveInvoice", { projectId: S.pid, notify: !!fd.get("notify"), qb: S.me.money ? !!fd.get("qb") : undefined, invoice: { id: S.modal.id || undefined, number: v("number"), title: v("title"), amount: v("amount"), issued: v("issued"), due: v("due"), status: v("status"), paid_date: v("paid_date"), pay_url: v("pay_url"), pdf: pdf, notes: v("notes"), retainage: fd.has("retainage") ? v("retainage") || 0 : undefined, lines: lineVals || undefined } });
+        var itemVals = null;
+        if (f.querySelector("[data-it]")) { itemVals = {}; f.querySelectorAll("[data-it]").forEach(function (x) { var lid = x.dataset.it, v2 = Number(x.dataset.v), b2 = Number(x.dataset.b), p2 = Math.max(0, Math.min(100, Number(x.value) || 0)), a2 = Math.max(0, Math.round((v2 * p2 / 100 - b2) * 100) / 100);
+          var nt = f.querySelector('[data-itn="' + lid + '"][data-c="' + x.dataset.c + '"]'); itemVals[lid] = itemVals[lid] || []; if (a2 || (nt && nt.value.trim())) itemVals[lid].push({ c: x.dataset.c, a: a2, n: nt ? nt.value.trim() : "" }); }); }
+        var ri = await call("saveInvoice", { projectId: S.pid, notify: !!fd.get("notify"), qb: S.me.money ? !!fd.get("qb") : undefined, invoice: { id: S.modal.id || undefined, number: v("number"), title: v("title"), amount: v("amount"), issued: v("issued"), due: v("due"), status: v("status"), paid_date: v("paid_date"), pay_url: v("pay_url"), pdf: pdf, notes: v("notes"), retainage: fd.has("retainage") ? v("retainage") || 0 : undefined, lines: lineVals || undefined, items: itemVals || undefined } });
         var msId = S.modal && S.modal.ms; if (msId && ri && ri.id && !S.modal.id) { try { await call("psLink", { projectId: S.pid, milestone: msId, invoice: ri.id }); } catch (e) {} if (S.ps) S.ps[S.pid + "|" + (S.viewAs || "")] = null; }
         S.modal = null; S.qbp = null; if (S.money) S.money[S.pid] = null; await refresh(true);
         toast(ri.qbError ? "Saved here. QuickBooks: " + ri.qbError : ri.qb ? (ri.qb.voided ? "Voided in QuickBooks too" : "Saved · QuickBooks invoice #" + (ri.qb.number || ri.qb.id) + (ri.qb.payment ? " · payment recorded" : ri.qb.paidInQb ? " · already paid in QuickBooks" : "")) : "Invoice saved"); return;
@@ -3897,7 +3915,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261218011000";
+  var BUILD = "20261218015500";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6751,13 +6769,15 @@
     return '<span class="pill gold">Waiting for ' + esc(certName()) + "</span>" + (c.status === "question" ? '<div class="muted small">' + esc(certName()) + " asked a question</div>" : "");
   }
   function invDetailModal(m) {
-    var i = payInv(m.id), x = '<button type="button" class="icon-btn inv-x" data-a="close" aria-label="Close">' + ICON.x + "</button>";
+    itemsCss(); var i = payInv(m.id), x = '<button type="button" class="icon-btn inv-x" data-a="close" aria-label="Close">' + ICON.x + "</button>";
     if (!i) return x + '<h2>Invoice</h2><p class="muted">This invoice isn\'t here anymore.</p>';
     var c = certOf(i), full = i.amount - (i.retainage || 0), nm = certName(), now = invDueNow(i), con = (S.data.contract || {}).lines || [], by = {};
     con.forEach(function (l) { by[l.id] = l; });
     var ks = Object.keys(i.lines || {}).filter(function (k) { return Number(i.lines[k]); }), billedTo = contractMath().byLine;
     var lines = ks.length ? '<div class="card tbl inv-lines" data-lenis-prevent><table class="t"><thead><tr><th>Contract line</th><th class="num">This invoice</th><th class="num">Billed to date</th></tr></thead><tbody>' +
-      ks.map(function (k) { var l = by[k] || {}; return "<tr><td>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title || "Contract line") + (l.amount ? '<small class="muted">of ' + money(l.amount) + "</small>" : "") + '</td><td class="num"><b style="font-weight:500">' + money(i.lines[k]) + '</b></td><td class="num">' + (l.amount ? money(billedTo[k] || 0) + '<small class="muted">' + pctOf(billedTo[k] || 0, l.amount) + "% of the line</small>" : "—") + "</td></tr>"; }).join("") +
+      ks.map(function (k) { var l = by[k] || {}, op = !!(S.invLine || {})[i.id + ":" + k];
+        return '<tr class="il-row' + (op ? " on" : "") + '" data-a="invLine" data-id="' + esc(i.id) + '" data-l="' + esc(k) + '" tabindex="0" role="button" aria-expanded="' + op + '"><td><span class="il-t">' + ICON_CHEV + (l.number ? esc(l.number) + " · " : "") + esc(l.title || "Contract line") + "</span>" + (l.amount ? '<small class="muted">of ' + money(l.amount) + " · " + ((l.items || []).length ? "tap to see the " + l.items.length + " items" : "tap for the detail") + "</small>" : "") + '</td><td class="num"><b style="font-weight:500">' + money(i.lines[k]) + '</b></td><td class="num">' + (l.amount ? money(billedTo[k] || 0) + '<small class="muted">' + pctOf(billedTo[k] || 0, l.amount) + "% of the line</small>" : "—") + "</td></tr>" +
+          (op ? '<tr class="il-open"><td colspan="3">' + invLineDetail(i, k, l) + "</td></tr>" : ""); }).join("") +
       "</tbody></table></div>" : "";
     var sum = '<div class="co-rows inv-sum"><div><span>Work billed</span><b>' + money(i.amount) + "</b></div>" +
       (i.retainage ? "<div><span>" + (i.retainage > 0 ? "Retainage held (paid at completion)" : "Retainage released") + "</span><b>" + (i.retainage > 0 ? "−" : "+") + money(Math.abs(i.retainage)) + "</b></div>" : "") +
@@ -6797,6 +6817,58 @@
     var t = { demo: "<b>Card and bank (ACH) payments: demo.</b> They turn on when the Stripe key is added to the server settings (STRIPE_SECRET).", test: "<b>Card and bank payments: Stripe test mode.</b> Only Stripe test cards work, no real money.", live: "<b>Card and bank payments: on.</b> Paid invoices are marked Paid by themselves." }[md];
     t += " " + (pd.wire ? "<b>Wire:</b> clients see your bank details and the invoice reference; you mark it Paid when it arrives." : "<b>Wire:</b> add your bank details to the server settings (WIRE_INFO) and clients will see them.") + " Card fee the client pays: " + (pd.cardPct == null ? 3 : pd.cardPct) + "%. Try it with «Preview as client».";
     return '<p class="muted small pay-note" style="margin-top:10px">' + t + "</p>"; }
+  /* 17-dic (Jesús): «si soy el arquitecto le tengo que poder dar clic al base bid para que me explique lo que me está cobrando… y lo que es left to bill».
+     Tapping a line in the invoice opens where the amount comes from: item by item, what was billed before, this invoice, % done and what is left. */
+  function invOrder(a) { return (a.issued || "9999") + "|" + (a.created_at || "") + "|" + (a.number || ""); }
+  function invCounted(x) { return x.status !== "void" && x.status !== "draft"; }
+  function itemsBefore(inv, lid, all) {
+    var out = {}, me = inv ? invOrder(inv) : null;
+    ((S.data && S.data.invoices) || []).forEach(function (x) {
+      if (!invCounted(x) || (inv && x.id === inv.id) || (!all && me && invOrder(x) >= me)) return;
+      ((x.items || {})[lid] || []).forEach(function (it) { out[it.c] = (out[it.c] || 0) + Number(it.a || 0); });
+    });
+    return out;
+  }
+  function lineBefore(inv, lid) { return ((S.data && S.data.invoices) || []).reduce(function (t, x) { return invCounted(x) && x.id !== inv.id && invOrder(x) < invOrder(inv) ? t + Number((x.lines || {})[lid] || 0) : t; }, 0); }
+  function invLineDetail(i, k, l) {
+    var now = Number((i.lines || {})[k] || 0), before = lineBefore(i, k), its = l.items || [], mine = {}, bef = itemsBefore(i, k);
+    ((i.items || {})[k] || []).forEach(function (x) { mine[x.c] = x; });
+    var head = '<div class="il-sum"><div><span>Line value</span><b>' + money(l.amount || 0) + '</b></div><div><span>Billed before this invoice</span><b>' + money(before) + '</b></div><div><span>This invoice</span><b>' + money(now) + '</b></div><div class="il-left"><span>Left to bill after it</span><b>' + money((l.amount || 0) - before - now) + "</b></div></div>";
+    if (!its.length) return head + '<p class="muted small" style="margin:8px 0 0">Blue Sierra hasn\'t added the item breakdown for this line yet.</p>';
+    var list = its.map(function (it) {
+      var b = bef[it.c] || 0, t = mine[it.c] ? Number(mine[it.c].a || 0) : 0, pc = it.v ? Math.round((b + t) / it.v * 1000) / 10 : 0, left = it.v - b - t;
+      return '<div class="il-it' + (t ? " billed" : "") + '"><div class="il-it-h"><span class="il-c">' + esc(it.c) + '</span><span class="il-d">' + esc(it.d) + "</span></div>" +
+        '<div class="il-bar" aria-hidden="true"><i style="width:' + Math.min(100, it.v ? b / it.v * 100 : 0) + '%"></i><i class="now" style="width:' + Math.min(100, it.v ? t / it.v * 100 : 0) + '%"></i></div>' +
+        '<div class="il-nums"><span>Value <b>' + money(it.v) + "</b></span>" + (b ? "<span>Before <b>" + money(b) + "</b></span>" : "") + '<span class="il-now">This invoice <b>' + money(t) + "</b></span><span>Done <b>" + pc + "%</b></span><span>Left <b>" + money(left) + "</b></span></div>" +
+        (mine[it.c] && mine[it.c].n ? '<p class="il-n">' + esc(mine[it.c].n) + "</p>" : "") + "</div>";
+    }).join("");
+    return head + '<div class="il-key"><span><i></i>Billed before</span><span><i class="now"></i>This invoice</span></div><div class="il-list">' + list + "</div>";
+  }
+  function conLineDetail(l, m) {
+    var bef = itemsBefore(null, l.id, true);
+    return '<div class="il-list">' + (l.items || []).map(function (it) { var b = bef[it.c] || 0, pc = it.v ? Math.round(b / it.v * 1000) / 10 : 0;
+      return '<div class="il-it"><div class="il-it-h"><span class="il-c">' + esc(it.c) + '</span><span class="il-d">' + esc(it.d) + '</span></div><div class="il-bar" aria-hidden="true"><i style="width:' + Math.min(100, pc) + '%"></i></div>' +
+        '<div class="il-nums"><span>Value <b>' + money(it.v) + "</b></span><span>Billed <b>" + money(b) + "</b></span><span>Done <b>" + pc + "%</b></span><span>Left <b>" + money(it.v - b) + "</b></span></div></div>"; }).join("") + "</div>";
+  }
+  function itemsCss() { if (document.getElementById("il-css")) return; var st = document.createElement("style"); st.id = "il-css";
+    st.textContent = "#bs-portal tr.il-row,#bs-portal tr.cl-row{cursor:pointer}#bs-portal tr.il-row:hover td,#bs-portal tr.cl-row:hover td{background:var(--surf-h,rgba(0,0,0,.03))}#bs-portal tr.il-row:focus-visible,#bs-portal tr.cl-row:focus-visible{outline:2px solid #2f6fd6;outline-offset:-2px}" +
+      "#bs-portal .il-t{display:inline-flex;align-items:center;gap:6px;font-weight:500}#bs-portal .il-t svg{width:14px;height:14px;transition:transform .15s;flex:none;transform:rotate(-90deg)}#bs-portal tr.on .il-t svg{transform:none}" +
+      "#bs-portal tr.il-open>td,#bs-portal tr.cl-open>td{background:var(--surf-h,rgba(0,0,0,.025));padding:12px 14px!important}" +
+      "#bs-portal .il-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}#bs-portal .il-sum>div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}#bs-portal .il-sum b{font-size:15px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}#bs-portal .il-sum .il-left b{font-weight:600}" +
+      "#bs-portal .il-key{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:0 0 6px}#bs-portal .il-key i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;background:#8a8a8a}#bs-portal .il-key i.now,#bs-portal .il-bar i.now{background:#D9A400}" +
+      "#bs-portal .il-list{display:flex;flex-direction:column}#bs-portal .il-it{padding:9px 0;border-top:1px solid var(--line)}#bs-portal .il-it:not(.billed){opacity:.72}#bs-portal .il-it-h{display:flex;gap:8px;align-items:baseline}#bs-portal .il-c{font-variant-numeric:tabular-nums;color:var(--muted);flex:none;min-width:34px}#bs-portal .il-d{font-weight:500}" +
+      "#bs-portal .il-bar{display:flex;height:4px;background:var(--line);margin:6px 0 6px 42px;overflow:hidden}#bs-portal .il-bar i{display:block;height:100%;background:#8a8a8a}" +
+      "#bs-portal .il-nums{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:42px;font-size:12.5px;color:var(--muted)}#bs-portal .il-nums b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}#bs-portal .il-nums .il-now b{font-weight:600}#bs-portal .il-n{margin:5px 0 0 42px;font-size:12.5px;color:var(--muted)}" +
+      "#bs-portal .inv-lines .t{table-layout:fixed}#bs-portal .inv-lines th:first-child{width:46%}#bs-portal .inv-lines td,#bs-portal .inv-lines th{overflow-wrap:anywhere}" +
+      "@media (max-width:640px){#bs-portal .inv-lines th,#bs-portal .inv-lines td{padding:8px 6px;font-size:13px}#bs-portal .inv-lines th{font-size:10.5px;letter-spacing:.04em}#bs-portal tr.il-open>td{padding:10px 8px!important}#bs-portal .il-sum{grid-template-columns:repeat(2,minmax(0,1fr))}#bs-portal .il-bar,#bs-portal .il-nums,#bs-portal .il-n{margin-left:0}}" +
+      "#bs-portal .it-rows .lrow{padding-left:14px}#bs-portal .it-rows{margin:-4px 0 10px;border-left:2px solid var(--line)}#bs-portal .it-rows small{display:block}";
+    document.head.appendChild(st); }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || (b.dataset.a !== "invLine" && b.dataset.a !== "conLine")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var key = b.dataset.a === "invLine" ? b.dataset.id + ":" + b.dataset.l : b.dataset.l, bag = b.dataset.a === "invLine" ? (S.invLine = S.invLine || {}) : (S.conLine = S.conLine || {});
+    bag[key] = !bag[key]; keepScroll(render);
+  }, true);
+  root.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-a=invLine],tr[data-a=conLine]")) { e.preventDefault(); e.target.click(); } });
   function invCss() { if (document.getElementById("inv-css")) return; var st = document.createElement("style"); st.id = "inv-css";
     st.textContent = "#bs-portal tr.inv-row{cursor:pointer}#bs-portal tr.inv-row:hover td{background:var(--surf-h,#f3f1ec)}#bs-portal .inv-x{position:absolute;top:14px;right:14px}" +
       "#bs-portal .inv-st{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);margin:0 0 14px}#bs-portal .inv-st i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--muted,#999)}" +
@@ -7725,6 +7797,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-18b", fecha: "Dec 17 (night)", puntos: ["Invoices: tap a contract line (like «Base bid») to see every item behind the amount: its value, what was billed before, this invoice, % done and what's left to bill.", "The contract table opens the same way: tap a line to see its items.", "Office: a contract line can carry its item breakdown, and a new invoice is filled by % done per item; the portal does the math."] },
     { id: "2026-12-18a", fecha: "Dec 17 (late)", puntos: ["Every to-do has an «Ask» button: ask a question or leave a note right under it, with voice, photo or @ to notify someone.", "A question shows «1 open question» until someone taps «Mark answered». The person who made the to-do and the people on it get one email.", "Notes are for the team. The client only sees the ones marked «Visible to client».", "«Questions for me» in the Inbox lists what people asked you."] },
     { id: "2026-12-17k", fecha: "Dec 17 (night)", puntos: ["Tap any invoice to open it: every line it bills, the totals and the PDF.", "The architect approves each invoice in the portal (or certifies less, or asks a question). The client sees «Waiting for the architect» and pays once it's approved."] },
     { id: "2026-12-17j", fecha: "Dec 17 (evening)", puntos: ["Tapping an older message in the Inbox takes you right to it.", "The Inbox count is red, and only the Inbox lights up while it's open."] },
