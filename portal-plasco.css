@@ -461,7 +461,9 @@
 #bs-portal[data-skin=plasco] .sk-more-pow .sk-pow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t4);margin:0;padding:0;border:0}
 #bs-portal[data-skin=plasco] .sk-more-pow .sk-plasco{height:14px;width:auto;color:var(--ink)}
 /* Inbox: a panel beside the rail, like Plasco's inbox; full screen on a phone */
-#bs-portal[data-skin=plasco] .bell-panel{top:48px!important;left:64px;right:auto!important;bottom:0;width:400px;max-height:none;padding:16px 12px;border-radius:0!important;background:var(--card);box-shadow:inset -1px 0 0 var(--line),var(--panel-shadow);animation:none;z-index:70}
+#bs-portal[data-skin=plasco] .bell-panel{top:48px!important;left:64px;right:auto!important;bottom:0;width:400px;max-height:none;padding:16px 12px;border-radius:0!important;background:var(--card);box-shadow:inset -1px 0 0 var(--line),var(--panel-shadow);animation:none;z-index:96}
+/* 17-dic (Jesús): the dark backdrop (z 94) sat above the panel (z 70): no scrolling, no taps. Panel always above its backdrop. */
+#bs-portal[data-skin=plasco] .bell-bg{z-index:94}
 #bs-portal[data-skin=plasco]:has(.sk-rail.wide) .bell-panel{left:224px}
 #bs-portal[data-skin=plasco] .bell-panel .bp-hi{font-size:18px!important;font-weight:700!important;line-height:1.3!important;letter-spacing:0!important;color:var(--ink);font-family:inherit!important}
 #bs-portal[data-skin=plasco] .bell-panel .n-row{background:transparent!important;color:var(--ink-2)}
