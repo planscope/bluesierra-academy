@@ -1044,3 +1044,12 @@ html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
    painted over the fixed chat box at the bottom. The fixed box now sits above everything in the chat, on a solid strip. */
 #bs-portal .reply-bar{z-index:12;bottom:0;padding:10px 0 12px;background:var(--paper)}
 #bs-portal .reply-bar::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+
+/* 17-dic (Jesús): the Plasco mark builds itself while the portal loads, like Takeoff's PlanLoader. */
+#bs-portal .loading.sk-ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#bs-portal .sk-ld-mark{width:48px;height:62px;overflow:visible;flex:none}
+#bs-portal .loading.sk-ld[style*="min-height:80px"] .sk-ld-mark,#bs-portal .loading.sk-ld[style*="min-height:60px"] .sk-ld-mark,#bs-portal .loading.sk-ld[style*="min-height:100px"] .sk-ld-mark{width:24px;height:31px}
+#bs-portal .sk-ld-t{transform-box:fill-box;transform-origin:center;animation:skLdBuild 2.6s cubic-bezier(.2,.7,.2,1) infinite both;animation-delay:var(--d)}
+#bs-portal .sk-ld-txt{font-size:13px;color:var(--muted);letter-spacing:.01em}
+@keyframes skLdBuild{0%{transform:scale(0);opacity:0}14%,62%{transform:scale(1);opacity:1}76%,100%{transform:scale(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){#bs-portal .sk-ld-t{animation:none}}
