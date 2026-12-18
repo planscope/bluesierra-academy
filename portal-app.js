@@ -3915,7 +3915,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261218015900";
+  var BUILD = "20261218020135";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6830,37 +6830,60 @@
     return out;
   }
   function lineBefore(inv, lid) { return ((S.data && S.data.invoices) || []).reduce(function (t, x) { return invCounted(x) && x.id !== inv.id && invOrder(x) < invOrder(inv) ? t + Number((x.lines || {})[lid] || 0) : t; }, 0); }
+  /* 17-dic (Jesús + panel of 10 accountants): Tom comes from Excel, so the breakdown reads like an AIA G703 continuation sheet:
+     one header, numbers in columns (whole dollars), a bold TOTAL row, retainage as one line under it. Previous and Total to date
+     only appear once something was billed before; on a phone Scheduled tucks under the description. */
+  function d0(n) { n = Math.round(Number(n) || 0); return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US"); }
+  function pct1(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
+  function g703(rows, o) {
+    var hasPrev = o.prev && rows.some(function (r) { return r.b; }), T = { v: 0, b: 0, t: 0 };
+    rows.forEach(function (r) { T.v += r.v; T.b += r.b; T.t += r.t; });
+    var th = '<tr><th class="g-c">#</th><th class="g-d">Description</th><th class="g-n g-s">Scheduled</th>' + (hasPrev ? '<th class="g-n g-p">Previous</th>' : "") +
+      '<th class="g-n g-now">' + esc(o.nowLabel) + "</th>" + (hasPrev ? '<th class="g-n g-p">To date</th>' : "") + '<th class="g-n g-pc">%</th><th class="g-n">Balance</th></tr>';
+    var bar = function (b, t, v) { return '<span class="g-bar" aria-hidden="true"><i style="width:' + Math.min(100, pct1(b, v)) + '%"></i><i class="now" style="width:' + Math.min(100, pct1(t, v)) + '%"></i></span>'; };
+    var tr = function (r) {
+      var td = r.b + r.t;
+      return '<tr class="' + (r.t ? "on" : "off") + '"><td class="g-c">' + esc(r.c) + '</td><td class="g-d"><span class="g-cc">' + esc(r.c) + " </span>" + esc(r.d) + '<small class="g-of">of $' + d0(r.v) + "</small>" + (r.n ? '<small class="g-note">' + esc(r.n) + "</small>" : "") + "</td>" +
+        '<td class="g-n g-s">' + d0(r.v) + "</td>" + (hasPrev ? '<td class="g-n g-p">' + (r.b ? d0(r.b) : "–") + "</td>" : "") +
+        '<td class="g-n g-now">' + (r.t ? d0(r.t) : "–") + "</td>" + (hasPrev ? '<td class="g-n g-p">' + (td ? d0(td) : "–") + "</td>" : "") +
+        '<td class="g-n g-pc">' + pct1(td, r.v) + "%" + bar(r.b, r.t, r.v) + '</td><td class="g-n">' + d0(r.v - td) + "</td></tr>";
+    };
+    var tot = '<tr class="g-tot"><td class="g-c"></td><td class="g-d">TOTAL<small class="g-of">of $' + d0(T.v) + '</small></td><td class="g-n g-s">' + d0(T.v) + "</td>" + (hasPrev ? '<td class="g-n g-p">' + d0(T.b) + "</td>" : "") +
+      '<td class="g-n g-now">' + d0(T.t) + "</td>" + (hasPrev ? '<td class="g-n g-p">' + d0(T.b + T.t) + "</td>" : "") + '<td class="g-n g-pc">' + pct1(T.b + T.t, T.v) + '%</td><td class="g-n">' + d0(T.v - T.b - T.t) + "</td></tr>";
+    return (o.first && !hasPrev ? '<p class="g-first">First billing on this line: nothing billed before.</p>' : "") +
+      '<div class="g-wrap"><table class="g703' + (hasPrev ? " g-prev" : "") + '"><thead>' + th + "</thead><tbody>" + rows.map(tr).join("") + "</tbody><tfoot>" + tot + "</tfoot></table></div>" + (o.foot || "");
+  }
   function invLineDetail(i, k, l) {
     var now = Number((i.lines || {})[k] || 0), before = lineBefore(i, k), its = l.items || [], mine = {}, bef = itemsBefore(i, k);
     ((i.items || {})[k] || []).forEach(function (x) { mine[x.c] = x; });
-    var head = '<div class="il-sum"><div><span>Line value</span><b>' + money(l.amount || 0) + '</b></div><div><span>Billed before this invoice</span><b>' + money(before) + '</b></div><div><span>This invoice</span><b>' + money(now) + '</b></div><div class="il-left"><span>Left to bill after it</span><b>' + money((l.amount || 0) - before - now) + "</b></div></div>";
+    var head = '<div class="il-sum"><div><span>Scheduled value</span><b>$' + d0(l.amount || 0) + '</b></div><div><span>Previous</span><b>$' + d0(before) + '</b></div><div class="il-now"><span>This period</span><b>$' + d0(now) + '</b></div><div class="il-left"><span>Balance to finish</span><b>$' + d0((l.amount || 0) - before - now) + "</b></div></div>";
     if (!its.length) return head + '<p class="muted small" style="margin:8px 0 0">Blue Sierra hasn\'t added the item breakdown for this line yet.</p>';
-    var list = its.map(function (it) {
-      var b = bef[it.c] || 0, t = mine[it.c] ? Number(mine[it.c].a || 0) : 0, pc = it.v ? Math.round((b + t) / it.v * 1000) / 10 : 0, left = it.v - b - t;
-      return '<div class="il-it' + (t ? " billed" : "") + '"><div class="il-it-h"><span class="il-c">' + esc(it.c) + '</span><span class="il-d">' + esc(it.d) + "</span></div>" +
-        '<div class="il-bar" aria-hidden="true"><i style="width:' + Math.min(100, it.v ? b / it.v * 100 : 0) + '%"></i><i class="now" style="width:' + Math.min(100, it.v ? t / it.v * 100 : 0) + '%"></i></div>' +
-        '<div class="il-nums"><span>Value <b>' + money(it.v) + "</b></span>" + (b ? "<span>Before <b>" + money(b) + "</b></span>" : "") + '<span class="il-now">This invoice <b>' + money(t) + "</b></span><span>Done <b>" + pc + "%</b></span><span>Left <b>" + money(left) + "</b></span></div>" +
-        (mine[it.c] && mine[it.c].n ? '<p class="il-n">' + esc(mine[it.c].n) + "</p>" : "") + "</div>";
-    }).join("");
-    return head + '<div class="il-key"><span><i></i>Billed before</span><span><i class="now"></i>This invoice</span></div><div class="il-list">' + list + "</div>";
+    var rows = its.map(function (it) { var t = mine[it.c] ? Number(mine[it.c].a || 0) : 0; return { c: it.c, d: it.d, v: Number(it.v) || 0, b: bef[it.c] || 0, t: t, n: t && mine[it.c].n ? mine[it.c].n : "" }; });
+    var ret = Number(i.retainage || 0), only = Object.keys(i.lines || {}).filter(function (x) { return Number(i.lines[x]); }).length === 1;
+    var foot = ret && only && now ? '<p class="g-ret">Less ' + pct1(ret, now) + "% retainage $" + d0(ret) + " · Due this invoice <b>$" + d0(now - ret) + "</b></p>" : "";
+    return head + g703(rows, { prev: 1, first: !before, nowLabel: "This period", foot: foot });
   }
   function conLineDetail(l, m) {
     var bef = itemsBefore(null, l.id, true);
-    return '<div class="il-list">' + (l.items || []).map(function (it) { var b = bef[it.c] || 0, pc = it.v ? Math.round(b / it.v * 1000) / 10 : 0;
-      return '<div class="il-it"><div class="il-it-h"><span class="il-c">' + esc(it.c) + '</span><span class="il-d">' + esc(it.d) + '</span></div><div class="il-bar" aria-hidden="true"><i style="width:' + Math.min(100, pc) + '%"></i></div>' +
-        '<div class="il-nums"><span>Value <b>' + money(it.v) + "</b></span><span>Billed <b>" + money(b) + "</b></span><span>Done <b>" + pc + "%</b></span><span>Left <b>" + money(it.v - b) + "</b></span></div></div>"; }).join("") + "</div>";
+    return g703((l.items || []).map(function (it) { return { c: it.c, d: it.d, v: Number(it.v) || 0, b: 0, t: bef[it.c] || 0, n: "" }; }), { prev: 0, nowLabel: "Billed to date" });
   }
   function itemsCss() { if (document.getElementById("il-css")) return; var st = document.createElement("style"); st.id = "il-css";
     st.textContent = "#bs-portal tr.il-row,#bs-portal tr.cl-row{cursor:pointer}#bs-portal tr.il-row:hover td,#bs-portal tr.cl-row:hover td{background:var(--surf-h,rgba(0,0,0,.03))}#bs-portal tr.il-row:focus-visible,#bs-portal tr.cl-row:focus-visible{outline:2px solid #2f6fd6;outline-offset:-2px}" +
       "#bs-portal .il-t{display:inline-flex;align-items:center;gap:6px;font-weight:500}#bs-portal .il-t svg{width:14px;height:14px;transition:transform .15s;flex:none;transform:rotate(-90deg)}#bs-portal tr.on .il-t svg{transform:none}" +
       "#bs-portal tr.il-open>td,#bs-portal tr.cl-open>td{background:var(--surf-h,rgba(0,0,0,.025));padding:12px 14px!important}" +
       "#bs-portal .il-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}#bs-portal .il-sum>div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}#bs-portal .il-sum b{font-size:15px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}#bs-portal .il-sum .il-left b{font-weight:600}" +
-      "#bs-portal .il-key{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:0 0 6px}#bs-portal .il-key i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;background:#8a8a8a}#bs-portal .il-key i.now,#bs-portal .il-bar i.now{background:#D9A400}" +
-      "#bs-portal .il-list{display:flex;flex-direction:column}#bs-portal .il-it{padding:9px 0;border-top:1px solid var(--line)}#bs-portal .il-it:not(.billed){opacity:.72}#bs-portal .il-it-h{display:flex;gap:8px;align-items:baseline}#bs-portal .il-c{font-variant-numeric:tabular-nums;color:var(--muted);flex:none;min-width:34px}#bs-portal .il-d{font-weight:500}" +
-      "#bs-portal .il-bar{display:flex;height:4px;background:var(--line);margin:6px 0 6px 42px;overflow:hidden}#bs-portal .il-bar i{display:block;height:100%;background:#8a8a8a}" +
-      "#bs-portal .il-nums{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:42px;font-size:12.5px;color:var(--muted)}#bs-portal .il-nums b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}#bs-portal .il-nums .il-now b{font-weight:600}#bs-portal .il-n{margin:5px 0 0 42px;font-size:12.5px;color:var(--muted)}" +
-      "#bs-portal .inv-lines .t{table-layout:fixed}#bs-portal .inv-lines th:first-child{width:46%}#bs-portal .inv-lines td,#bs-portal .inv-lines th{overflow-wrap:anywhere}" +
-      "@media (max-width:640px){#bs-portal .inv-lines th,#bs-portal .inv-lines td{padding:8px 6px;font-size:13px}#bs-portal .inv-lines th{font-size:10.5px;letter-spacing:.04em}#bs-portal tr.il-open>td{padding:10px 8px!important}#bs-portal .il-sum{grid-template-columns:repeat(2,minmax(0,1fr))}#bs-portal .il-bar,#bs-portal .il-nums,#bs-portal .il-n{margin-left:0}}" +
+      "#bs-portal .il-sum .il-now b{color:#D9A400;font-weight:600}#bs-portal .g-first{margin:0 0 6px;font-size:12px;color:var(--muted)}#bs-portal .g-wrap{overflow-x:auto;margin:0 -2px}" +
+      "#bs-portal .inv-lines table.g703,#bs-portal table.g703{width:100%;border-collapse:collapse;table-layout:auto;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:0}" +
+      "#bs-portal .inv-lines table.g703 th,#bs-portal table.g703 th{font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;width:auto;white-space:normal;overflow-wrap:normal;vertical-align:bottom;line-height:1.25}#bs-portal table.g703 th.g-n{text-align:right}#bs-portal table.g703.g-prev .g-s{display:none}#bs-portal table.g703.g-prev .g-of{display:block}" +
+      "#bs-portal .inv-lines table.g703 td,#bs-portal table.g703 td{padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top;font-size:12.5px;overflow-wrap:normal;white-space:normal}" +
+      "#bs-portal table.g703 .g-n{text-align:right;white-space:nowrap}#bs-portal table.g703 .g-c{color:var(--muted);width:30px;white-space:nowrap}#bs-portal table.g703 td.g-d{min-width:96px;font-weight:500}" +
+      "#bs-portal table.g703 td.g-now{color:#D9A400;font-weight:600}#bs-portal table.g703 tr.off td{opacity:.6}#bs-portal table.g703 tr.off td.g-now{color:var(--muted);font-weight:400}" +
+      "#bs-portal table.g703 .g-cc{display:none}#bs-portal table.g703 small{display:block;font-weight:400;color:var(--muted)}#bs-portal table.g703 .g-of{display:none}#bs-portal table.g703 .g-note{font-size:11.5px;margin-top:2px;line-height:1.35}" +
+      "#bs-portal table.g703 .g-bar{display:flex;height:3px;background:var(--line);margin-top:4px;min-width:30px}#bs-portal table.g703 .g-bar i{display:block;height:100%;background:#8a8a8a}#bs-portal table.g703 .g-bar i.now{background:#D9A400}" +
+      "#bs-portal table.g703 tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0;opacity:1}#bs-portal table.g703 tfoot td.g-now{color:#D9A400}" +
+      "#bs-portal .g-ret{margin:8px 0 0;font-size:12.5px;color:var(--muted);text-align:right}#bs-portal .g-ret b{color:var(--ink)}" +
+"#bs-portal .inv-lines .t{table-layout:fixed}#bs-portal .inv-lines th:first-child{width:46%}#bs-portal .inv-lines td,#bs-portal .inv-lines th{overflow-wrap:anywhere}" +
+      "@media (max-width:640px){#bs-portal .inv-lines th,#bs-portal .inv-lines td{padding:8px 6px;font-size:13px}#bs-portal .inv-lines th{font-size:10.5px;letter-spacing:.04em}#bs-portal tr.il-open>td{padding:10px 8px!important}#bs-portal .il-sum{grid-template-columns:repeat(2,minmax(0,1fr))}#bs-portal table.g703 .g-s,#bs-portal table.g703 .g-p,#bs-portal table.g703 .g-c,#bs-portal table.g703 .g-note{display:none}#bs-portal table.g703 .g-of{display:block}#bs-portal table.g703 .g-cc{display:inline;color:var(--muted);font-weight:400}#bs-portal table.g703 td.g-d{min-width:0}#bs-portal .inv-lines table.g703 td,#bs-portal .inv-lines table.g703 th{padding:6px 3px;font-size:12px}#bs-portal .inv-lines table.g703 th{font-size:9.5px;letter-spacing:.02em}#bs-portal tr.il-open>td{padding:8px 4px!important}}" +
       "#bs-portal .it-rows .lrow{padding-left:14px}#bs-portal .it-rows{margin:-4px 0 10px;border-left:2px solid var(--line)}#bs-portal .it-rows small{display:block}";
     document.head.appendChild(st); }
   root.addEventListener("click", function (e) {
@@ -7797,6 +7820,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-18d", fecha: "Dec 17 (late)", puntos: ["Invoice breakdown now reads like an Excel / AIA G703 sheet: Scheduled · Previous · This period · To date · % · Balance, with a TOTAL row and the retainage under it."] },
     { id: "2026-12-18c", fecha: "Dec 17 (late)", puntos: ["Inbox: it scrolls again, and tapping any notice takes you to it.", "Client view opened from a project now shows only that project, exactly what that client sees."] },
     { id: "2026-12-18b", fecha: "Dec 17 (night)", puntos: ["Invoices: tap a contract line (like «Base bid») to see every item behind the amount: its value, what was billed before, this invoice, % done and what's left to bill.", "The contract table opens the same way: tap a line to see its items.", "Office: a contract line can carry its item breakdown, and a new invoice is filled by % done per item; the portal does the math."] },
     { id: "2026-12-18a", fecha: "Dec 17 (late)", puntos: ["Every to-do has an «Ask» button: ask a question or leave a note right under it, with voice, photo or @ to notify someone.", "A question shows «1 open question» until someone taps «Mark answered». The person who made the to-do and the people on it get one email.", "Notes are for the team. The client only sees the ones marked «Visible to client».", "«Questions for me» in the Inbox lists what people asked you."] },
