@@ -3474,6 +3474,13 @@ ACTIONS.billDocUpload = function (me, b) {
   else { row.id = newId("b"); row.project_id = p.id; insert("BillDocs", row); }
   return { docs: billDocsOut(me, p) };
 };
+/* 17-dic (Jesús): an invoice's PDF opens inside the portal. Same rule as the list: billing people see sent/paid ones, the team sees all. */
+ACTIONS.invoicePdf = function (me, b) {
+  var p = needProject(me, b.projectId); if (!canBill(me, p)) throw new Error("Invoice not found.");
+  var i = findBy("Invoices", "id", b.invoiceId); if (!i || i.project_id !== p.id || !i.pdf_file_id) throw new Error("Invoice not found.");
+  if (!isStaff(me) && (i.status === "draft" || i.status === "void")) throw new Error("Invoice not found.");
+  return { name: "Invoice " + (i.number || "") + ".pdf", data: "data:application/pdf;base64," + Utilities.base64Encode(DriveApp.getFileById(i.pdf_file_id).getBlob().getBytes()) };
+};
 ACTIONS.billDoc = function (me, b) {
   var d = findBy("BillDocs", "id", b.docId); if (!d) throw new Error("Document not found.");
   var p = needProject(me, d.project_id); if (!billDocOk(me, p, d)) throw new Error("Document not found.");
