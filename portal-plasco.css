@@ -1058,3 +1058,42 @@ html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
 
 /* 17-dic (Jesús): the Inbox count in red, so new things stand out. */
 #bs-portal[data-skin=plasco] .sk-n.sk-n-new,#bs-portal[data-skin=plasco][data-theme=dark] .sk-n.sk-n-new{background:#E5484D;color:#fff;border-radius:999px}
+
+/* 21-dic #840 · model C: phone bar of 5 + left drawer + Overview tiles (office first; old bar behind «Use the old menu») */
+#bs-portal[data-skin=plasco] .sk-drawer-bg,#bs-portal[data-skin=plasco] .sk-drawer,#bs-portal[data-skin=plasco] .sk-back,#bs-portal[data-skin=plasco] .sk-jump{display:none}
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .sk-topc .sk-mebtn,#bs-portal[data-skin=plasco] .sk-topc .sk-tb-inbox{display:none}
+  #bs-portal[data-skin=plasco] .sk-topc .sk-mic{display:none}
+  #bs-portal[data-skin=plasco] .sk-topc .brand{margin-right:auto}
+  #bs-portal[data-skin=plasco] .sk-back{display:flex;align-items:center;gap:2px;height:40px;min-width:44px;padding:0 10px 0 4px;margin-left:-6px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+  #bs-portal[data-skin=plasco] .sk-back .sk-i{width:22px;height:22px}
+  #bs-portal[data-skin=plasco] .sk-navc .sk-b{height:52px}
+  #bs-portal[data-skin=plasco] .sk-navc .sk-bmic{flex:none;width:52px;height:52px;margin:0 4px;border-radius:50%!important;background:var(--cyan);color:#000}
+  #bs-portal[data-skin=plasco] .sk-navc .sk-bmic .sk-i{width:24px;height:24px}
+  #bs-portal[data-skin=plasco] .sk-drawer-bg{display:block;position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.45)}
+  #bs-portal[data-skin=plasco] .sk-drawer{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:90;width:min(86vw,330px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);box-shadow:inset -1px 0 0 var(--strong),12px 0 40px rgba(0,0,0,.28);padding:calc(10px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));animation:skDr .18s ease-out}
+  @keyframes skDr{from{transform:translateX(-100%)}to{transform:none}}
+  #bs-portal[data-skin=plasco] .sk-drawer-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  #bs-portal[data-skin=plasco] .sk-drawer-h b{display:block;font-size:16px;font-weight:600}
+  #bs-portal[data-skin=plasco] .sk-drawer-h small{font-size:12px;color:var(--t3)}
+  #bs-portal[data-skin=plasco] .sk-dx{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--ink);cursor:pointer}
+  #bs-portal[data-skin=plasco] .sk-dg{padding:6px 0}
+  #bs-portal[data-skin=plasco] .sk-dg h4{margin:6px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t4)}
+  #bs-portal[data-skin=plasco] .sk-dr{width:100%;display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border:0;border-radius:10px!important;background:none;font:inherit;font-size:16px;color:var(--ink-2);text-align:left;cursor:pointer}
+  #bs-portal[data-skin=plasco] .sk-dr.on{background:var(--sel);color:var(--ink)}
+  #bs-portal[data-skin=plasco] .sk-dr .sk-i{width:20px;height:20px;color:var(--t3);flex:none}
+  #bs-portal[data-skin=plasco] .sk-dr span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bs-portal[data-skin=plasco] .sk-dr em{font-style:normal;font-size:12px;color:var(--t3)}
+  #bs-portal[data-skin=plasco] .sk-dr .sk-n{position:static;flex:none}
+  #bs-portal[data-skin=plasco] .sk-dacct{border-top:1px solid var(--line);margin-top:6px}
+  #bs-portal[data-skin=plasco] .sk-drawer .sk-theme{padding:6px 10px}
+  #bs-portal[data-skin=plasco] .sk-drawer .sk-theme .sk-seg button{width:auto;height:30px;padding:0 10px;font-size:13px}
+  #bs-portal[data-skin=plasco] .sk-drawer .sk-more-pow{padding:12px 10px 0}
+  /* Overview: one tile per section replaces the 8-tab strip on the phone */
+  #bs-portal[data-skin=plasco]:has(.sk-navc) nav.tabs.sk-tabs8{display:none}
+  #bs-portal[data-skin=plasco] .sk-jump{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px}
+  #bs-portal[data-skin=plasco] .sk-jump button{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:0;border-radius:12px!important;background:var(--card);box-shadow:inset 0 0 0 1px var(--strong);font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+  #bs-portal[data-skin=plasco] .sk-jump .sk-i{width:20px;height:20px;color:var(--t3);flex:none}
+  #bs-portal[data-skin=plasco] .sk-jump span:not(.sk-n){flex:1}
+  #bs-portal[data-skin=plasco] .sk-jump .sk-n{position:static}
+}
