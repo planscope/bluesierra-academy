@@ -4103,7 +4103,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261222062845";
+  var BUILD = "20261222221511";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
