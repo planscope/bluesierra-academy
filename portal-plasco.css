@@ -1129,3 +1129,14 @@ html.plasco-app #bs-portal [data-a="ttTab"][data-v="gps"]{display:none!important
   #bs-portal .login-side{justify-content:flex-start;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
   #bs-portal .login:has(input:focus) .login-side{padding-bottom:46vh}
 }
+/* phone, round 3 (#884): project header with air, Inbox as a sheet with margins, the ✨ bubble small and out of the way */
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .topbar.sk-topc,#bs-portal[data-skin=plasco]:has(.sk-rail) .topbar.sk-topc{padding:0 10px 0 4px!important;gap:6px}
+  #bs-portal[data-skin=plasco] .sk-topc .sk-back{margin-left:0;padding:0 12px 0 10px}
+  #bs-portal[data-skin=plasco] .sk-topc .brand{display:none!important}
+  #bs-portal[data-skin=plasco] .sk-topc .sk-crumb{padding-left:2px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bs-portal[data-skin=plasco] .bell-panel{left:12px!important;right:12px!important;width:auto!important;top:60px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;border-radius:14px!important;overflow-y:auto}
+  #bs-portal[data-skin=plasco] #bsp-ask:not(.open){right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  #bs-portal[data-skin=plasco] #bsp-ask .ak-bubble{width:38px!important;height:38px!important;font-size:16px!important;opacity:.9;transition:opacity .2s,transform .2s}
+  #bs-portal[data-skin=plasco] #bsp-ask.ak-scrolling .ak-bubble{opacity:0;transform:translateY(8px);pointer-events:none}
+}
