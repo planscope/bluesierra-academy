@@ -1112,3 +1112,10 @@ html:has(#bs-portal .lightbox),body:has(#bs-portal .lightbox){overflow:hidden}
   #bs-portal[data-skin=plasco] .jc-fin .tt-tbl{overflow-x:auto;margin:0 -2px}
   #bs-portal[data-skin=plasco] .jc-fin th,#bs-portal[data-skin=plasco] .jc-fin td{white-space:nowrap}
 }
+/* inside the Plasco app (the shell sets html.plasco-app): no «Powered by», no sign-up link, no old menu, no GPS test. The web keeps them. (#878) */
+html.plasco-app [data-hide-in-app],
+html.plasco-app #bs-portal .sk-pow,
+html.plasco-app #bs-portal .sk-cta,
+html.plasco-app #bs-portal .sk-more-pow,
+html.plasco-app #bs-portal [data-a="skNavOld"],
+html.plasco-app #bs-portal [data-a="ttTab"][data-v="gps"]{display:none!important}
