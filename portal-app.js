@@ -567,7 +567,7 @@
     var head = '<div class="section-title" style="margin-top:6px"><div><div class="eyebrow">' + (staff() || (S.me && S.me.labor) ? "Blue Sierra" : "Your projects") + '</div><h2 style="font-size:32px;margin-top:4px">' + (staff() ? ({ today: "Today", tt: "Hours", projects: "Projects", activity: "Activity", ls: "Maintenance", gr: "Growth", ox: "Outreach", finance: "Finances", team: "Team", ask: "Ask AI ✨" }[view] || "Home") : "Welcome, " + esc(first(S.me.name))) + "</h2></div>" +
       (staff() && view === "projects" ? '<button class="btn" data-a="modal" data-m="project">＋ New project</button>' : "") + "</div>" + (SKIN && staff() && SK_DESC[view] ? '<p class="sk-desc">' + SK_DESC[view] + "</p>" : "") + chips;
     if (SKIN && staff()) head = skHead(view, chips);
-    if (!staff() && (lsRoleMe || ttc)) head = head + '<div class="chips home-chips">' + (ttc ? [["tt", ttL() === "es" ? "Horas" : "Hours"]] : []).concat(S.me.labor ? [] : [["projects", "Projects"]], lsRoleMe && !S.me.labor ? [["ls", lsRoleMe === "crew" ? "My route" : "My property"]] : []).map(function (o) { return '<button class="chip' + (view === o[0] ? " on" : "") + '" data-a="homeView" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    if (!staff() && (lsRoleMe || ttc)) head = head + '<div class="chips home-chips">' + (ttc ? [["tt", ttL() === "es" ? (S.me.crew ? "Reloj" : "Horas") : (S.me.crew ? "Clock" : "Hours")]] : []).concat(S.me.labor ? [] : [["projects", "Projects"]], lsRoleMe && !S.me.labor ? [["ls", lsRoleMe === "crew" ? "My route" : "My property"]] : []).map(function (o) { return '<button class="chip' + (view === o[0] ? " on" : "") + '" data-a="homeView" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
     if (SKIN && !staff()) {
       head = '<div class="section-title sk-hd"><div><h2>' + esc(view === "tt" ? (ttL() === "es" ? "Horas" : "Time") : view === "ls" ? (S.me.ls === "crew" ? "My route" : "My property") : skHello()) + "</h2></div></div>";
       if (view === "projects" && active.length === 1 && !S.skAuto) { S.skAuto = 1; var only1 = active[0].id; setTimeout(function () { if (!S.pid) { var o1 = root.querySelector('[data-a="open"][data-id="' + only1 + '"]'); if (o1) o1.click(); } }, 0); }
@@ -4065,17 +4065,18 @@
       (working && p.status === "queued" ? '<p class="sk-note">' + (es ? "Guardado en tu teléfono. Se envía cuando vuelva la señal." : "Saved on your phone. It goes out when the signal is back.") + "</p>" : "") +
       (working && off ? '<p class="tts-locoff">' + (es ? "Activa la ubicación de tu teléfono para marcar. iPhone: Ajustes › Privacidad › Localización › Safari: \"Al usar la app\"." : "Turn on your phone's location to clock. iPhone: Settings › Privacy › Location Services › Safari: \"While Using\".") + "</p>" : "") + ttForgotHtml();
     var np = skNowParts();
-    var big = working && sh && sh.start ? '<div class="sk-big"><div class="sk-on"><i class="sk-round"></i>' + (es ? "Trabajando" : "On the clock") + '</div><div class="sk-ctime" data-sk-since="' + esc(sh.start) + '">' + skHms(sh.start) + '</div><div class="sk-csub">' + (es ? "Desde las " : "Since ") + ttHm(sh.start) + "</div></div>"
+    var big = working && sh && sh.start ? '<div class="sk-big"><div class="sk-on"><i class="sk-round"></i>' + (es ? "Trabajando" : "On the clock") + '</div>' + (ttCrewUI() ? '<div class="sk-ctime">' + esc(ttHm(sh.start)) + '</div><div class="sk-csub">' + (es ? "Hora de entrada" : "Check-in time") + "</div></div>" : '<div class="sk-ctime" data-sk-since="' + esc(sh.start) + '">' + skHms(sh.start) + '</div><div class="sk-csub">' + (es ? "Desde las " : "Since ") + ttHm(sh.start) + "</div></div>")
       : '<div class="sk-big"><div class="sk-ctime" data-sk-now>' + esc(np[0]) + '</div><div class="sk-csub">' + esc(np[1]) + "</div></div>";
     var ok = working || !!S.ttsPick, kind = working ? "out" : "in";
     var go = '<button class="sk-go ' + kind + '" data-a="ttsGo" data-k="' + kind + '"' + (busy || !ok ? " disabled" : "") + ">" + (busy ? esc(S.ttSync && S.ttSync.st === "locating" ? (es ? "Buscando tu ubicación…" : "Finding your location…") : tx("saving")) : working ? (es ? "Salida" : "Check out") : skIco("clock") + (es ? "Entrada" : "Check in")) + "</button>";
-    var wk = '<button class="sk-wk" data-a="skRec" aria-expanded="' + !!S.skRec + '">' + (es ? "Esta semana" : "This week") + " · <b>" + ttDur(skWeekMin()) + "</b></button>";
-    var rec = S.skRec ? '<div class="sk-rec">' + ttRecentHtml() + ttMissLink() + "</div>" : "";
+    var noHrs = ttCrewUI();   // 21-dic (#856, liability): the crew never see their own hours; the office does
+    var wk = noHrs ? "" : '<button class="sk-wk" data-a="skRec" aria-expanded="' + !!S.skRec + '">' + (es ? "Esta semana" : "This week") + " · <b>" + ttDur(skWeekMin()) + "</b></button>";
+    var rec = noHrs ? ttMissLink() : S.skRec ? '<div class="sk-rec">' + ttRecentHtml() + ttMissLink() + "</div>" : "";
     var L0 = S.ttLast, sheet = "";
     if (L0 && !working && S.skSheetDone !== L0.at) {
-      if (L0.ask) sheet = '<div class="sk-scrim"></div><div class="sk-sheet" role="dialog" aria-label="' + (es ? "Tu día" : "Your day") + '"><i class="sk-grab sk-round"></i><h3>' + ttDur(L0.min) + (es ? " hoy" : " today") + "</h3><p>" + (cur ? esc(cur.name) + " · " : "") + (es ? "Salida " : "Checked out ") + ttHm(L0.at) + "</p>" + ttMealBox() +
+      if (L0.ask) sheet = '<div class="sk-scrim"></div><div class="sk-sheet" role="dialog" aria-label="' + (es ? "Tu día" : "Your day") + '"><i class="sk-grab sk-round"></i><h3>' + (noHrs ? (es ? "Salida guardada" : "Checked out") : ttDur(L0.min) + (es ? " hoy" : " today")) + "</h3><p>" + (cur ? esc(cur.name) + " · " : "") + (es ? "Salida " : "Checked out ") + ttHm(L0.at) + "</p>" + ttMealBox() +
         (L0.answered ? '<button class="sk-go in" data-a="skClkDone">' + (es ? "Listo" : "Done") + "</button>" : "") + "</div>";
-      else if (S.skToasted !== L0.at) { S.skToasted = L0.at; S.skSheetDone = L0.at; setTimeout(function () { toast((es ? "Salida guardada · hoy " : "Checked out · today ") + ttDur(L0.min)); }, 0); }
+      else if (S.skToasted !== L0.at) { S.skToasted = L0.at; S.skSheetDone = L0.at; setTimeout(function () { toast(noHrs ? (es ? "Salida guardada · " : "Checked out · ") + ttHm(L0.at) : (es ? "Salida guardada · hoy " : "Checked out · today ") + ttDur(L0.min)); }, 0); }
     }
     if (working && sh && sh.start && S.skInToast !== sh.start && Date.now() - new Date(sh.start) < 90000) { S.skInToast = sh.start; setTimeout(function () { toast((es ? "Entrada guardada · " : "Checked in · ") + ttHm(sh.start)); }, 0); }
     return '<div class="sk-clk' + (working ? " on" : "") + '">' + date + job + notes + big + go + wk + rec + ttCloseCrewLink() + sync + "</div>" + sheet;
@@ -4098,7 +4099,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261221194920";
+  var BUILD = "20261222015654";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7425,7 +7426,7 @@
     if (!S.viewAs) ttPerm().then(function (st) { if (st === "granted") ttWarm(120000); });
     if (!S.tt && !S.viewAs) { var ct = cacheGet(ttCacheName()); if (ct && (ct.reviewer != null || ct.enabled != null)) { S.tt = ct; S.ttStale = 1; setTimeout(function () { keepScroll(render); }, 0); } }   // the last copy right away (the crew too), fresh a moment later
     if (S.tt && S.tt.reviewer && !S.ttR && !ttCrewUI()) ttReviewLoad();                 // the dashboard starts loading at the same time, not after
-    call("ttState", {}).then(function (r) { S.tt = r; S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; if (!S.viewAs) cacheSet(ttCacheName(), r); if (r.reviewer && !S.ttR && !ttCrewUI()) ttReviewLoad(); }).catch(function (e) {
+    call("ttState", {}).then(function (r) { S.tt = r; S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; if (!S.viewAs) cacheSet(ttCacheName(), r); if (r.reviewer && !S.ttR && !ttCrewUI()) ttReviewLoad(); ttSitesSync(); }).catch(function (e) {
       S.ttErr = e.message; if ((S.ttTries = (S.ttTries || 0) + 1) < 3) setTimeout(function () { if (!S.tt) { S.ttErr = ""; keepScroll(render); } }, 2500 * S.ttTries);   // quietly try again (e.g. right after logging in)
     }).then(function () { S.ttBusy = 0; ttFlush(); keepScroll(render); });
   }
@@ -7470,12 +7471,28 @@
     catch (e) { var es0 = ttL() === "es"; S.ttSync = { st: "warn", msg: (es0 ? "Tu " + (kind === "in" ? "entrada" : "salida") + " sí quedó guardada (hora real). La hora " + ttHm12(declared) + " no se pudo pedir: " : "Your " + (kind === "in" ? "check-in" : "check-out") + " is saved (real time). The time " + ttHm12(declared) + " couldn't be requested: ") + e.message + (es0 ? " Avísale a la oficina." : " Tell the office.") }; }
   }
   function ttHm12(local) { var h = +local.slice(11, 13), m = local.slice(14, 16); return ((h % 12) || 12) + ":" + m + (h < 12 ? " am" : " pm"); }
+  /* Plan B without NFC (21-dic): inside the Plasco phone app (window.PlascoNative) the worker types the 4-digit site code of the day.
+     No app, or no sites loaded: null (nothing changes). Cancelled: false. The server re-checks site_proof; the phone only lets it pass.
+     "I don't have the code" still clocks, flagged for the office, so the crew is never stuck. */
+  async function ttSiteCode(kind) {
+    var sc = window.PlascoNative && window.PlascoNative.siteCode; if (!sc || !sc.enabled || !sc.enabled()) return null;
+    var r; try { if (sc.setLang) sc.setLang(ttL() === "es" ? "es" : "en"); r = await sc.require(kind); } catch (e) { return null; }
+    if (!r || r.ok === false) return false;
+    return r.method === "code4" ? { site_id: r.site_id, site_proof: r.site_proof, site_method: "code4" } : { site_method: "none", no_code_reason: r.no_code_reason || "no_code" };
+  }
+  /* With signal, hand the phone the day's site codes (hashes only, for today and tomorrow) so the check works later without signal. */
+  function ttSitesSync() {
+    var sc = window.PlascoNative && window.PlascoNative.siteCode; if (!sc || !sc.setSites || S.viewAs || !navigator.onLine || (S.ttSitesAt && Date.now() - S.ttSitesAt < 1800000)) return;
+    S.ttSitesAt = Date.now();
+    call("ttSiteCodes", {}).then(function (r) { if (r && Array.isArray(r.sites)) sc.setSites(r.sites); }).catch(function () { S.ttSitesAt = 0; });   // the server action is not there yet: nothing changes
+  }
   async function ttDo(kind, job, declared, noLoc, skipPre) {
     if (S.ttWorking) return; var prevSync = S.ttSync; S.ttWorking = 1; S.ttSync = { st: "locating" }; S.modal = null; keepScroll(render);
     var ev = Object.assign({ kind: kind, client_key: ttKey(), device_at: new Date().toISOString(), seq: Date.now(), device: (navigator.userAgent || "").slice(0, 200) }, job || {});
     if (declared) ev.declare_at = declared;
     var needLoc = kind === "in" || (kind === "switch" && !!(job && job.ref_id)), locStop = function (denied) { S.ttWorking = 0; S.ttSync = prevSync; S.modal = { type: "lsxTtLoc", denied: denied ? 1 : 0, kind: kind, job: job, declared: declared }; keepScroll(render); if (denied) locVideoShow(); };
     if (needLoc && !noLoc && !skipPre && !(S.tt && S.tt.preview)) { var perm = await ttPerm(); S.ttPermNow = perm; if (perm === "prompt" && !ttLocIntroSeen()) return locStop(0); }
+    if ((kind === "in" || kind === "out") && !(S.tt && S.tt.preview)) { var scr = await ttSiteCode(kind); if (scr === false) { S.ttWorking = 0; S.ttSync = prevSync; keepScroll(render); return; } if (scr) Object.assign(ev, scr); }
     if (S.tt && S.tt.preview) { await new Promise(function (r) { setTimeout(r, 600); }); ttPreviewPunch(kind, job || {}, ev); S.ttWorking = 0; keepScroll(render); return; }   // practice clock: nothing is sent
     if (!declared && TT_FAST[kind] && ttCrewUI() && !(needLoc && !noLoc && S.ttPermNow === "denied")) return ttFast(kind, job, ev, needLoc, noLoc);
     var both = await Promise.all([ttLoc(), ttIp()]); ev.loc = both[0];
@@ -7569,7 +7586,8 @@
       if (!q.length && (!S.ttSync || S.ttSync.st === "pending")) S.ttSync = { st: "ok", at: new Date().toISOString() };
     } finally { S.ttFlushing = 0; keepScroll(render); }
   }
-  window.addEventListener("online", function () { if (S.token) ttFlush(); });
+  window.addEventListener("online", function () { if (S.token) { ttFlush(); ttSitesSync(); } });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && S.token && S.tt) ttSitesSync(); });   // a phone left open for days still gets each day's site codes
   root.addEventListener("input", function (e) { var t = e.target; if (t && t.matches && t.matches("[data-ask-input]")) S.askDraft = t.value; });
   root.addEventListener("keydown", function (e) { var t = e.target; if (t && t.matches && t.matches("[data-ask-input]") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); askSend(t.value); } });
   setInterval(function () {
@@ -8158,19 +8176,19 @@
     if (S.ttsPick == null || !places.some(function (o) { return o.ref_type + "|" + o.ref_id === S.ttsPick; })) S.ttsPick = ttPickDefault(places);
     var kind = working ? "out" : "in", nowHm = ttHm(new Date().toISOString()), ok = working || !!S.ttsPick, pend = working && t.presence && t.presence.status !== "verified" && !ttCrewUI();
     var crewUI = ttCrewUI(), preview = !!t.preview;
-    if (t.stale && !t.stale.asked && S.ttStaleSkip !== t.stale.shift_id && !preview) return '<div class="card tts tt-pend"><div class="tts-top"><span class="eyebrow">' + (es ? "Mi reloj" : "My clock") + '</span></div>' + ttStaleHtml(t.stale) + '<div class="tt-foot">' + ttSyncLine() + "</div>" + (crewUI ? ttRecentHtml() : "") + "</div>";
+    if (t.stale && !t.stale.asked && S.ttStaleSkip !== t.stale.shift_id && !preview) return '<div class="card tts tt-pend"><div class="tts-top"><span class="eyebrow">' + (es ? "Mi reloj" : "My clock") + '</span></div>' + ttStaleHtml(t.stale) + '<div class="tt-foot">' + ttSyncLine() + "</div>" + "" + "</div>";
     var clock = (preview ? '<p class="muted small tts-prev">' + (es ? "Vista previa: así lo ve el trabajador. Puedes practicar la entrada y la salida; no se guarda nada." : "Preview: this is what the worker sees. Try checking in and out; nothing is saved.") + "</p>" : "") + '<button class="tts-clock k-' + kind + '" data-a="ttsGo" data-k="' + kind + '"' + (busy || !ok ? " disabled" : "") + ">" + TT_CLOCK + "<b>" + (kind === "in" ? (es ? "ENTRADA" : "CHECK IN") : (es ? "SALIDA" : "CHECK OUT")) + '</b><span class="tts-time"' + (S.ttsOther ? "" : " data-tts-clock") + ">" + (busy ? (S.ttSync && S.ttSync.st === "locating" ? (es ? "Buscando tu ubicación…" : "Finding your location…") : tx("saving")) : S.ttsOther ? (es ? "a la hora que pongas" : "at the time you set") : nowHm) + "</span></button>" +
       (S.ttsOther ? '<label class="tts-other">' + (es ? (kind === "in" ? "¿A qué hora llegaste?" : "¿A qué hora saliste?") : (kind === "in" ? "What time did you start?" : "What time did you stop?")) + '<input type="time" data-tts-time value="' + esc(S.ttsOtherV || nowHm24()) + '"></label><small class="muted">' + (es ? "La oficina aprueba esta hora. Se guarda también la hora real del toque." : "The office approves this time. The real tap time is saved too.") + "</small>" : "") +
       (crewUI || (t.strict && kind === "out") ? "" : '<button class="link small tts-otherlink" data-a="ttsOther">' + (S.ttsOther ? (es ? "Usar la hora de ahora" : "Use the time now") : (es ? (kind === "in" ? "¿Llegaste a otra hora?" : "¿Saliste a otra hora?") : (kind === "in" ? "Started at a different time?" : "Stopped at a different time?"))) + "</button>");
     var body;
     if (working) {
       var curK = sh && sh.job ? sh.job.ref_type + "|" + sh.job.ref_id : "", actN = ttActName(sh && sh.job);
-      body = ttPresBox() + '<div class="tts-now"><span class="tt-dot"></span><div><b>' + tx("working_at") + esc((sh && sh.job && sh.job.ref_name) || "—") + "</b><small>" + (actN ? esc(actN) + " · " : "") + (es ? "Entraste " : "Started ") + ttHm(sh.start) + ' · <span data-tt-since="' + esc(sh.start) + '">' + ttDur((Date.now() - new Date(sh.start)) / 6e4) + "</span></small></div></div>" +
+      body = ttPresBox() + '<div class="tts-now"><span class="tt-dot"></span><div><b>' + tx("working_at") + esc((sh && sh.job && sh.job.ref_name) || "—") + "</b><small>" + (actN ? esc(actN) + " · " : "") + (es ? "Entraste " : "Started ") + ttHm(sh.start) + (crewUI ? "" : ' · <span data-tt-since="' + esc(sh.start) + '">' + ttDur((Date.now() - new Date(sh.start)) / 6e4) + "</span>") + "</small></div></div>" +
         '<div class="tts-links2">' + (crewUI ? "" : '<button class="link small" data-a="ttsActTog">' + tx("change_act") + "</button> · ") + '<button class="link small" data-a="ttsChange">' + (S.ttsChange ? (es ? "Cerrar" : "Close") : crewUI ? (es ? "Cambiar lugar" : "Change place") : tx("moved_q")) + "</button></div>" +
         (S.ttsActOpen ? ttActChips("ttsActNow", "", true, curK) + (S.ttsActNow === "other" ? '<button class="btn sm" data-a="ttsActSave">' + (es ? "Guardar actividad" : "Save activity") + "</button>" : "") : "") +
         (S.ttsChange ? '<div class="tts-q">' + tx("tap_new") + "</div>" + ttTiles(places, "ttsSwitch", curK) : "");
     } else {
-      body = (S.ttLast ? '<div class="tts-done">✓ ' + (es ? "Salida guardada " : "Check-out saved ") + ttHm(S.ttLast.at) + " · " + (es ? "hoy trabajaste " : "today: ") + ttDur(S.ttLast.min) + "</div>" + ttMealBox() : "") +
+      body = (S.ttLast ? '<div class="tts-done">✓ ' + (es ? "Salida guardada " : "Check-out saved ") + ttHm(S.ttLast.at) + (crewUI ? "" : " · " + (es ? "hoy trabajaste " : "today: ") + ttDur(S.ttLast.min)) + "</div>" + ttMealBox() : "") +
         (crewUI ? ttCrewPlace(places) :
         '<div class="tts-q"><span class="tts-n">1</span>' + tx("q_site") + "</div>" + ttTiles(places, "ttsPlace", S.ttsPick) +
         '<div class="tts-q"><span class="tts-n">2</span>' + tx("q_act") + ' <small class="muted">' + tx("opt") + "</small></div>" + ttActChips("ttsAct", S.ttsAct || "", false, S.ttsPick) +
@@ -8178,7 +8196,7 @@
     }
     if (t.stale && !preview) body = ttStaleNote(t.stale) + body;
     return '<div class="card tts tt-' + (pend ? "pend" : m) + '"><div class="tts-top"><span class="eyebrow">' + (es ? "Mi reloj" : "My clock") + '</span></div>' + body + clock + ttForgotHtml() + ttMissLink() + ttCloseCrewLink() +
-      '<div class="tt-foot">' + ttSyncLine() + (crewUI ? "" : '<span class="tt-links"><button class="link small" data-a="ttMy">' + tx("my") + '</button> · <button class="link small" data-a="ttPriv">' + tx("what") + "</button></span>") + "</div>" + (crewUI ? ttRecentHtml() : "") + "</div>";
+      '<div class="tt-foot">' + ttSyncLine() + (crewUI ? "" : '<span class="tt-links"><button class="link small" data-a="ttMy">' + tx("my") + '</button> · <button class="link small" data-a="ttPriv">' + tx("what") + "</button></span>") + "</div>" + "" + "</div>";
   }
   /* The crew's own records: day, jobsite, in → out, hours. */
   function ttRecentHtml() {
