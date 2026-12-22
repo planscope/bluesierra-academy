@@ -1119,3 +1119,13 @@ html.plasco-app #bs-portal .sk-cta,
 html.plasco-app #bs-portal .sk-more-pow,
 html.plasco-app #bs-portal [data-a="skNavOld"],
 html.plasco-app #bs-portal [data-a="ttTab"][data-v="gps"]{display:none!important}
+/* phone, round 2 (#883): last content clears the floating bar + home indicator, bigger mark with air around the title, login stays above the keyboard */
+@media (max-width:760px){
+  #bs-portal[data-skin=plasco] .wrap,#bs-portal[data-skin=plasco] .wrap.has-side>.main{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+  #bs-portal[data-skin=plasco] .topbar.sk-top .brand svg.logo.sk-mark{width:42px!important;height:17px!important}
+  #bs-portal[data-skin=plasco] .topbar.sk-top .brand{padding:0 12px 0 14px!important}
+  #bs-portal[data-skin=plasco] .sk-crumb{padding-left:8px!important;gap:8px}
+  #bs-portal .login{min-height:100vh;min-height:100dvh}
+  #bs-portal .login-side{justify-content:flex-start;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  #bs-portal .login:has(input:focus) .login-side{padding-bottom:46vh}
+}
