@@ -153,7 +153,7 @@
   /* Google sometimes never starts a request (Executions shows "Failed, 0 s") and the browser would wait for minutes.
      So if there's no answer after a few seconds, the same request goes again with the same id, and the first answer wins.
      The server never does a save twice: a copy of a save still running hears "still working" and waits for its answer. */
-  var SLOW_ACTS = { invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
+  var SLOW_ACTS = { bidPdf: 1, bidSubmit: 1, prebidFile: 1, prebidSubPack: 1, invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
     oxAiDraft: 1, oxAiSave: 1, oxBrief: 1, oxEnrich: 1, oxRrScout: 1, oxEnrichCheck: 1, oxFindFree: 1, oxGmailSync: 1, oxCheckReplies: 1, oxImport: 1, oxExport: 1, qbImport: 1, qbFinance: 1, qbMoney: 1, qbSpend: 1, qbSendInvoice: 1, feedback: 1, wipeProject: 1 };
   var MED_ACTS = { todayQueue: 1, getProject: 1, oxHome: 1, ttReview: 1, jcSummary: 1, jcProject: 1, lsHome: 1, oxCalls: 1, oxSetterFirms: 1, oxSetterReached: 1, chatFeed: 1, activity: 1, qbInvoices: 1, qbCustomers: 1 };
   var BG_ACTS = { tick: 1, typing: 1, presence: 1, markRead: 1 };
@@ -4122,7 +4122,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261223072416";
+  var BUILD = "20261223083318";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -10776,8 +10776,121 @@
     if (GROW.sub) { growShell(growSubHtml()); return true; }
     return false;
   }
+  /* ---------- 23-dic (Jesús): «el sub nada más lo ve él… no login, no nada, nada más pone la información, el nombre de su compañía y lo manda» ----------
+     #bid=<token> opens only that sub's package: its scope, its PDF and the form. English first, with a Spanish switch. */
+  var BID = (function () { var h = location.hash || "", on = /^#bid=/.test(h); return { on: on, t: on ? (h.match(/^#bid=([a-f0-9]{32})(?:$|[&?])/) || [])[1] || "" : "" }; })();
+  window.addEventListener("hashchange", function () { if (/^#bid=/.test(location.hash) && location.hash.indexOf("#bid=" + (BID.t || "-")) !== 0) location.reload(); });
+  var BID_ES = {
+    "Bid request": "Solicitud de precio", "Opening…": "Abriendo…", "This link doesn't open.": "Este link no abre.", "What we need priced": "Lo que necesitamos que cotices", "Please price": "Cotiza por favor", "Approximate quantities": "Cantidades aproximadas", "Please show separately": "Pon aparte el precio de", "Not in this package": "No va en este paquete", "Please note": "Ten en cuenta", "Needed by": "Lo necesitamos para el",
+    "Download the package (PDF)": "Bajar el paquete (PDF)", "Downloading…": "Bajando…", "Open the PDF": "Abrir el PDF", "Your bid": "Tu precio", "Company name": "Nombre de tu compañía", "Contact name": "Tu nombre", "Phone": "Teléfono", "Email": "Correo",
+    "Total price (USD)": "Precio total (USD)", "What it includes": "Qué incluye", "What it doesn't include": "Qué no incluye", "Lead time or days of work": "Tiempo de entrega o días de trabajo", "e.g. 3 weeks to deliver, 5 days on site": "ej. 3 semanas para entregar, 5 días en obra",
+    "Price good until": "Precio válido hasta", "Notes": "Notas", "Attach your quote or photos": "Adjunta tu cotización o fotos", "PDF or photos, up to 6 files.": "PDF o fotos, hasta 6 archivos.", "Remove": "Quitar", "Send my bid": "Mandar mi precio", "Send the new version": "Mandar la nueva versión", "Sending…": "Mandando…",
+    "Blue Sierra has your bid.": "Blue Sierra ya tiene tu precio.", "This is what you sent": "Esto fue lo que mandaste", "Change my bid": "Cambiar mi precio", "Cancel": "Cancelar", "You can change it from this same link while we review bids.": "Puedes cambiarlo desde este mismo link mientras revisamos los precios.",
+    "Blue Sierra isn't taking more bids for this package.": "Blue Sierra ya no recibe precios para este paquete.", "Files": "Archivos", "required": "obligatorio", "Try again": "Intentar otra vez",
+    "Only Blue Sierra sees what you send.": "Solo Blue Sierra ve lo que mandas.", "Attached": "Adjuntos",
+    "This link isn't valid or was closed. Ask Blue Sierra for a new one.": "Este link no es válido o ya se cerró. Pídele uno nuevo a Blue Sierra.", "Too many tries. Wait an hour, or call Blue Sierra.": "Demasiados intentos. Espera una hora o llama a Blue Sierra.",
+    "Blue Sierra isn't taking more bids for this package. Call the office if something changed.": "Blue Sierra ya no recibe precios para este paquete. Llama a la oficina si algo cambió.", "Write your company name.": "Escribe el nombre de tu compañía.", "Write your price in dollars.": "Escribe tu precio en dólares.",
+    "That email doesn't look right.": "Ese correo no se ve bien.", "Up to 6 files.": "Máximo 6 archivos.", "Those files are over 20 MB together.": "Esos archivos juntos pasan de 20 MB.", "The PDF isn't ready yet. Call Blue Sierra.": "El PDF todavía no está listo. Llama a Blue Sierra.",
+    "The portal is busy. Try again in a moment.": "El portal está ocupado. Intenta otra vez en un momento.", "Can't reach the portal right now. Check your connection and try again.": "No hay conexión con el portal. Revisa tu internet e intenta otra vez.", "The portal didn't answer. Try again.": "El portal no contestó. Intenta otra vez."
+  };
+  var BIDS = { v: {}, files: [], keep: null, lang: "en" };
+  (function () { if (!BID.on) return; try { if (localStorage.getItem("bsp-bid-lang") === "es") BIDS.lang = "es"; BIDS.v = JSON.parse(localStorage.getItem("bsp-bid-" + BID.t.slice(0, 8)) || "{}") || {}; } catch (e) {} })();
+  /* Several lines read as a list, one line as a sentence. */
+  function prsLines(text) {
+    var l = String(text || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    return l.length > 1 ? '<ul class="prs-ul">' + l.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p>" + esc(l[0] || "") + "</p>";
+  }
+  function prsBlocks(text, tr) {
+    return String(text || "").split(/\n\s*\n/).filter(function (x) { return x.trim(); }).map(function (x) { var l = x.trim().split("\n"), h = /:$/.test(l[0]) && l.length > 1 ? l.shift().slice(0, -1) : "Please price"; return '<b class="t">' + esc(tr ? tr(h) : h) + "</b>" + prsLines(l.join("\n")); }).join("");
+  }
+  /* One package of paquetes.json as the text the portal keeps. */
+  function prsFromJson(it) {
+    var lines = function (v) { return Array.isArray(v) ? v.map(function (x) { return x && typeof x === "object" ? [x.item, x.qty].filter(Boolean).join(": ") : String(x); }).join("\n") : String(v || ""); };
+    return { title: it.title, scope: lines(it.scope), items: [["", it.items], ["Approximate quantities", it.quantities], ["Please show separately", it.price_separately], ["Not in this package", it.not_included], ["Please note", it.note]].map(function (x) { var t = lines(x[1]); return t ? (x[0] ? x[0] + ":\n" : "") + t : ""; }).filter(Boolean).join("\n\n") };
+  }
+  function bt(s) { return BIDS.lang === "es" && BID_ES[s] || s; }
+  function bidKeep() { try { localStorage.setItem("bsp-bid-" + BID.t.slice(0, 8), JSON.stringify(BIDS.v)); } catch (e) {} }   // an unfinished form survives a reload on that phone
+  function bidDay(d) { try { return new Date(d + "T12:00:00").toLocaleDateString(BIDS.lang === "es" ? "es-MX" : "en-US", { weekday: "short", month: "short", day: "numeric" }); } catch (e) { return d; } }
+  function bidCss() { if (document.getElementById("bid-css")) return; var st = document.createElement("style"); st.id = "bid-css"; st.textContent =
+    "#bs-portal .bidp{max-width:640px;margin:0 auto;padding:20px 18px calc(48px + env(safe-area-inset-bottom));min-height:100vh;box-sizing:border-box;color:var(--ink)}#bs-portal .bidp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 28px}#bs-portal .bidp-top .logo{height:20px;width:auto}" +
+    "#bs-portal .bidp-lang{display:flex;gap:4px}#bs-portal .bidp-lang button{border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;padding:8px 12px;min-height:40px;border-radius:8px;cursor:pointer}#bs-portal .bidp-lang button.on{color:var(--ink);border-color:var(--ink)}" +
+    "#bs-portal .bidp h1{font-size:26px;line-height:1.2;margin:4px 0 6px}#bs-portal .bidp h2{font-size:19px;margin:30px 0 12px}#bs-portal .bidp-box{border:1px solid var(--line);padding:14px 16px;margin:18px 0 0;border-radius:10px;font-size:15px;line-height:1.5}#bs-portal .bidp-box b.t{display:block;font-size:13px;color:var(--muted);font-weight:500;margin:0 0 4px}#bs-portal .bidp-box p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#bs-portal .bidp-box p+b.t{margin-top:14px}" +
+    "#bs-portal .bidp .btn{min-height:46px;font-size:16px}#bs-portal .bidp .btn.ghost{border:1px solid var(--muted)}#bs-portal .bidp a.btn{display:flex;align-items:center}#bs-portal .bidp p.muted{margin:14px 0}#bs-portal .bidp .prs-ul{margin:6px 0 18px;padding-left:18px;list-style:disc}#bs-portal .bidp .prs-ul li{margin:0 0 8px;line-height:1.4}#bs-portal .bidp .btn.wide{width:100%;margin-top:14px;justify-content:center;text-align:center}#bs-portal .bidp input,#bs-portal .bidp textarea{font-size:16px}#bs-portal .bidp .form input:not([name=website]){min-height:46px;box-sizing:border-box}#bs-portal .bidp-err{margin:0 0 12px;padding:12px 14px;border-left:3px solid var(--bad,#9a3b2e);background:var(--bad-soft,rgba(162,80,74,.08));font-size:15px}" +
+    "#bs-portal .bidp-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}#bs-portal .bidp-f button{min-height:40px;flex:none}#bs-portal .bidp-sent{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;font-size:15px;margin:0}#bs-portal .bidp-sent dt{color:var(--muted)}#bs-portal .bidp-sent dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#bs-portal .bidp-foot{margin:36px 0 0;font-size:13px;color:var(--muted)}";
+    document.head.appendChild(st); }
+  async function bidLoad() {
+    if (BIDS.busy) return; BIDS.busy = 1;
+    try { BIDS.r = (await call("bidOpen", { t: BID.t })).bid; BIDS.err = ""; if (BIDS.v.company == null && !BIDS.r.mine) BIDS.v.company = BIDS.r.sub || ""; } catch (e) { BIDS.err = e.message; }
+    BIDS.busy = 0; render();
+  }
+  var PB_GONE = "This link isn't valid or was closed. Ask Blue Sierra for a new one.";
+  function bidRender() {
+    bidCss(); document.title = bt("Bid request") + " · Blue Sierra"; if (!BID.t) BIDS.err = PB_GONE; var r = BIDS.r, body;
+    if (BIDS.err) body = "<h1>" + bt("This link doesn't open.") + '</h1><p class="muted">' + esc(bt(BIDS.err)) + "</p>" + (BIDS.err === PB_GONE ? "" : '<button class="btn" data-a="bidRetry">' + bt("Try again") + "</button>");
+    else if (!r) { bidLoad(); body = "<h1>" + bt("Opening…") + "</h1>"; }
+    else {
+      body = '<div class="muted">' + bt("Bid request") + " · " + esc(r.project) + (r.city ? ", " + esc(r.city) : "") + "</div><h1>" + esc(r.title) + "</h1>" + (r.due ? "<div>" + bt("Needed by") + " <b>" + esc(bidDay(r.due)) + "</b></div>" : "") +
+        '<div class="bidp-box"><b class="t">' + bt("What we need priced") + "</b>" + prsLines(r.scope) + prsBlocks(r.items, bt) + "</div>" +
+        (r.pdf ? (BIDS.pdfUrl ? '<a class="btn ghost wide" href="' + BIDS.pdfUrl + '" download="' + esc(r.pdf.name) + '" target="_blank">' + bt("Open the PDF") + "</a>" : '<button class="btn ghost wide" data-a="bidPdf">' + bt("Download the package (PDF)") + "</button>") : "");
+      if (r.mine && !BIDS.edit) body += bidSentHtml(r);
+      else if (!r.open) body += '<h2>' + bt("Blue Sierra isn't taking more bids for this package.") + "</h2>";
+      else body += bidFormHtml(r);
+    }
+    root.innerHTML = '<main class="bidp"><div class="bidp-top">' + LOGO + '<div class="bidp-lang" role="group" aria-label="Language">' + [["en", "English"], ["es", "Español"]].map(function (l) { return '<button type="button" data-a="bidLang" data-v="' + l[0] + '" class="' + (BIDS.lang === l[0] ? "on" : "") + '" aria-pressed="' + (BIDS.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div></div>" + body +
+      '<p class="bidp-foot">' + (r && !BIDS.err ? bt("Only Blue Sierra sees what you send.") + " " : "") + "Powered by Plasco</p></main>";
+  }
+  function bidSentHtml(r) {
+    var m = r.mine, row = function (l, v) { return v ? "<dt>" + bt(l) + "</dt><dd>" + v + "</dd>" : ""; };
+    return "<h2>" + bt("Blue Sierra has your bid.") + '</h2><div class="bidp-box" style="margin-top:0"><b class="t" style="margin-bottom:10px">' + bt("This is what you sent") + '</b><dl class="bidp-sent">' + row("Company name", esc(m.company)) + row("Total price (USD)", "<b>" + money(m.amount) + "</b>") + row("What it includes", esc(m.includes)) + row("What it doesn't include", esc(m.excludes)) +
+      row("Lead time or days of work", esc(m.lead_time)) + row("Price good until", m.valid_until ? esc(bidDay(m.valid_until)) : "") + row("Contact name", esc(m.contact)) + row("Phone", esc(m.phone)) + row("Email", esc(m.email)) + row("Notes", esc(m.note)) + row("Files", m.files.map(esc).join("<br>")) + "</dl></div>" +
+      (r.open ? '<p class="muted">' + bt("You can change it from this same link while we review bids.") + '</p><button class="btn ghost" data-a="bidEdit">' + bt("Change my bid") + "</button>" : '<p class="muted">' + bt("Blue Sierra isn't taking more bids for this package.") + "</p>");
+  }
+  function bidFormHtml(r) {
+    var v = BIDS.v, val = function (n) { return esc(v[n] || ""); }, m = r.mine;
+    var had = m ? m.files.map(function (f, i) { return BIDS.keep && BIDS.keep.indexOf(i) < 0 ? "" : '<div class="bidp-f"><span>' + esc(f) + '</span><button type="button" class="link" data-a="bidDrop" data-old="1" data-i="' + i + '">' + bt("Remove") + "</button></div>"; }).join("") : "";
+    var inp = function (n, label, extra, req) { return '<label class="f"><span>' + bt(label) + (req ? " (" + bt("required") + ")" : "") + '</span><input name="' + n + '" value="' + val(n) + '" ' + extra + (req ? " required" : "") + "></label>"; };
+    return "<h2>" + bt("Your bid") + '</h2><form class="form" data-form="bidSend" novalidate>' + (BIDS.formErr ? '<div class="bidp-err" role="alert">' + esc(bt(BIDS.formErr)) + "</div>" : "") +
+      inp("company", "Company name", 'type="text" maxlength="120" autocomplete="organization"', 1) + inp("amount", "Total price (USD)", 'type="text" inputmode="decimal" maxlength="20" placeholder="$0.00"', 1) +
+      '<label class="f">' + bt("What it includes") + '<textarea name="includes" rows="3" maxlength="600">' + val("includes") + '</textarea></label><label class="f">' + bt("What it doesn't include") + '<textarea name="excludes" rows="3" maxlength="600">' + val("excludes") + "</textarea></label>" +
+      inp("lead_time", "Lead time or days of work", 'type="text" maxlength="80" placeholder="' + bt("e.g. 3 weeks to deliver, 5 days on site") + '"') + inp("valid_until", "Price good until", 'type="date"') +
+      '<div class="row2">' + inp("contact", "Contact name", 'type="text" maxlength="120" autocomplete="name"') + inp("phone", "Phone", 'type="tel" maxlength="40" autocomplete="tel"') + "</div>" + inp("email", "Email", 'type="email" maxlength="200" autocomplete="email"') +
+      '<label class="f">' + bt("Notes") + '<textarea name="note" rows="3" maxlength="600">' + val("note") + "</textarea></label>" +
+      '<label class="f">' + bt("Attach your quote or photos") + '<input type="file" data-bid-files multiple accept="application/pdf,image/*"><span class="muted small">' + bt("PDF or photos, up to 6 files.") + "</span></label>" +
+      had + BIDS.files.map(function (f, i) { return '<div class="bidp-f"><span>' + esc(f.name) + '</span><button type="button" class="link" data-a="bidDrop" data-i="' + i + '">' + bt("Remove") + "</button></div>"; }).join("") +
+      '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+      '<button class="btn wide" type="submit">' + bt(m ? "Send the new version" : "Send my bid") + "</button>" + (m ? '<button type="button" class="btn ghost wide" data-a="bidBack">' + bt("Cancel") + "</button>" : "") + "</form>";
+  }
+  function bidBlob(res) { var bin = atob(String(res.data).split(",")[1] || ""), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u8], { type: res.mime })); }
+  function saveUrl(url, name) { var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  root.addEventListener("input", function (e) { var f = BID.on && e.target.closest && e.target.closest('[data-form="bidSend"]'); if (!f || !e.target.name || e.target.name === "website") return; BIDS.v[e.target.name] = e.target.value; bidKeep(); });
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t.matches || !t.matches("[data-bid-files]")) return; e.stopImmediatePropagation();
+    Promise.all([].slice.call(t.files || []).map(readFile)).then(function (l) { var had = BIDS.r.mine ? (BIDS.keep || BIDS.r.mine.files).length : 0; if (had + BIDS.files.length + l.length > 6) throw new Error("Up to 6 files."); BIDS.files = BIDS.files.concat(l); BIDS.formErr = ""; keepScroll(render); }).catch(function (er) { toast(bt(er.message)); t.value = ""; });
+  }, true);
+  root.addEventListener("click", function (e) {
+    var b = BID.on && e.target.closest && e.target.closest("[data-a]"); if (!b || !/^bid[A-Z]/.test(b.dataset.a)) return; var a = b.dataset.a; e.preventDefault(); e.stopImmediatePropagation();
+    if (a === "bidLang") { BIDS.lang = b.dataset.v; try { localStorage.setItem("bsp-bid-lang", BIDS.lang); } catch (er) {} return keepScroll(render); }
+    if (a === "bidRetry") { BIDS.err = ""; return render(); }
+    if (a === "bidEdit") { var m = BIDS.r.mine; BIDS.v = { company: m.company, amount: String(m.amount), includes: m.includes, excludes: m.excludes, lead_time: m.lead_time, valid_until: m.valid_until, contact: m.contact, phone: m.phone, email: m.email, note: m.note }; BIDS.keep = m.files.map(function (_, i) { return i; }); BIDS.files = []; BIDS.edit = 1; BIDS.formErr = ""; return keepScroll(render); }
+    if (a === "bidBack") { BIDS.edit = 0; BIDS.files = []; return keepScroll(render); }
+    if (a === "bidDrop") { var i = Number(b.dataset.i); if (b.dataset.old) BIDS.keep = BIDS.keep.filter(function (x) { return x !== i; }); else BIDS.files.splice(i, 1); return keepScroll(render); }
+    if (a === "bidPdf") { b.disabled = true; b.textContent = bt("Downloading…"); call("bidPdf", { t: BID.t }).then(function (res) { BIDS.pdfUrl = bidBlob(res); keepScroll(render); saveUrl(BIDS.pdfUrl, res.name); }).catch(function (er) { toast(bt(er.message)); if (er.message === PB_GONE) BIDS.err = PB_GONE; keepScroll(render); }); }
+  }, true);
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || f.dataset.form !== "bidSend") return; e.preventDefault(); e.stopImmediatePropagation(); if (BIDS.sending) return;
+    var fd = new FormData(f), g = function (k) { return String(fd.get(k) || "").trim(); }, bid = {}, btn = f.querySelector("[type=submit]");
+    ["company", "amount", "includes", "excludes", "lead_time", "valid_until", "contact", "phone", "email", "note"].forEach(function (k) { bid[k] = g(k); BIDS.v[k] = bid[k]; });
+    var fail = function (msg) { BIDS.formErr = msg; if (msg === PB_GONE) BIDS.err = msg; render(); var x = root.querySelector(".bidp-err"); if (x) x.scrollIntoView({ block: "center" }); };
+    if (!bid.company) return fail("Write your company name."); if (!(Number(bid.amount.replace(/[$,\s]/g, "")) > 0)) return fail("Write your price in dollars.");
+    BIDS.sending = 1; btn.disabled = true; btn.textContent = bt("Sending…");
+    call("bidSubmit", { t: BID.t, bid: bid, files: BIDS.files, keep: BIDS.r.mine ? BIDS.keep : undefined, website: g("website") }).then(function (res) {
+      BIDS.sending = 0; if (res.bid) BIDS.r = res.bid; BIDS.files = []; BIDS.keep = null; BIDS.edit = 0; BIDS.formErr = ""; BIDS.v = {}; try { localStorage.removeItem("bsp-bid-" + BID.t.slice(0, 8)); } catch (er) {} render(); var h = root.querySelector(".bidp h2"); if (h) h.scrollIntoView({ block: "start" });
+    }).catch(function (er) { BIDS.sending = 0; fail(er.message); });
+  }, true);
+
   var _renderGrow = render;
   render = function () {
+    if (BID.on) return bidRender();
     if ((GROW.sub || (GROW.join && !S.me)) && growPage()) return;
     var r = _renderGrow.apply(this, arguments);
     if (GROW.join && S.me && !S.growJoinShown) { S.growJoinShown = 1; S.modal = { type: "lsxGrowJoin" }; keepScroll(_renderGrow); }
@@ -10889,9 +11002,9 @@
       "#bs-portal .pb-green{color:var(--ok,#2f6b4a)}#bs-portal .pb-amber{color:var(--warn,#9A7442)}#bs-portal .pb-red{color:var(--bad,#9a3b2e)}" +
       "#bs-portal table.pb-t{width:100%;border-collapse:collapse;font-size:13.5px}#bs-portal .pb-t th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-weight:500}#bs-portal .pb-t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}" +
       "#bs-portal .pb-t td.n,#bs-portal .pb-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#bs-portal .pb-t tr.pb-r{cursor:pointer}#bs-portal .pb-t tr.pb-r:hover td{background:var(--surf-h,rgba(0,0,0,.03))}#bs-portal .pb-t tr.pb-d>td{background:var(--surf-h,rgba(0,0,0,.025));padding:14px}" +
-      "#bs-portal .pb-t small{display:block;color:var(--muted);font-weight:400}#bs-portal .pb-t .wp-m{display:none}#bs-portal .pb-t td.wp{font-size:13px;color:var(--muted)}#bs-portal .pb-sec{margin:14px 0 0}#bs-portal .pb-sec>b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:6px}" +
+      "#bs-portal .pb-t small{display:block;color:var(--muted);font-weight:400}#bs-portal .pb-t .wp-m{display:none}#bs-portal .pb-t td.wp{font-size:13px;color:var(--muted)}#bs-portal .prs-ul{margin:4px 0 0;padding-left:18px;list-style:disc}#bs-portal .prs-ul li{margin:0 0 6px;line-height:1.4}#bs-portal .prs-more{margin-top:8px}#bs-portal .prs-more summary{cursor:pointer;min-height:32px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}#bs-portal .prs-more .t{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:8px}#bs-portal .prs-more p{margin:2px 0;white-space:pre-wrap}#bs-portal .pb-sec{margin:14px 0 0}#bs-portal .pb-sec>b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:6px}" +
       "#bs-portal .pb-chip{display:inline-block;padding:2px 8px;margin:0 6px 6px 0;border:1px solid var(--line);font-size:12.5px;border-radius:999px}#bs-portal .pb-bid{border:1px solid var(--line);padding:10px 12px;margin:0 0 8px;font-size:13.5px}#bs-portal .pb-bid .r{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}" +
-      "#bs-portal .pb-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#bs-portal .pb-cm{margin:0 0 6px;padding:8px 10px;border-left:3px solid var(--gold,#3D6A85);background:var(--gold-soft,rgba(61,106,133,.08));font-size:13px}#bs-portal .pb-mic{display:flex;gap:8px;align-items:center;margin:0 0 6px}" +
+      "#bs-portal .pb-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#bs-portal .pb-cm{margin:0 0 6px;padding:8px 10px;border-left:3px solid var(--gold,#3D6A85);background:var(--gold-soft,rgba(61,106,133,.08));font-size:13px}#bs-portal .prs-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}#bs-portal .prs-row:last-child{border-bottom:0}#bs-portal .pb-mic{display:flex;gap:8px;align-items:center;margin:0 0 6px}" +
       "#bs-portal .pb-mic .btn.rec{background:var(--bad,#9a3b2e);color:#fff}#bs-portal .pb-voice{padding:12px;margin:0 0 12px;border:1px dashed var(--line)}#bs-portal .pb-voice textarea{width:100%;min-height:54px}" +
       "@media (max-width:760px){#bs-portal .pb-tot{grid-template-columns:repeat(2,minmax(0,1fr))}#bs-portal table.pb-t thead{display:none}#bs-portal table.pb-t,#bs-portal .pb-t tbody,#bs-portal .pb-t tr,#bs-portal .pb-t td{display:block;width:100%}#bs-portal .pb-t tr.pb-r{border:1px solid var(--line);margin:0 0 8px;padding:6px 4px}#bs-portal .pb-t tr.pb-d{border:1px solid var(--line);border-top:0;margin:-8px 0 8px}" +
       "#bs-portal .pb-t td.e,#bs-portal .pb-t td.wp{display:none}#bs-portal .pb-t .wp-m{display:block}#bs-portal .pb-t td{border:0;padding:3px 8px;display:flex;justify-content:space-between;gap:10px;text-align:right}#bs-portal .pb-t td:before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left;flex:none}#bs-portal .pb-t td.pk{display:block;text-align:left;font-weight:500}#bs-portal .pb-t td.pk:before{content:none}#bs-portal .pb-t tr.pb-d>td{display:block;text-align:left}#bs-portal .pb-t tr.pb-d>td:before{content:none}}";
@@ -11054,10 +11167,12 @@
 
   /* ---------- 3) Pre-bidding (team-only projects) ---------- */
   var PB_ST = ["Not sent", "Requested", "Received", "Ready for Dave", "Approved by Dave", "Selected"];
+  function pbStale(c) { return (S.ver || 0) > (c.ver || 0) || Date.now() - (c.at || 0) > 60000; }
   async function pbLoad(pid, force) {
-    S.pb = S.pb || {}; var c = S.pb[pid]; if (c && (c.busy || (c.data && !force))) return; S.pb[pid] = Object.assign({}, c, { busy: 1 });
-    try { var r = await call("prebidLoad", { projectId: pid }); S.pb[pid] = { data: r.prebid }; } catch (e) { S.pb[pid] = { err: e.message }; }
-    if (S.pid === pid) keepScroll(render);
+    S.pb = S.pb || {}; var c = S.pb[pid]; if (c && (c.busy && !force || (c.data && !force && !pbStale(c)))) return; S.pb[pid] = Object.assign({}, c, { busy: 1 });
+    try { var r = await call("prebidLoad", { projectId: pid }); S.pb[pid] = { data: r.prebid, ver: S.ver || 0, at: Date.now() }; } catch (e) { S.pb[pid] = c && c.data ? Object.assign({}, c, { busy: 0, at: Date.now(), ver: S.ver || 0 }) : { err: e.message }; }
+    var typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#bs-portal form") && !force;   // never redraw under someone who is writing
+    if (S.pid === pid && !typing) keepScroll(render);
   }
   function pbBids(d, pk) { return d.bids.filter(function (b) { return b.package_id === pk.id; }); }
   function pbLow(d, pk) { var l = pbBids(d, pk).map(function (b) { return b.amount; }); return l.length ? Math.min.apply(null, l) : null; }
@@ -11074,6 +11189,7 @@
     xCss(); var c = (S.pb || {})[S.pid];
     if (!c || (c.busy && !c.data)) { pbLoad(S.pid); return pbBanner() + '<div class="empty">Loading the packages…</div>'; }
     if (c.err) return pbBanner() + '<div class="empty">' + esc(c.err) + "</div>";
+    if (!c.busy && pbStale(c)) setTimeout(function () { pbLoad(S.pid); }, 0);
     var d = c.data, T = pbTotals(d), open = S.pbOpen || {};
     var tiles = '<div class="pb-tot"><div class="card"><small>Packages</small><b>' + T.n + "</b><small>to price</small></div>" +
       '<div class="card"><small>Coverage</small><b>' + T.with1 + " of " + T.n + '</b><small>have a bid · ' + T.with2 + " with 2 or more</small></div>" +
@@ -11091,31 +11207,103 @@
       return '<div class="pb-bid"><div class="r"><span><b>RFI ' + r.num + "</b> · " + esc(r.title) + '</span><select data-prb-rfi="' + esc(r.id) + '" aria-label="RFI ' + r.num + ' status">' + ["open", "sent", "answered"].map(function (s) { return "<option" + (s === r.status ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
         '<div class="muted small">' + d.packages.filter(function (pk) { return pk.rfis.indexOf(String(r.num)) > -1; }).map(function (pk) { return esc(pk.code); }).join(", ") + "</div></div>";
     }).join("");
-    return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><button class="btn" data-a="prbAdd">Add bid</button></div>' + tiles +
+    return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><span class="pb-acts" style="margin:0">' + (d.can_load ? '<button class="btn ghost" data-a="prsLoad">Load packages for subs</button>' : "") + '<button class="btn" data-a="prbAdd">Add bid</button></span></div>' + tiles + pbDrawings() +
       '<div class="card tbl" data-lenis-prevent style="padding:6px 6px 2px"><table class="pb-t"><thead><tr><th>Package</th><th>Who prices</th><th class="n">Bids</th><th class="n">Lowest</th><th>Selected</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      '<div class="section-title"><div><h2>Questions for the architect (RFIs)</h2><span class="muted small">' + d.rfis.length + ' questions. Marking one as sent only records it. Nothing is emailed from here.</span></div></div>' + rfis +
-      '<div class="section-title"><div><h2>Drawing set</h2><span class="muted small">The full PDF set stays in Jesús\'s files and is not uploaded here. Each package lists the sheets to send.</span></div></div><div class="card" style="padding:14px"><button class="btn ghost sm" type="button" disabled>Attach drawing set (not uploaded yet)</button></div>';
+      '<div class="section-title"><div><h2>Questions for the architect (RFIs)</h2><span class="muted small">' + d.rfis.length + ' questions. Marking one as sent only records it. Nothing is emailed from here.</span></div></div>' + rfis;
   }
   function pbDetail(d, pk) {
     var bids = pbBids(d, pk), cms = d.comments.filter(function (x) { return x.package_id === pk.id; }), rf = d.rfis.filter(function (r) { return pk.rfis.indexOf(String(r.num)) > -1; });
     var sheets = String(pk.plan_refs || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     var nextBtn = pk.status === "Not sent" ? '<button class="btn ghost sm" data-a="prbStatus" data-id="' + esc(pk.id) + '" data-to="Requested">Mark as requested</button>' : pk.status === "Requested" ? '<button class="btn ghost sm" data-a="prbStatus" data-id="' + esc(pk.id) + '" data-to="Not sent">Back to not sent</button>' :
       pk.status === "Received" ? '<button class="btn sm" data-a="prbStatus" data-id="' + esc(pk.id) + '" data-to="Ready for Dave">Ready for Dave</button>' : "";
-    var h = '<div class="pb-sec" style="margin-top:0"><b>Scope to send</b><div>' + esc(pk.scope) + "</div></div>" +
+    var h = pbSendHtml(d, pk), own = '<div class="pb-sec"><b>Our scope (team only)</b><div>' + esc(pk.scope) + "</div></div>" +
       '<div class="pb-sec"><b>Plan sheets for this package</b>' + (sheets.length ? sheets.map(function (s) { return '<span class="pb-chip">' + esc(s) + "</span>"; }).join("") : '<span class="muted">None listed</span>') +
-      '<div class="pb-acts"><button class="btn ghost sm" type="button" data-a="prbCopy" data-id="' + esc(pk.id) + '">Copy sheet list</button><button class="btn ghost sm" type="button" disabled>Attach drawing set</button></div></div>' +
-      (rf.length ? '<div class="pb-sec"><b>Questions for the architect that affect it</b>' + rf.map(function (r) { return '<div class="small">RFI ' + r.num + " · " + esc(r.title) + ' <span class="pill ' + (r.status === "answered" ? "ok" : "") + '">' + esc(r.status) + "</span></div>"; }).join("") + "</div>" : "") +
-      '<div class="pb-sec"><b>Bids (' + bids.length + ")</b>" + (bids.length ? bids.slice().sort(function (a, c) { return a.amount - c.amount; }).map(function (b) {
+      '<div class="pb-acts"><button class="btn ghost sm" type="button" data-a="prbCopy" data-id="' + esc(pk.id) + '">Copy sheet list</button></div></div>' +
+      (rf.length ? '<div class="pb-sec"><b>Questions for the architect that affect it</b>' + rf.map(function (r) { return '<div class="small">RFI ' + r.num + " · " + esc(r.title) + ' <span class="pill ' + (r.status === "answered" ? "ok" : "") + '">' + esc(r.status) + "</span></div>"; }).join("") + "</div>" : "");
+    h += '<div class="pb-sec"><b>Bids (' + bids.length + ")</b>" + (bids.length ? bids.slice().sort(function (a, c) { return a.amount - c.amount; }).map(function (b) {
         var win = pk.selected_bid === b.id;
         return '<div class="pb-bid"><div class="r"><span><b>' + esc(b.company) + "</b> · " + money(b.amount) + (win ? ' <span class="pill ok">Selected</span>' : "") + '</span><span class="muted small">' + esc(day(b.date)) + (b.by ? " · " + esc(b.by) : "") + "</span></div>" +
-          (b.includes ? '<div class="small"><span class="muted">Includes:</span> ' + esc(b.includes) + "</div>" : "") + (b.excludes ? '<div class="small"><span class="muted">Excludes:</span> ' + esc(b.excludes) + "</div>" : "") + (b.note ? '<div class="small muted">' + esc(b.note) + "</div>" : "") +
-          ((b.files || []).length ? '<div class="small">' + b.files.map(function (f) { return '<a class="link" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + esc(f.name || "Attachment") + "</a>"; }).join(" · ") + "</div>" : "") +
+          (b.includes ? '<div class="small"><span class="muted">Includes:</span> ' + esc(b.includes) + "</div>" : "") + (b.excludes ? '<div class="small"><span class="muted">Excludes:</span> ' + esc(b.excludes) + "</div>" : "") + (b.note ? '<div class="small muted">' + esc(b.note) + "</div>" : "") + pbBidExtra(b) +
+          ((b.files || []).length ? '<div class="small">' + b.files.map(pbFileLink).join(" · ") + "</div>" : "") +
           '<div class="pb-acts">' + (win ? '<button class="btn ghost sm" data-a="prbSelect" data-id="' + esc(pk.id) + '" data-bid="">Unselect</button>' : '<button class="btn ghost sm" data-a="prbSelect" data-id="' + esc(pk.id) + '" data-bid="' + esc(b.id) + '">Select this bid</button>') + '<button class="btn ghost sm" data-a="prbBidDel" data-id="' + esc(b.id) + '">Remove</button></div></div>';
       }).join("") : '<div class="muted small">No bids yet.</div>') + '<div class="pb-acts"><button class="btn sm" data-a="prbAdd" data-pk="' + esc(pk.id) + '">Add bid</button>' + nextBtn + "</div></div>";
-    h += '<div class="pb-sec"><b>Dave\'s review</b>' + (cms.length ? cms.map(function (c) { return '<div class="pb-cm"><b>' + esc(c.by) + "</b> " + (c.kind === "approve" ? "approved this package" : "commented") + " · " + esc(day(String(c.at).slice(0, 10))) + (c.text ? "<br>" + esc(c.text) : "") + "</div>"; }).join("") : '<div class="muted small">No review yet.</div>');
+    h += own + '<div class="pb-sec"><b>Dave\'s review</b>' + (cms.length ? cms.map(function (c) { return '<div class="pb-cm"><b>' + esc(c.by) + "</b> " + (c.kind === "approve" ? "approved this package" : "commented") + " · " + esc(day(String(c.at).slice(0, 10))) + (c.text ? "<br>" + esc(c.text) : "") + "</div>"; }).join("") : '<div class="muted small">No review yet.</div>');
     if (d.can_review) h += '<form class="form" data-form="prbReview" data-id="' + esc(pk.id) + '" style="margin-top:8px"><label class="f">Comment for Juan<textarea name="text" rows="2" maxlength="600" placeholder="e.g. Ask for the galvanizing spec"></textarea></label><div class="pb-acts"><button class="btn ghost sm" type="submit" data-dec="comment">Comment</button>' + (pk.status === "Ready for Dave" || pk.status === "Approved by Dave" ? '<button class="btn sm" type="submit" data-dec="approve">Approve</button>' : "") + "</div></form>";
     return h + "</div>";
   }
+  /* ---- what we send to subs: the package PDF, one link per sub, and who answered (23-dic) ---- */
+  var PRS_ST = { created: ["", "Link created"], opened: ["", "Opened"], received: ["ok", "Bid received"], closed: ["", "Closed"] };
+  function pbDrawings() {
+    var sets = planSets();
+    return '<div class="section-title"><div><h2>Drawings and takeoff</h2><span class="muted small">The full set and our takeoff. Only the team sees them.</span></div>' + (staff() ? '<button class="btn ghost sm" data-a="modal" data-m="planUp">Upload a PDF</button>' : "") + "</div>" +
+      (sets.length ? '<div class="card" style="padding:4px 14px;margin:0 0 14px">' + sets.map(function (s) { var l = s.latest; return '<div class="prs-row"><span><b>' + esc(s.set) + "</b> · " + esc(l.rev) + '<small class="muted"> · ' + esc(day(l.date)) + '</small></span><span class="pb-acts" style="margin:0"><button class="btn ghost sm" data-a="tab" data-t="plans">See sheets</button>' + (l.pdf ? '<a class="btn ghost sm" href="' + esc(l.pdf) + '" target="_blank" rel="noopener noreferrer">Download PDF</a>' : "") + "</span></div>"; }).join("") + "</div>"
+        : '<div class="empty" style="margin:0 0 14px">The drawings and the takeoff aren\'t uploaded yet.</div>');
+  }
+  function pbSendHtml(d, pk) {
+    var s = pk.sub || {}, taking = !pk.selected_bid && pk.status !== "Selected", links = (d.links || []).filter(function (l) { return l.package_id === pk.id; });
+    var h = '<div class="pb-sec" style="margin-top:0"><b>Send to subs</b>' + (s.scope ? prsLines(s.scope) + (s.items ? '<details class="prs-more"><summary>What else subs read</summary>' + prsBlocks(s.items) + "</details>" : "") : '<div class="muted small">The scope for subs isn\'t loaded yet' + (d.can_load ? "." : ". The office adds it.") + "</div>") +
+      '<div class="pb-acts">' + (s.pdf ? '<button class="btn ghost sm" data-a="prsFile" data-id="' + esc(s.pdf.id) + '">Download package PDF</button>' : "") + (s.scope && taking ? '<button class="btn sm" data-a="prsNew" data-id="' + esc(pk.id) + '">Create link</button>' : "") + (d.can_load ? '<button class="btn ghost sm" data-a="prsPack" data-id="' + esc(pk.id) + '">' + (s.scope || s.pdf ? "Edit what subs get" : "Add what subs get") + "</button>" : "") + "</div>" +
+      (s.scope && !s.pdf ? '<div class="muted small" style="margin-top:6px">No PDF yet. The sub would only see the text above.</div>' : "") + "</div>";
+    return h + '<div class="pb-sec"><b>Who we asked (' + links.length + ")</b>" + (links.length ? links.slice().reverse().map(function (l) {
+      var st = PRS_ST[l.state] || ["", l.state];
+      return '<div class="pb-bid"><div class="r"><span><b>' + esc(l.company || l.label || "No name") + '</b> <span class="pill ' + st[0] + '">' + st[1] + '</span></span><span class="muted small">' + esc(l.created_by) + " · " + esc(day(String(l.created_at).slice(0, 10))) + "</span></div>" +
+        '<div class="muted small">' + [l.company && l.label && l.company !== l.label ? "Link for " + esc(l.label) : "", l.due ? "Due " + esc(day(l.due)) : "", l.opened_at ? "Opened " + esc(day(l.opened_at.slice(0, 10))) : "Not opened yet", l.state === "closed" ? "Closed by " + esc(l.closed_by) : ""].filter(Boolean).join(" · ") + "</div>" +
+        (l.url ? '<div class="pb-acts"><button class="btn ghost sm" data-a="copyText" data-v="' + esc(l.url) + '">Copy link</button>' + prsShareBtn(l, "btn ghost sm") + '<button class="btn ghost sm" data-a="prsClose" data-id="' + esc(l.id) + '">Close link</button></div>' : "") + "</div>";
+    }).join("") : '<div class="muted small">Nobody yet. Create one link for each sub, so you know who opened it and who answered.</div>') + "</div>";
+  }
+  function pbBidExtra(b) {
+    var who = [esc(b.contact || ""), b.phone ? '<a class="link" href="tel:' + esc(String(b.phone).replace(/[^\d+]/g, "")) + '">' + esc(b.phone) + "</a>" : "", b.email ? '<a class="link" href="mailto:' + esc(b.email) + '">' + esc(b.email) + "</a>" : ""].filter(Boolean).join(" · "), old = (b.before || [])[0];
+    return (old ? '<div class="small"><span class="pill gold">Revised</span> ' + (old.amount !== b.amount ? "It was " + money(old.amount) : "Same price, details changed") + " on " + esc(day(String(old.at).slice(0, 10))) + "</div>" : "") + (b.lead_time ? '<div class="small"><span class="muted">Lead time:</span> ' + esc(b.lead_time) + "</div>" : "") + (b.valid_until ? '<div class="small"><span class="muted">Good until:</span> ' + esc(day(b.valid_until)) + "</div>" : "") + (who ? '<div class="small">' + who + "</div>" : "");
+  }
+  /* Share: the phone app's sheet if it has one, else the browser's; without either, only Copy link. */
+  function prsNative() { return window.PlascoNative && typeof window.PlascoNative.share === "function"; }
+  function prsShareBtn(l, cls) { return prsNative() || navigator.share ? '<button type="button" class="' + cls + '" data-a="prsShare" data-id="' + esc(l.id) + '">Share</button>' : ""; }
+  async function prsShare(id) {
+    var d = S.pb[S.pid].data, l = d.links.filter(function (x) { return x.id === id; })[0]; if (!l || !l.url) return;
+    var pk = pbPk(l.package_id), t = (pk && pk.sub && pk.sub.title) || (pk && pk.name) || "", w = { title: "Bid request: " + t, text: "Blue Sierra is asking for your price: " + t + ". Open the link to see the scope and send your bid.", url: l.url };
+    try { if (prsNative()) { var r = await window.PlascoNative.share(w); if (!r || r.ok === false) throw new Error("native"); } else await navigator.share(w); }
+    catch (e) { if (e && e.name === "AbortError") return; toast("Sharing didn't open. Use Copy link."); }
+  }
+  function pbFileLink(f) { return f.private ? '<button class="link" data-a="prsFile" data-id="' + esc(f.id) + '">' + esc(f.name || "Attachment") + "</button>" : '<a class="link" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + esc(f.name || "Attachment") + "</a>"; }
+  function pbPk(id) { return (((S.pb || {})[S.pid] || {}).data || { packages: [] }).packages.filter(function (x) { return x.id === id; })[0]; }
+  function prsModal(m) {
+    var pk = pbPk(m.pk), cancel = '<button type="button" class="btn ghost" data-a="close">Cancel</button>';
+    if (m.type === "lsxPrsLoad") return '<h2>Load the packages for subs</h2><p class="muted">Pick <b>paquetes.json</b> and the PDFs together. Each one goes to the package with its code, for example PB07.</p><form class="form" data-form="prsLoad"><label class="f">Files<input type="file" name="files" multiple required accept="application/pdf,application/json,.json,.pdf"></label><div class="muted small" data-prs-prog></div>' + (m.log ? '<div class="card" style="padding:10px 14px;white-space:pre-wrap;font-size:13.5px">' + esc(m.log) + "</div>" : "") + '<div class="actions">' + (m.log ? '<button type="button" class="btn ghost" data-a="close">Done</button>' : cancel) + '<button class="btn" type="submit">Load</button></div></form>';
+    if (!pk) return "<h2>Package not found</h2>";
+    if (m.type === "lsxPrsNew") {
+      if (m.made) return "<h2>Link ready</h2><p>Send this link to " + (m.made.label ? "<b>" + esc(m.made.label.replace(/\.+$/, "")) + "</b>" : "the sub") + '. The portal doesn\'t send it for you.</p><div class="card" style="padding:10px 12px;word-break:break-all;font-size:13px">' + esc(m.made.url) + '</div><div class="actions"><button class="btn ghost" data-a="close">Done</button>' + prsShareBtn(m.made, "btn ghost") + '<button class="btn" data-a="copyText" data-v="' + esc(m.made.url) + '">Copy link</button></div>';
+      return "<h2>Link for a sub</h2><p class=\"muted\">" + esc(pk.code) + " · " + esc(pk.name) + '. They see only this package. No account needed.</p><form class="form" data-form="prsNew" data-id="' + esc(pk.id) + '"><label class="f">Sub or company (optional)<input type="text" name="label" maxlength="120" autocomplete="off"><span class="muted small">The sub sees this name already filled in.</span></label><label class="f">Bid due (optional)<input type="date" name="due" min="' + esc(today()) + '"></label><div class="actions">' + cancel + '<button class="btn" type="submit">Create link</button></div></form>';
+    }
+    var s = pk.sub || {};
+    return "<h2>What subs get</h2><p class=\"muted\">" + esc(pk.code) + '. Subs read this exactly as written. No budgets or internal notes.</p><form class="form" data-form="prsPack" data-id="' + esc(pk.id) + '"><label class="f">Title<input type="text" name="title" maxlength="160" value="' + esc(s.title || pk.name) + '"></label><label class="f">Scope<textarea name="scope" rows="5" maxlength="3000" required>' + esc(s.scope || "") + '</textarea></label><label class="f">What they price (one per line)<textarea name="items" rows="4" maxlength="3000">' + esc(s.items || "") + "</textarea></label>" +
+      '<label class="f">Package PDF' + (s.pdf ? ' <span class="muted small">Now: ' + esc(s.pdf.name) + "</span>" : "") + '<input type="file" name="file" accept="application/pdf"></label><div class="actions">' + cancel + '<button class="btn" type="submit">Save</button></div></form>';
+  }
+  function prsRead(file, max) { return new Promise(function (ok, no) { if (file.size > max * 1048576) return no(new Error(file.name + " is over " + max + " MB.")); var fr = new FileReader(); fr.onload = function () { ok({ name: file.name, mime: "application/pdf", data: fr.result }); }; fr.onerror = function () { no(new Error("Couldn't read " + file.name + ".")); }; fr.readAsDataURL(file); }); }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a]"); if (!b || !/^prs[A-Z]/.test(b.dataset.a)) return; var a = b.dataset.a; e.preventDefault(); e.stopImmediatePropagation();
+    if (a === "prsNew" || a === "prsPack" || a === "prsLoad") { S.modal = { type: "lsxP" + a.slice(1), pk: b.dataset.id }; return keepScroll(render); }
+    if (a === "prsClose") { if (!window.confirm("Close this link? The sub won't be able to open it or send a price.")) return; return pbDo(b, "prebidLinkClose", { linkId: b.dataset.id }, "Link closed"); }
+    if (a === "prsShare") return prsShare(b.dataset.id);
+    if (a === "prsFile") return run(b, async function () { var r = await call("prebidFile", { projectId: S.pid, fileId: b.dataset.id }), url = bidBlob(r); saveUrl(url, r.name);
+      if (!document.body.contains(b)) return; var l = document.createElement("a"); l.className = b.className; l.href = url; l.target = "_blank"; l.download = r.name; l.textContent = "Open " + r.name; b.replaceWith(l); });
+  }, true);
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || !/^prs(New|Pack|Load)$/.test(f.dataset.form || "")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var fd = new FormData(f), g = function (k) { return String(fd.get(k) || "").trim(); }, btn = f.querySelector("[type=submit]"), pid = S.pid;
+    if (f.dataset.form === "prsNew") return run(btn, async function () { var r = await call("prebidLinkCreate", { projectId: pid, packageId: f.dataset.id, label: g("label"), due: g("due") }); S.modal = { type: "lsxPrsNew", pk: f.dataset.id, made: r.link }; await pbLoad(pid, true); keepScroll(render); });
+    if (f.dataset.form === "prsPack") return run(btn, async function () { var file = f.querySelector("[name=file]").files[0], up = file ? await prsRead(file, 20) : null; await call("prebidSubPack", { projectId: pid, packageId: f.dataset.id, title: g("title"), scope: g("scope"), items: g("items"), file: up }); S.modal = null; await pbLoad(pid, true); toast("Saved"); });
+    run(btn, async function () {
+      var files = [].slice.call(f.querySelector("[name=files]").files), js = files.filter(function (x) { return /\.json$/i.test(x.name); })[0], list = [], log = [], prog = f.querySelector("[data-prs-prog]"), pks = S.pb[pid].data.packages;
+      if (js) { try { var j = JSON.parse(await js.text()); list = Array.isArray(j) ? j : j.packages || j.paquetes || []; } catch (er) { throw new Error(js.name + " isn't valid."); } }
+      var pdfs = files.filter(function (x) { return /\.pdf$/i.test(x.name); }), done = 0;
+      for (var i = 0; i < pks.length; i++) {
+        var pk = pks[i], it = list.filter(function (x) { return x.code === pk.code; })[0], pdf = pdfs.filter(function (x) { return it && it.file ? x.name.normalize("NFC") === String(it.file).split("/").pop().normalize("NFC") : new RegExp("(^|[^A-Z0-9])" + pk.code + "([^0-9]|$)", "i").test(x.name); })[0];
+        if (!it && !pdf) continue; prog.textContent = "Loading " + pk.code + "…";
+        try { await call("prebidSubPack", Object.assign({ projectId: pid, packageId: pk.id, file: pdf ? await prsRead(pdf, 20) : null }, it ? prsFromJson(it) : {})); done++; log.push(pk.code + ": " + [it ? "text" : "", pdf ? "PDF" : "no PDF"].filter(Boolean).join(" and ")); } catch (er) { log.push(pk.code + ": " + er.message); }
+      }
+      if (!done && !log.length) throw new Error("None of those files match a package code."); await pbLoad(pid, true); S.modal = { type: "lsxPrsLoad", log: done + " of " + pks.length + " packages loaded\n" + log.join("\n") }; keepScroll(render);
+    });
+  }, true);
   function pbDo(btn, action, body, msg) {
     return run(btn, async function () { await call(action, Object.assign({ projectId: S.pid }, body)); await pbLoad(S.pid, true); if (msg) toast(msg); });
   }
@@ -11198,7 +11386,7 @@
       '<div class="row2"><label class="f">Date received<input type="date" name="date" value="' + esc(today()) + '"></label><label class="f">Valid until (optional)<input type="date" name="valid_until"></label></div>' +
       '<label class="f">What it includes<textarea name="includes" rows="2" maxlength="600"></textarea></label><label class="f">What it excludes<textarea name="excludes" rows="2" maxlength="600"></textarea></label>' +
       '<label class="f">Note<input type="text" name="note" maxlength="600"></label>' +
-      '<label class="f">Attach the bid (PDF or photo)<input type="file" name="file" accept="application/pdf,image/*" capture="environment"></label>' +
+      '<label class="f">Attach the bid (PDF or photo)<input type="file" name="file" accept="application/pdf,image/*"></label>' +
       '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save bid</button></div></form>';
   }
   /* modal types for all three features: «lsx…» types are routed to lsModal */
@@ -11216,6 +11404,7 @@
     }
     if (m.type === "lsxTmTicket") return tmFormHtml(m);
     if (m.type === "lsxPrbBid") return pbBidForm(m);
+    if (/^lsxPrs/.test(m.type)) return prsModal(m);
     return _lsModalX22(m);
   };
   var SK_X = SK_GROUPS.some(function (g) { return g[0] === "Pre-bidding"; }); if (!SK_X) { SK_GROUPS.splice(1, 0, ["Pre-bidding", ["prebid"]]); SK_JUMP["Pre-bidding"] = "money"; }
@@ -11229,5 +11418,5 @@
       '<label class="f">Hourly rates <span class="muted small">(one per line: role | rate)</span><textarea name="rates" rows="3" placeholder="Carpenter | 105&#10;Laborer | 85">' + esc((cl.rates || []).map(function (r) { return r.role + " | " + r.rate; }).join("\n")) + "</textarea></label></div>";
   }
   liveLoop();
-  if (S.token) { render(); route(); } else render();
+  if (S.token && !BID.on) { render(); route(); } else render();
 })();
