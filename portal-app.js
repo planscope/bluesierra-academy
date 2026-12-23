@@ -4122,7 +4122,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261223083318";
+  var BUILD = "20261223084945";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -11207,7 +11207,7 @@
       return '<div class="pb-bid"><div class="r"><span><b>RFI ' + r.num + "</b> · " + esc(r.title) + '</span><select data-prb-rfi="' + esc(r.id) + '" aria-label="RFI ' + r.num + ' status">' + ["open", "sent", "answered"].map(function (s) { return "<option" + (s === r.status ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
         '<div class="muted small">' + d.packages.filter(function (pk) { return pk.rfis.indexOf(String(r.num)) > -1; }).map(function (pk) { return esc(pk.code); }).join(", ") + "</div></div>";
     }).join("");
-    return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><span class="pb-acts" style="margin:0">' + (d.can_load ? '<button class="btn ghost" data-a="prsLoad">Load packages for subs</button>' : "") + '<button class="btn" data-a="prbAdd">Add bid</button></span></div>' + tiles + pbDrawings() +
+    return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><span class="pb-acts" style="margin:0">' + (d.can_load ? '<button class="btn ghost" data-a="prsLoad">Load packages for subs</button>' : "") + '<button class="btn" data-a="prbAdd">Add bid</button></span></div>' + tiles + pbDrawings(d) +
       '<div class="card tbl" data-lenis-prevent style="padding:6px 6px 2px"><table class="pb-t"><thead><tr><th>Package</th><th>Who prices</th><th class="n">Bids</th><th class="n">Lowest</th><th>Selected</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<div class="section-title"><div><h2>Questions for the architect (RFIs)</h2><span class="muted small">' + d.rfis.length + ' questions. Marking one as sent only records it. Nothing is emailed from here.</span></div></div>' + rfis;
   }
@@ -11233,11 +11233,12 @@
   }
   /* ---- what we send to subs: the package PDF, one link per sub, and who answered (23-dic) ---- */
   var PRS_ST = { created: ["", "Link created"], opened: ["", "Opened"], received: ["ok", "Bid received"], closed: ["", "Closed"] };
-  function pbDrawings() {
-    var sets = planSets();
+  function pbDrawings(d) {
+    var sets = planSets(), docs = d.docs || [];                            // docs: private files Claude loads from the backend (23-dic)
     return '<div class="section-title"><div><h2>Drawings and takeoff</h2><span class="muted small">The full set and our takeoff. Only the team sees them.</span></div>' + (staff() ? '<button class="btn ghost sm" data-a="modal" data-m="planUp">Upload a PDF</button>' : "") + "</div>" +
+      (docs.length ? '<div class="card" style="padding:4px 14px;margin:0 0 14px">' + docs.map(function (x) { return '<div class="prs-row" style="flex-wrap:nowrap"><span><b>' + esc(x.title) + "</b>" + (x.rev ? " · " + esc(x.rev) : "") + '<small class="muted"> · ' + esc(day(x.date)) + '</small></span><span class="pb-acts" style="margin:0;flex:none"><button class="btn ghost sm" data-a="prsFile" data-id="' + esc(x.id) + '" aria-label="Download ' + esc(x.title) + '">Download</button></span></div>'; }).join("") + "</div>" : "") +
       (sets.length ? '<div class="card" style="padding:4px 14px;margin:0 0 14px">' + sets.map(function (s) { var l = s.latest; return '<div class="prs-row"><span><b>' + esc(s.set) + "</b> · " + esc(l.rev) + '<small class="muted"> · ' + esc(day(l.date)) + '</small></span><span class="pb-acts" style="margin:0"><button class="btn ghost sm" data-a="tab" data-t="plans">See sheets</button>' + (l.pdf ? '<a class="btn ghost sm" href="' + esc(l.pdf) + '" target="_blank" rel="noopener noreferrer">Download PDF</a>' : "") + "</span></div>"; }).join("") + "</div>"
-        : '<div class="empty" style="margin:0 0 14px">The drawings and the takeoff aren\'t uploaded yet.</div>');
+        : docs.length ? "" : '<div class="empty" style="margin:0 0 14px">The drawings and the takeoff aren\'t uploaded yet.</div>');
   }
   function pbSendHtml(d, pk) {
     var s = pk.sub || {}, taking = !pk.selected_bid && pk.status !== "Selected", links = (d.links || []).filter(function (l) { return l.package_id === pk.id; });
