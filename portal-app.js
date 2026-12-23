@@ -4122,7 +4122,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261223084945";
+  var BUILD = "20261223103846";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -4407,7 +4407,7 @@
     root.querySelectorAll("textarea[data-chat]").forEach(paintMentions);
     var tabOn = root.querySelector("nav.tabs button.on"), strip = tabOn && tabOn.parentNode;   // 17-dic (swarm): keep the tab you're on in view on the phone
     if (strip && strip.scrollWidth > strip.clientWidth + 4 && S.tabSeen !== S.pid + S.tab) { S.tabSeen = S.pid + S.tab; strip.scrollLeft = Math.max(0, tabOn.offsetLeft - (strip.clientWidth - tabOn.offsetWidth) / 2); }
-    mountFloat(); showTyping(); if (root.querySelector("#ls-map")) setTimeout(lsMapInit, 0);
+    mountFloat(); showTyping(); if (root.querySelector("#ls-map")) setTimeout(lsMapInit, 0); if (root.querySelector(".ps-host")) psMount();
     return r;
   };
 
@@ -11165,6 +11165,138 @@
     });
   }, true);
 
+  /* ---------- Juan's price sheet (Jesús, 23-dic-2026): our quantities, their real cost. In Spanish, like the sheet he approved ----------
+     One shared sheet. It saves by itself; what isn't saved yet stays on this device. If two people touch the same line, nobody's number is
+     erased: the second one chooses. Our own costs are never in this page or in what the server sends. */
+  var PS = null;
+  function psCss() { if (document.getElementById("ps-css")) return; var st = document.createElement("style"); st.id = "ps-css"; var P = "#bs-portal .ps-host ";
+    st.textContent = "#bs-portal .ps-seg{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:0 0 16px}#bs-portal .ps-seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:0;cursor:pointer}#bs-portal .ps-seg button+button{border-left:0}#bs-portal .ps-seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}" +
+      "#bs-portal .ps-host{max-width:720px;margin:0 0 34px;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--ink)}" + P + "p{margin:0 0 10px}" + P + ".m{color:var(--muted);font-size:14.5px;font-weight:400}" + P + "h2{margin:0 0 6px}" + P + "h3{font-size:15px;margin:24px 0 8px;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none}" +
+      P + ".ps-top{position:sticky;top:var(--ps-top,0px);z-index:16;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 14px}" + P + ".ps-hd{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}" + P + ".ps-hd b{font-size:20px}" + P + ".ps-now{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}" + P + ".ps-now .nm{min-width:0}" + P + ".ps-now .m{display:block}" + P + ".ps-now b{font-size:17px;line-height:1.25;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}" + P + ".ps-now button{flex:none;min-height:44px;padding:8px 16px;font:inherit;font-weight:600;background:#82DDFF;border:0;border-radius:0;color:#141414;cursor:pointer}" + P + ".ps-bar{position:absolute;left:0;bottom:-2px;height:3px;background:var(--gold);transition:width .2s}" + P + ".ps-st{flex-basis:100%;font-size:13.5px;color:var(--muted)}" + P + ".ps-st.w{color:var(--warn)}" +
+      P + ".r{background:var(--card);border:1px solid var(--line);margin-top:-1px}" + P + ".r>button{display:flex;width:100%;justify-content:space-between;gap:14px;padding:13px 14px;background:none;border:0;border-radius:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px}" + P + ".r strong{display:block;font-weight:600}" + P + ".v{display:block;white-space:nowrap;text-align:right;font-weight:600}" + P + ".v small{display:block;font-weight:400;color:var(--muted);font-size:13px}" + P + ".v.no{color:var(--warn);font-weight:500;font-size:14.5px}" + P + ".v.bad{color:var(--bad)}" +
+      P + ".e{padding:2px 14px 16px}" + P + "label{display:block;font-size:14.5px;color:var(--ink);margin:12px 0 0;font-weight:400;letter-spacing:0;text-transform:none}" + P + "input," + P + "textarea{display:block;width:100%;min-width:0;box-sizing:border-box;margin:4px 0 0;font:inherit;font-size:18px!important;height:auto!important;min-height:48px!important;padding:11px 12px!important;border:1px solid var(--muted)!important;border-radius:0;background:var(--paper);color:var(--ink);-webkit-appearance:none;appearance:none}" + P + "textarea{font-size:16px!important;min-height:52px!important;resize:none;overflow:hidden;background:var(--card)}" + P + "input:focus," + P + "textarea:focus{outline:2px solid var(--gold);outline-offset:0}" +
+      P + ".two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}" + P + ".q{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center}" + P + ".er{color:var(--bad);font-size:14.5px;margin-top:6px}" + P + ".nt{color:var(--muted);font-size:14.5px;margin-top:6px}" + P + ".sum{margin-top:14px;padding:11px 12px;border:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-weight:600}" + P + ".sum small{font-weight:400;font-size:14.5px;color:var(--muted)}" + P + ".sum .tt{text-align:right}" + P + ".sum .tt small{display:block}" +
+      P + ".cl{margin:10px 0 4px;padding:12px;border-left:3px solid var(--warn);background:var(--surf-h,rgba(0,0,0,.05));font-size:15px}" + P + ".cl .btn{margin:10px 8px 0 0;min-height:44px}";
+    document.head.appendChild(st); }
+  /* Read like the server reads them: blank = null (missing), a typed 0 = 0, NaN = not a number. */
+  function psNum(s, isQty) {
+    s = String(s == null ? "" : s).trim().toLowerCase().replace(/[$\s]/g, "").replace(/(usd|dlls|dolares|dólares)$/, ""); if (!s) return null;
+    var k = 1, m = s.match(/^(.*?)(k|mil)$/); if (m) { k = 1000; s = m[1]; }
+    if (!isQty && k === 1 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    if (!/^(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?$/.test(s) || !/\d/.test(s)) return NaN;
+    return Math.round(parseFloat(s.replace(/,/g, "")) * k * 100) / 100;
+  }
+  function psOk(n) { return n !== null && !isNaN(n); }
+  function psTot(x) { var v = [psNum(x.mat), psNum(x.lab), psNum(x.sub)]; if (v.some(function (n) { return n !== null && isNaN(n); })) return NaN; return v.every(function (n) { return n === null; }) ? null : v.reduce(function (a, n) { return a + (n || 0); }, 0); }
+  function psM(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  function psF(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+  function psWhen(at) { var d = new Date(String(at).replace(" ", "T")); if (isNaN(d)) return ""; return d.getDate() + " " + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getMonth()] + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase(); }
+  function psLine(id) { return PS.lines.filter(function (l) { return l.id === id; })[0]; }
+  function psCur(l) { return PS.ed[l.id] ? PS.ed[l.id].x : l.x; }
+  function psQty(l) { var n = psNum(psCur(l).q, 1); return psOk(n) && n > 0 ? n : l.n; }
+  function psKeep() { try { if (Object.keys(PS.ed).length) localStorage.setItem(PS.key, JSON.stringify(PS.ed)); else localStorage.removeItem(PS.key); } catch (e) {} }
+  function psDev() { try { var d = localStorage.getItem("bsp-dev"); if (!d) { d = ridNew().slice(0, 20); localStorage.setItem("bsp-dev", d); } return d; } catch (e) { return PS.dev || (PS.dev = ridNew().slice(0, 20)); } }
+  function psHead() {
+    var n = 0, t = 0; PS.lines.forEach(function (l) { var v = psTot(psCur(l)); if (psOk(v)) { n++; t += v; } });
+    var N = PS.lines.length, ids = Object.keys(PS.ed), cl = ids.filter(function (id) { return PS.ed[id].clash; }), w = 0, st = "Se guarda solo";
+    if (cl.length) { w = 1; st = "Alguien más cambió " + (cl.length === 1 ? "un renglón que tú también cambiaste" : cl.length + " renglones que tú también cambiaste") + ". Escoge cuál se queda."; }
+    else if (PS.err) { w = 1; st = "Sin guardar todavía. Tus números están guardados en este aparato y se vuelve a intentar solo."; }
+    else if (ids.length) st = "Guardando…"; else if (PS.saved) st = "Guardado";
+    var o = PS.open && !w; return "<span>" + (n === N ? "Total" : "Vas en") + " <b>" + psM(t) + '</b></span><span class="m">' + (n === N ? "Todo tiene precio" : "Faltan " + (N - n) + (o ? "" : " de " + N)) + (o && st !== "Se guarda solo" ? ' · <span role="status">' + st + "</span>" : "") + '</span>' + (o ? "" : '<span class="ps-st' + (w ? " w" : "") + '" role="status">' + st + "</span>") + '<i class="ps-bar" style="width:' + (N ? n / N * 100 : 0) + '%"></i>';
+  }
+  function psVal(l) {
+    if (PS.ed[l.id] && PS.ed[l.id].clash) return '<span class="v no">Escoge</span>'; var t = psTot(psCur(l));
+    return psOk(t) ? '<span class="v">' + psM(t) + (l.by && !PS.ed[l.id] ? "<small>" + esc(String(l.by).split(" ")[0]) + "</small>" : "") + "</span>" : '<span class="v no' + (t === null ? "" : " bad") + '">' + (t === null ? "Falta" : "Revisa") + "</span>";
+  }
+  function psSum(l) {
+    var t = psTot(psCur(l)); if (t === null) return "<span>Total del renglón</span><small>Sin precio</small>"; if (isNaN(t)) return '<span class="er" style="margin:0">Escribe solo el número, como 24500</span>';
+    return "<span>Total del renglón</span><span class=\"tt\">" + psM(t) + (l.u === "global" ? "" : "<small>$" + (t / psQty(l)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " por " + esc(l.u1) + "</small>") + "</span>";
+  }
+  function psQn(l) { var n = psNum(psCur(l).q, 1); return n !== null && (isNaN(n) || n <= 0) ? '<div class="er">Escribe la cantidad en número</div>' : psOk(n) && n !== l.n ? '<div class="nt">En los planos medimos ' + psF(l.n) + " " + esc(l.u) + "</div>" : ""; }
+  function psWords(l, x) { var a = []; if (x.q) a.push("Cantidad " + esc(x.q)); if (x.mat) a.push("Material " + esc(x.mat)); if (x.lab) a.push("Labor " + esc(x.lab)); if (x.sub) a.push("Sub " + esc(x.sub)); if (x.note) a.push("«" + esc(x.note) + "»"); return a.join(" · ") || "Lo dejó vacío"; }
+  function psInp(k, label, v) { return "<label>" + label + '<input data-ps-k="' + k + '" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="$" value="' + esc(v || "") + '"></label>'; }
+  function psEdit(l) {
+    var x = psCur(l), e = PS.ed[l.id];
+    return '<div class="e">' + (l.h ? '<p class="m">Hojas ' + esc(l.h) + "</p>" : "") +
+      (e && e.clash ? '<div class="cl"><b>' + esc(l.by) + "</b> cambió este renglón (" + esc(psWhen(l.at)) + "):<br>" + psWords(l, l.x) + '<br><span class="m">Lo tuyo: ' + psWords(l, x) + '</span><br><button type="button" class="btn ghost" data-ps-pick="theirs">Dejar lo de ' + esc(String(l.by).split(" ")[0]) + '</button><button type="button" class="btn ghost" data-ps-pick="mine">Poner lo mío</button></div>' : "") +
+      (l.u === "global" ? "" : '<label for="ps-q">Cantidad</label><div class="q"><input id="ps-q" data-ps-k="q" inputmode="decimal" autocomplete="off" maxlength="20" value="' + esc(x.q || psF(l.n)) + '"><span>' + esc(l.u) + '</span></div><div data-ps-qn>' + psQn(l) + "</div>") +
+      '<div class="two">' + psInp("mat", "Material, total", x.mat) + psInp("lab", "Labor, total", x.lab) + "</div>" + psInp("sub", "Precio de sub, total, si lo hace un sub", x.sub) + '<div class="sum" data-ps-sum aria-live="polite">' + psSum(l) + "</div>" +
+      '<label>Nota: quién te dio el precio o qué cambia<textarea data-ps-k="note" rows="1" maxlength="300">' + esc(x.note || "") + '</textarea></label></div>';
+  }
+  function psRow(l) { var o = PS.open === l.id; return '<div class="r" data-ps-r="' + esc(l.id) + '"><button type="button" data-ps-open aria-expanded="' + o + '"><span><strong>' + esc(l.t) + '</strong><span class="m">' + (l.u === "global" ? "" : '<span data-ps-qty>' + psF(psQty(l)) + "</span> " + esc(l.u) + ". ") + esc(l.d) + "</span>" + (!o && psCur(l).note ? '<span class="m" style="display:block">Nota: ' + esc(psCur(l).note.length > 60 ? psCur(l).note.slice(0, 58) + "…" : psCur(l).note) + "</span>" : "") + "</span><span data-ps-v>" + psVal(l) + "</span></button>" + (o ? psEdit(l) : "") + "</div>"; }
+  function psNq(l) { return l.u === "global" ? "" : psF(psQty(l)) + " " + esc(l.u); }
+  function psGrow() { var t = psQ("textarea[data-ps-k=note]"); if (t) { t.style.height = ""; t.style.setProperty("height", Math.max(52, t.scrollHeight + 2) + "px", "important"); } }
+  function psQ(s) { return PS.el ? PS.el.querySelector(s) : null; }
+  function psR(id) { return psQ('[data-ps-r="' + id + '"]'); }
+  function psDraw() {
+    var g = "", h = '<h2>Hoja de precios</h2><p class="m">Las cantidades ya están. Si mides otra cosa, cámbiala; donde no hay casilla de cantidad, escríbelo en la nota. Ponle a cada renglón lo que de verdad nos cuesta, el total, sin ganancia. Los planos y el takeoff están abajo.</p><div class="ps-top"><div class="ps-hd">' + psHead() + "</div>" + (psLine(PS.open) ? '<div class="ps-now"><span class="nm"><b>' + esc(psLine(PS.open).t) + '</b><span class="m" data-ps-nq>' + psNq(psLine(PS.open)) + '</span></span><button type="button" data-ps-next>Siguiente</button></div>' : "") + "</div>";
+    PS.lines.forEach(function (l) { if (l.g !== g) { g = l.g; h += "<h3>" + esc(g) + "</h3>"; } h += psRow(l); });
+    PS.el.innerHTML = h; PS.shown = PS.open && psLine(PS.open) ? psLine(PS.open).ver : 0; psGrow();
+  }
+  function psPaint(id) { var l = psLine(id), r = psR(id), t = psQ(".ps-hd"); if (t) t.innerHTML = psHead(); var nq = psQ("[data-ps-nq]"); if (nq && psLine(PS.open)) nq.innerHTML = psNq(psLine(PS.open)); if (!l || !r) return; r.querySelector("[data-ps-v]").innerHTML = psVal(l); var a = r.querySelector("[data-ps-sum]"), q = r.querySelector("[data-ps-qn]"), y = r.querySelector("[data-ps-qty]"); if (a) a.innerHTML = psSum(l); if (q) q.innerHTML = psQn(l); if (y) y.textContent = psF(psQty(l)); }
+  function psRedo(id) { var l = psLine(id), r = psR(id); if (!l || !r) return; var d = document.createElement("div"); d.innerHTML = psRow(l); r.replaceWith(d.firstChild); if (PS.open === id) { PS.shown = l.ver; psGrow(); } }
+  function psStick() { var n = root.querySelector("nav.tabs"), c = n && getComputedStyle(n), t = 0; if (c && c.position === "sticky" && c.display !== "none") t = (parseFloat(c.top) || 0) + n.offsetHeight; if (PS && PS.el) PS.el.style.setProperty("--ps-top", Math.max(0, t - 1) + "px"); return t; }
+  function psGo(id, focus) {
+    PS.open = id; psDraw(); var top = psStick(), r = id && psR(id); if (!r) return;
+    window.scrollTo(0, Math.max(0, r.getBoundingClientRect().top + window.scrollY - top - psQ(".ps-top").offsetHeight - 10));
+    if (focus) { var f = r.querySelector("[data-ps-k=mat]"); if (f) f.focus({ preventScroll: true }); }
+  }
+  function psSame(l) { return ["mat", "lab", "sub", "note"].every(function (k) { var i = psR(l.id).querySelector("[data-ps-k=" + k + "]"); return !i || i.value.trim() === (l.x[k] || ""); }) && (!psQ("#ps-q") || (psNum(psQ("#ps-q").value, 1) === l.n ? "" : psQ("#ps-q").value.trim()) === (l.x.q || "")); }
+  /* New answers from the server. The line someone is typing in is never redrawn under them; its old version stays, so the server can tell. */
+  function psMerge(sheet) {
+    if (!PS || !sheet) return; var act = document.activeElement, inOpen = PS.open && act && psR(PS.open) && psR(PS.open).contains(act) && act.matches("input,textarea");
+    var same = PS.lines.length === sheet.length && PS.lines.every(function (l, i) { return l.id === sheet[i].id && l.t === sheet[i].t && l.n === sheet[i].n && l.d === sheet[i].d; }), old = {}; PS.lines.forEach(function (l) { old[l.id] = l; });
+    PS.lines = sheet.map(function (l) { var o = old[l.id]; return o && o.ver > l.ver ? o : l; });                    // an older read that arrives late never takes numbers back
+    if (!same) { if (inOpen) { PS.late = 1; } else psDraw(); return; }
+    PS.lines.forEach(function (l) { if (old[l.id].ver === l.ver && old[l.id].by === l.by) return; var ed = PS.ed[l.id]; if (l.id === PS.open && !(ed && ed.clash)) { if (psSame(l)) { PS.shown = l.ver; return psPaint(l.id); } if (inOpen || ed) return psPaint(l.id); } psRedo(l.id); }); psPaint("");
+  }
+  function psLater(ms) { clearTimeout(PS.t); var me = PS; PS.t = setTimeout(function () { if (PS === me) psFlush(); }, ms); }
+  async function psFlush() {
+    var me = PS; if (!me) return; if (me.busy) { me.again = 1; return; }
+    var lines = Object.keys(me.ed).filter(function (id) { return !me.ed[id].clash; }).map(function (id) { return { id: id, ver: me.ed[id].ver, x: Object.assign({}, me.ed[id].x) }; }); if (!lines.length) return;
+    me.busy = 1; var r = null;
+    try { r = await call("priceSheetSave", { projectId: me.pid, dev: psDev(), lines: lines }); } catch (e) { me.err = e.message || "error"; }
+    me.busy = 0; if (PS !== me) return;
+    if (!r) { me.tries = Math.min((me.tries || 0) + 1, 5); psPaint(""); psLater([4, 10, 20, 40, 60][me.tries - 1] * 1000); return; }
+    me.err = ""; me.tries = 0; me.saved = 1; var redo = [];
+    lines.forEach(function (s) {
+      var e = me.ed[s.id], l = r.sheet.filter(function (y) { return y.id === s.id; })[0]; if (!e || !l) return;
+      if (r.clash.indexOf(s.id) > -1) { e.clash = 1; redo.push(s.id); return; }
+      if (JSON.stringify(e.x) === JSON.stringify(s.x)) delete me.ed[s.id]; else { e.ver = l.ver; me.again = 1; }
+      if (me.open === s.id) me.shown = l.ver;
+    });
+    psKeep(); var c = (S.pb || {})[me.pid]; if (c && c.data) c.data.sheet = r.sheet; psMerge(r.sheet); lines.forEach(function (s) { psPaint(s.id); }); redo.forEach(psRedo);
+    if (me.again) { me.again = 0; psLater(300); }
+  }
+  function psMount() {
+    var el = root.querySelector(".ps-host"); if (!el) return; var pid = el.dataset.pid, d = ((S.pb || {})[pid] || {}).data, who = (S.me && S.me.email) || ""; if (!d || !d.sheet) return; psCss();
+    if (!PS || PS.pid !== pid || PS.who !== who) {
+      if (PS) clearTimeout(PS.t); PS = { pid: pid, who: who, key: "bsp-ps-" + pid + "-" + who, lines: d.sheet, ed: {}, open: null, el: el };
+      try { var k = JSON.parse(localStorage.getItem(PS.key) || "{}"); Object.keys(k).forEach(function (id) { if (psLine(id) && k[id] && k[id].x) PS.ed[id] = { ver: k[id].ver, x: k[id].x }; }); } catch (e) {}
+      PS.src = d.sheet; psBind(el); psDraw(); psStick(); if (Object.keys(PS.ed).length) psLater(500); return;
+    }
+    if (PS.el !== el) { el.replaceWith(PS.el); psDraw(); }
+    psStick(); if (PS.src !== d.sheet) { PS.src = d.sheet; psMerge(d.sheet); }
+  }
+  function psBind(el) {
+    el.addEventListener("click", function (e) {
+      var r = e.target.closest("[data-ps-r]"), id = r ? r.dataset.psR : e.target.closest("[data-ps-next]") ? PS.open : null; if (!id) return; e.stopPropagation();
+      if (e.target.closest("[data-ps-open]")) return psGo(PS.open === id ? null : id);
+      if (e.target.closest("[data-ps-next]")) { var L = PS.lines, i = L.findIndex(function (l) { return l.id === id; }), nx = L.slice(i + 1).concat(L.slice(0, i)).filter(function (l) { return !psOk(psTot(psCur(l))); })[0]; psLater(100); return psGo(nx ? nx.id : null, true); }
+      var p = e.target.closest("[data-ps-pick]"); if (p) { var l = psLine(id); if (p.dataset.psPick === "theirs") delete PS.ed[id]; else { PS.ed[id].clash = 0; PS.ed[id].ver = l.ver; psLater(100); } psKeep(); psRedo(id); psPaint(id); }
+    });
+    el.addEventListener("input", function (e) {
+      var k = e.target.dataset.psK, r = e.target.closest("[data-ps-r]"); if (!k || !r) return; e.stopPropagation(); var l = psLine(r.dataset.psR), ed = PS.ed[l.id] || (PS.ed[l.id] = { ver: PS.shown, x: Object.assign({}, l.x) }), v = e.target.value;
+      if (k === "q" && psNum(v, 1) === l.n) v = ""; ed.x[k] = v.trim(); if (k === "note") psGrow(); psKeep(); psPaint(l.id); if (!ed.clash) psLater(1500);
+    });
+    el.addEventListener("change", function (e) { if (e.target.dataset.psK && Object.keys(PS.ed).length) { e.stopPropagation(); psLater(250); } });
+    el.addEventListener("focusout", function () { setTimeout(function () { if (!PS || el.contains(document.activeElement)) return; if (PS.late) { PS.late = 0; psDraw(); } else if (PS.open && !PS.ed[PS.open] && psLine(PS.open) && psLine(PS.open).ver !== PS.shown) psRedo(PS.open); }, 0); });
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches("input[data-ps-k]")) { e.preventDefault(); psQ("[data-ps-next]").click(); } });
+  }
+  window.addEventListener("online", function () { if (PS && Object.keys(PS.ed).length) psLater(300); });
+  window.addEventListener("resize", function () { if (PS && PS.el && PS.el.isConnected) psStick(); });
+  function psSeg(on) { return '<div class="ps-seg" role="group" aria-label="Pre-bidding view"><button type="button" data-a="pbsView" data-v="sheet" aria-pressed="' + (on === "sheet") + '">Price sheet</button><button type="button" data-a="pbsView" data-v="subs" aria-pressed="' + (on === "subs") + '">Bids from subs</button></div>'; }
+  root.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-a=pbsView]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); S.pbView = b.dataset.v; keepScroll(render); }, true);
   /* ---------- 3) Pre-bidding (team-only projects) ---------- */
   var PB_ST = ["Not sent", "Requested", "Received", "Ready for Dave", "Approved by Dave", "Selected"];
   function pbStale(c) { return (S.ver || 0) > (c.ver || 0) || Date.now() - (c.at || 0) > 60000; }
@@ -11190,7 +11322,8 @@
     if (!c || (c.busy && !c.data)) { pbLoad(S.pid); return pbBanner() + '<div class="empty">Loading the packages…</div>'; }
     if (c.err) return pbBanner() + '<div class="empty">' + esc(c.err) + "</div>";
     if (!c.busy && pbStale(c)) setTimeout(function () { pbLoad(S.pid); }, 0);
-    var d = c.data, T = pbTotals(d), open = S.pbOpen || {};
+    var d = c.data, T = pbTotals(d), open = S.pbOpen || {}, hasPs = !!(d.sheet && d.sheet.length); if (hasPs) psCss();
+    if (hasPs && S.pbView !== "subs") return pbBanner() + psSeg("sheet") + '<div class="ps-host" id="ps-' + esc(S.pid) + '" data-pid="' + esc(S.pid) + '" data-keep="1"></div>' + pbDrawings(d);
     var tiles = '<div class="pb-tot"><div class="card"><small>Packages</small><b>' + T.n + "</b><small>to price</small></div>" +
       '<div class="card"><small>Coverage</small><b>' + T.with1 + " of " + T.n + '</b><small>have a bid · ' + T.with2 + " with 2 or more</small></div>" +
       '<div class="card"><small>Bids so far</small><b>' + (T.with1 ? money(T.total) : "—") + '</b><small>Selected bid, else lowest. Packages without a bid are not counted</small></div>' +
@@ -11207,7 +11340,7 @@
       return '<div class="pb-bid"><div class="r"><span><b>RFI ' + r.num + "</b> · " + esc(r.title) + '</span><select data-prb-rfi="' + esc(r.id) + '" aria-label="RFI ' + r.num + ' status">' + ["open", "sent", "answered"].map(function (s) { return "<option" + (s === r.status ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
         '<div class="muted small">' + d.packages.filter(function (pk) { return pk.rfis.indexOf(String(r.num)) > -1; }).map(function (pk) { return esc(pk.code); }).join(", ") + "</div></div>";
     }).join("");
-    return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><span class="pb-acts" style="margin:0">' + (d.can_load ? '<button class="btn ghost" data-a="prsLoad">Load packages for subs</button>' : "") + '<button class="btn" data-a="prbAdd">Add bid</button></span></div>' + tiles + pbDrawings(d) +
+    return pbBanner() + (hasPs ? psSeg("subs") : "") + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><span class="pb-acts" style="margin:0">' + (d.can_load ? '<button class="btn ghost" data-a="prsLoad">Load packages for subs</button>' : "") + '<button class="btn" data-a="prbAdd">Add bid</button></span></div>' + tiles + pbDrawings(d) +
       '<div class="card tbl" data-lenis-prevent style="padding:6px 6px 2px"><table class="pb-t"><thead><tr><th>Package</th><th>Who prices</th><th class="n">Bids</th><th class="n">Lowest</th><th>Selected</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<div class="section-title"><div><h2>Questions for the architect (RFIs)</h2><span class="muted small">' + d.rfis.length + ' questions. Marking one as sent only records it. Nothing is emailed from here.</span></div></div>' + rfis;
   }
