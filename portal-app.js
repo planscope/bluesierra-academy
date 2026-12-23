@@ -725,6 +725,7 @@
   function visibleInvoices() { return S.data.invoices.filter(function (i) { return staff() || (i.status !== "draft" && i.status !== "void"); }); }
 
   function renderProject() {
+    if (S.data && S.data.internal && (!S.tab || S.tab === "overview")) S.tab = "prebid";   // team-only projects open on Pre-bidding
     var d = S.data, p = d.project, oq = openQuestions().length, todo = clientTodo().length;
     var idx = PHASES.indexOf(p.phase);
     var tabs = [["overview", "Overview", 0], ["schedule", "Schedule", 0], ["updates", "Updates", 0], ["photos", "Photos", 0], ["messages", "Chat", (function () { var n = 0; myChannels().forEach(function (c) { n += unreadIn(c); }); return n || (staff() || asClient() ? oq : 0); })()], ["invoices", S.data && S.data.contract && S.data.contract.lines && S.data.contract.lines.length ? "Contract & billing" : "Invoices", 0], ["checklist", "Checklist", staff() ? 0 : todo]];
@@ -735,7 +736,9 @@
     if (staff() || (crew() && !S.me.labor)) tabs.splice(Math.max(0, tabs.findIndex(function (t) { return t[0] === "checklist"; })), 0, ["costs", "Costs", 0]);
     if (team() || (d.contacts || []).length) tabs.push(["contacts", "Contacts", 0]);
     if (staff()) tabs.push(["people", "People", 0]);
-    var body = { overview: tabOverview, plans: tabPlans, schedule: tabSchedule, updates: tabUpdates, photos: tabPhotos, messages: tabMessages, invoices: tabInvoices, checklist: tabChecklist, costs: (staff() || (crew() && !S.me.labor)) ? tabCosts : tabOverview, money: S.me.money && !S.viewAs ? tabMoney : tabOverview, people: staff() ? tabPeople : tabOverview, contacts: tabContacts }[S.tab] || tabOverview;
+    if (d.internal) tabs = [["prebid", "Pre-bidding", 0]].concat(tabs.filter(function (t) { return ["schedule", "updates", "photos", "messages", "plans", "checklist", "contacts", "people"].indexOf(t[0]) > -1; }));
+    var body = { prebid: d.internal ? tabPrebid : tabOverview, overview: tabOverview, plans: tabPlans, schedule: tabSchedule, updates: tabUpdates, photos: tabPhotos, messages: tabMessages, invoices: tabInvoices, checklist: tabChecklist, costs: (staff() || (crew() && !S.me.labor)) ? tabCosts : tabOverview, money: S.me.money && !S.viewAs ? tabMoney : tabOverview, people: staff() ? tabPeople : tabOverview, contacts: tabContacts }[S.tab] || tabOverview;
+    if (d.internal && S.tab !== "prebid") { var bodyInt = body; body = function () { return pbBanner() + bodyInt(); }; }
     if (S.tab === "invoices" && !tabs.some(function (t) { return t[0] === "invoices"; })) body = tabOverview;   // 17-dic (swarm): no billing tab = no "$0.00, no invoices" page
     if (SKIN) return skProject(p, idx, tabs, body);
     return (staff() || (S.projects || []).length > 1 ? '<button class="crumb link" data-a="home">← All projects</button>' : "") +
@@ -2604,11 +2607,21 @@
         (c.reactions || []).map(function (r) { return '<button class="rx' + (r.mine ? " mine" : "") + '" data-a="ckReact" data-id="' + esc(c.id) + '" data-e="' + esc(r.e) + '" title="' + esc(r.who.join(", ")) + '">' + r.e + " " + r.n + "</button>"; }).join("") +
         ((c.reactions || []).some(function (r) { return r.mine && r.e === "👍"; }) ? "" : '<button class="rx add" data-a="ckReact" data-id="' + esc(c.id) + '" data-e="👍" title="Like">👍</button>') + ckAskBtn(c) + "</div>" + ckSum(c) + "</div>" +
       who +
-      (staff() ? '<span class="ck-tools"><button class="icon-btn" data-a="pin" data-kind="check" data-id="' + esc(c.id) + '" title="' + (pinned ? "Unpin" : "Pin to Home") + '">📌</button><button class="icon-btn" data-a="modal" data-m="check" data-id="' + esc(c.id) + '" aria-label="Edit">✎</button><button class="icon-btn" data-a="delCheck" data-id="' + esc(c.id) + '" aria-label="Delete">×</button></span>' : "<span></span>") + (S.ckOpen === c.id ? ckThread(c) : "") + "</div>";
+      (staff() ? '<span class="ck-tools"><button class="icon-btn" data-a="pin" data-kind="check" data-id="' + esc(c.id) + '" title="' + (pinned ? "Unpin" : "Pin to Home") + '">📌</button><button class="icon-btn" data-a="modal" data-m="check" data-id="' + esc(c.id) + '" aria-label="Edit">✎</button><button class="icon-btn" data-a="delCheck" data-id="' + esc(c.id) + '" aria-label="Delete">×</button></span>' : "<span></span>") + ckTookHtml(c) + (S.ckOpen === c.id ? ckThread(c) : "") + "</div>";
   }
   /* ---------- #680 (Jesús, 17-dic «Acepto, que Academy haga lo de las notas de Nayeli»): notes and questions on each to-do ----------
      Ask opens the conversation right under the to-do (text, voice, @, photo). A question shows «1 open question» until someone taps
      Mark answered. Notes are the team's unless marked «Visible to client». Without signal a note waits («Sending…») and goes by itself. */
+  /* 22-dic (Jesús, 30 Adam): when the crew checks off a scope line it asks how many days it took. Only the team and the crew see it. */
+  function ckDays(n) { return (n === 0.5 ? "half a day" : n === 1 ? "1 day" : n + " days"); }
+  function ckTookHtml(c) {
+    if (!c.took_ask && !c.took) return "";
+    if (S.ckTookOpen === c.id && c.took_ask) return '<div class="ck-took" role="group" aria-label="How long did it take?"><b>How long did it take?</b><div class="ck-took-c">' +
+      [0.5, 1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="chip' + (c.took && c.took.days === n ? " on" : "") + '" data-a="ckTookSet" data-id="' + esc(c.id) + '" data-v="' + n + '">' + (n === 0.5 ? "½ day" : n === 1 ? "1 day" : n + " days") + "</button>"; }).join("") +
+      '</div><div class="ck-took-r"><input class="ck-took-n" type="number" inputmode="decimal" min="0.25" max="365" step="0.25" aria-label="Number of days" placeholder="Other" value="' + (c.took ? esc(c.took.days) : "") + '"><span>days</span><button type="button" class="btn sm" data-a="ckTookSet" data-id="' + esc(c.id) + '">Save</button><button type="button" class="link small" data-a="ckTookX">Later</button></div></div>';
+    if (c.took) return '<div class="ck-tookd">Took <b>' + esc(ckDays(c.took.days)) + "</b>" + (c.took.by ? " · " + esc(first(c.took.by)) : "") + (c.took_ask ? ' <button type="button" class="link small" data-a="ckTookOpen" data-id="' + esc(c.id) + '">Change</button>' : "") + "</div>";
+    return isDone(c.done) ? '<button type="button" class="btn ghost sm ck-tookb" data-a="ckTookOpen" data-id="' + esc(c.id) + '">Add how long it took</button>' : "";
+  }
   function ckNotes(c) { return (c.notes || []).concat(ckqLoad().filter(function (q) { return q.itemId === c.id; }).map(function (q) { return { id: q.cid, author: S.me.name, at: q.at, text: q.text, kind: q.kind, client: q.client, mine: true, pending: q.waiting ? "wait" : "send", files: [] }; })); }
   function ckOpenQ(c) { return (c.notes || []).filter(function (n) { return n.kind === "question" && !n.answered; }).length; }
   function ckOutsideSees(c) { var l = c.aud || []; return !l.length || l.indexOf("client") > -1 || l.indexOf("architect") > -1; }
@@ -2673,6 +2686,7 @@
       "#bs-portal .ck-vis{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(47,111,214,.12);color:#2f6fd6}#bs-portal .ck-ansb{margin-top:4px;min-height:34px}" +
       "#bs-portal .ck-comp{padding-top:10px}#bs-portal .ck-kinds{display:flex;gap:6px;margin-bottom:8px}#bs-portal .ck-kinds .chip{min-height:34px}#bs-portal .ck-kinds .chip.on{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}#bs-portal .ck-ta{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);background:var(--paper,#fff);color:inherit;resize:vertical}" +
       "#bs-portal .ck-tools2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}#bs-portal .ck-tools2 .btn{min-height:36px}#bs-portal .ck-send{margin-left:auto}#bs-portal .ck-vis-t{display:inline-flex;align-items:center;gap:6px;font-size:13px}" +
+      "#bs-portal .ck-took,#bs-portal .ck-tookd,#bs-portal .ck-tookb{grid-column:1/-1;flex-basis:100%}#bs-portal .ck-took-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px;max-width:620px}#bs-portal .ck-took-c .chip{min-height:44px;border:1px solid var(--line);background:var(--card,#fff);justify-content:center;text-align:center;padding:0 6px;color:inherit}#bs-portal .ck-took-c .chip.on{background:var(--ink);color:var(--paper,#fff)}@media (max-width:760px){#bs-portal .ck-took-c{grid-template-columns:repeat(3,minmax(0,1fr))}#bs-portal .ck>.ck-main{grid-column:2/-1}#bs-portal .ck>.assignee,#bs-portal .ck>.ck-tools{grid-column:2/-1;justify-self:start}#bs-portal .ck>span:empty{display:none}}#bs-portal .ck-took{margin-top:8px;padding:12px;border:1px solid var(--line);background:var(--paper,#fff)}#bs-portal .ck-took b{font-weight:600;font-size:14px}#bs-portal .ck-took-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}#bs-portal .ck-took-r .btn,#bs-portal .ck-took-n{min-height:44px}#bs-portal .ck-took-n{width:92px;box-sizing:border-box;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);background:var(--paper,#fff);color:inherit}#bs-portal .ck-took-r .link{min-height:40px;padding:0 8px}#bs-portal .ck-tookd{margin-top:4px;font-size:13px}#bs-portal .ck-tookb{margin-top:8px;min-height:44px;justify-self:start;border:1px solid var(--line)}" +
       "#bs-portal[data-theme=dark] .ck-q,#bs-portal[data-theme=dark] .ck-kind.q{color:#e5b84a}#bs-portal[data-theme=dark] .ck-kind.n{background:rgba(255,255,255,.08)}";
     document.head.appendChild(st); }
   function tabChecklist() {
@@ -2939,7 +2953,7 @@
         '<label class="f">Amount (USD)' + (isCO ? " · negative for a credit" : "") + '<input type="number" name="amount" step="0.01" required value="' + esc(cl.amount == null ? "" : cl.amount) + '"></label></div>' +
         '<label class="f">Name<input type="text" name="title" required maxlength="200" value="' + esc(cl.title) + '" placeholder="' + (isCO ? "e.g. Add gas line to fire pit" : "e.g. Deck") + '"></label>' +
         (isCO ? '<div class="row2"><label class="f">Status<select name="status">' + [["draft", "Draft (only Blue Sierra sees it)"], ["proposed", "Proposed (not in the total yet)"], ["approved", "Approved (adds to the contract)"], ["rejected", "Rejected (hidden from the client)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cl.status ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
-          '<label class="f">Date<input type="date" name="date" value="' + esc(cl.date) + '"></label></div>' +
+          '<label class="f">Date<input type="date" name="date" value="' + esc(cl.date) + '"></label></div>' + coModalExtra(cl, m, d) +
           ((((d.project && d.project.billing_aud) || []).indexOf("client") > -1) && cl.status === "proposed" ? '<label class="co-agree" style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:2px 0 6px"><input type="checkbox" name="asksign"' + (m.id ? "" : " checked") + ' style="margin-top:3px"><span>Email the client to review and sign it in the portal<br><span class="muted small">They get a «Review & sign» button. Only while it\'s Proposed.</span></span></label>' : "") : "") +
         '<label class="f">Item breakdown <span class="muted small">(optional · one per line: number | description | value. The client and the architect see it in each invoice.)</span><textarea name="items" rows="6" placeholder="1.01 | Mobilization & staging | 5500&#10;1.02 | Erosion control & tree protection | 6500">' + esc((cl.items || []).map(function (x) { return x.c + " | " + x.d + " | " + x.v; }).join("\n")) + "</textarea></label>" +
         '<label class="f">Notes (team only)<textarea name="notes" maxlength="1000">' + esc(cl.notes) + "</textarea></label>" +
@@ -3166,10 +3180,15 @@
       case "lbFile": var sibs = [].slice.call(b.parentNode.querySelectorAll("[data-a=lbFile]"));   // 17-dic: a chat photo opens here, not in a new tab
         S.lb = { list: sibs.map(function (x) { return { full: x.dataset.full, caption: x.dataset.name }; }), i: Math.max(0, sibs.indexOf(b)) }; return keepScroll(render);
       case "toggle": (function (c) {
-          var go1 = function () { run(null, async function () { await call("toggleChecklist", { itemId: b.dataset.id }); await reload(); }); };
+          var go1 = function () { run(null, async function () { await call("toggleChecklist", { itemId: b.dataset.id }); S.ckTookOpen = c && c.took_ask && !isDone(c.done) && !c.took ? c.id : null; await reload(); }); };
           var q = c && !isDone(c.done) ? ckOpenQ(c) : 0;
           if (q) return sure("This to-do has " + (q === 1 ? "an open question" : q + " open questions") + ". Mark it done anyway?", go1, "Mark done");   // #680 QA
           go1(); })((S.data.checklist || []).filter(function (x) { return x.id === b.dataset.id; })[0]); return;
+      case "ckTookOpen": S.ckTookOpen = b.dataset.id; return keepScroll(render);
+      case "ckTookX": S.ckTookOpen = null; return keepScroll(render);
+      case "ckTookSet": { var tkIn = b.parentNode.querySelector(".ck-took-n"), tkV = b.dataset.v || (tkIn ? tkIn.value : "");
+        if (!(Number(tkV) > 0)) { toast("Write how many days it took."); return; }
+        run(b, async function () { await call("ckTook", { itemId: b.dataset.id, days: tkV }); S.ckTookOpen = null; await reload(); toast("Saved: " + ckDays(Math.round(Number(tkV) * 4) / 4) + "."); }); return; }
       case "ckAsk": S.ckOpen = S.ckOpen === b.dataset.id ? null : b.dataset.id; S.ckFiles = []; keepScroll(render); if (S.ckOpen) setTimeout(function () { var t = root.querySelector(".ck-ta"); if (t) t.focus({ preventScroll: false }); }, 30); return;
       case "ckKind": S.ckKind = b.dataset.v; return ckKeep(function () { keepScroll(render); });
       case "ckAt": { var ta2 = root.querySelector(".ck-ta"); if (ta2) { ta2.value = ta2.value + (ta2.value && !/\s$/.test(ta2.value) ? " " : "") + "@" + b.dataset.name + " "; ta2.focus(); } return; }
@@ -3557,7 +3576,7 @@
         if (itList.some(function (x) { return !x || !x.c || !x.d || !isFinite(x.v); })) return toast("Each item line needs: number | description | value");
         var itSum = itList.reduce(function (a, x) { return a + x.v; }, 0);
         if (itList.length && Math.abs(itSum - Number(v("amount"))) > 0.009) return toast("The items add up to " + money(itSum) + " but the line is " + money(Number(v("amount"))) + ".");
-        await call("saveContractLine", { projectId: S.pid, line: { id: S.modal.id || undefined, kind: f.dataset.kind, number: v("number"), title: v("title"), amount: v("amount"), status: v("status"), date: v("date"), notes: v("notes"), items: f.querySelector("[name=items]") ? itList : undefined }, askSign: !!(f.querySelector("[name=asksign]") && f.querySelector("[name=asksign]").checked && v("status") === "proposed") });
+        await call("saveContractLine", { projectId: S.pid, line: Object.assign({ id: S.modal.id || undefined, kind: f.dataset.kind, number: v("number"), title: v("title"), amount: v("amount"), status: v("status"), date: v("date"), notes: v("notes"), items: f.querySelector("[name=items]") ? itList : undefined }, f.dataset.kind === "change" ? coFormExtra(f) : {}), askSign: !!(f.querySelector("[name=asksign]") && f.querySelector("[name=asksign]").checked && v("status") === "proposed") });
         S.modal = null; await refresh(); toast("Contract updated"); return;
       }
       if (kind === "delInv") {
@@ -4103,7 +4122,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261222221511";
+  var BUILD = "20261223065418";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -6903,7 +6922,7 @@
   function coCss() { if (document.getElementById("co-css")) return; var st = document.createElement("style"); st.id = "co-css";
     st.textContent = "#bs-portal .co-need{display:flex;align-items:center;gap:14px;padding:14px 16px!important}#bs-portal .co-need-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}" +
       "#bs-portal .co-need-tx b{font-weight:600}#bs-portal .co-doc{border:1px solid var(--line);padding:16px;margin:4px 0 14px}#bs-portal .co-doc>b{display:block;font-size:17px;margin:4px 0 12px}" +
-      "#bs-portal .co-rows>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#bs-portal .co-rows .co-new b{font-size:17px}" +
+      "#bs-portal .co-rows>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#bs-portal .co-rows .co-new b{font-size:17px}#bs-portal .co-items{margin-top:12px;font-size:13px}#bs-portal .co-items span{min-width:0}#bs-portal .co-items b{font-weight:500;white-space:nowrap}#bs-portal .co-tm{margin:12px 0 0;font-size:13px;line-height:1.45}" +
       "#bs-portal .co-agree{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;font-size:14px;line-height:1.4}#bs-portal .co-agree input{margin-top:3px}" +
       "#bs-portal .co-name input{font-family:'Snell Roundhand','Segoe Script','Brush Script MT',cursive;font-size:22px}#bs-portal .co-sig{margin-top:4px}";
     document.head.appendChild(st); }
@@ -7345,7 +7364,7 @@
       if (!l || l.status !== "proposed") return '<h2>Change order</h2><p class="muted">This change order is no longer open.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
       var cm = contractMath();
       return "<h2>" + (m.decline ? "Decline change order" : "Review & sign") + '</h2><div class="co-doc"><span class="eyebrow">' + esc(S.data.project.name) + " · change order" + (l.number ? " " + esc(l.number) : "") + "</span><b>" + esc(l.title) + "</b>" +
-        '<div class="co-rows"><div><span>Contract today</span><b>' + money(cm.total) + "</b></div><div><span>This change order</span><b>" + coAmt(l.amount) + '</b></div><div class="co-new"><span>New contract total</span><b>' + money(cm.total + l.amount) + "</b></div></div></div>" +
+        '<div class="co-rows"><div><span>Contract today</span><b>' + money(cm.total) + "</b></div><div><span>This change order</span><b>" + coAmt(l.amount) + '</b></div><div class="co-new"><span>New contract total</span><b>' + money(cm.total + l.amount) + "</b></div></div>" + coTerms(l) + "</div>" +
         '<form class="form" data-form="coSign">' + (m.decline
           ? '<label class="f">What should we change?<textarea name="reason" rows="3" maxlength="500" required placeholder="e.g. Please use the lighter stone and send a new price"></textarea></label><div class="actions"><button type="button" class="btn ghost" data-a="coBack">Back</button><button type="submit" class="btn">Decline change order</button></div>'
           : '<label class="f co-name">Type your full name to sign<input name="name" autocomplete="name" maxlength="120" required value="' + esc(S.me && S.me.name || "") + '"></label>' +
@@ -10849,6 +10868,369 @@
       S.modal = { type: "lsxGrowAsk", made: res.bid }; await growBidsLoad(S.pid, true); keepScroll(render);
     });
   }, true);
+  /* =====================================================================================================================
+     22-dic (Jesús, «acepto»): (1) the architect approves a change order before the client signs, (2) time-and-materials daily tickets
+     with a not-to-exceed cap, (3) team-only projects with a Pre-bidding tab. Plain English, mobile first. No emojis.
+     Nothing here ever shows a sale price, margin or markup of a bid: budgets are our target cost and stay inside the team.
+     ===================================================================================================================== */
+  function xCss() { if (document.getElementById("x22-css")) return; var st = document.createElement("style"); st.id = "x22-css";
+    st.textContent =
+      "#bs-portal .co-chain{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font-size:12.5px;color:var(--muted)}#bs-portal .co-chain .cs{display:inline-flex;align-items:center;gap:5px}#bs-portal .co-chain .cs i{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block}" +
+      "#bs-portal .co-chain .cs.ok i{background:var(--ok,#2f6b4a)}#bs-portal .co-chain .cs.wait i{background:var(--warn,#9A7442)}#bs-portal .co-chain .cs.bad i{background:var(--bad,#9a3b2e)}#bs-portal .co-chain .cs.ok{color:var(--ink)}" +
+      "#bs-portal .co-arch{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#bs-portal .co-why{margin-top:6px;padding:8px 10px;border-left:3px solid var(--bad,#9a3b2e);background:var(--bad-soft,rgba(162,80,74,.08));font-size:13px;color:var(--ink)}" +
+      "#bs-portal .tm-card{padding:16px;margin:0 0 14px}#bs-portal .tm-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}#bs-portal .tm-top b{font-weight:600}" +
+      "#bs-portal .tm-bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:12px 0 6px}#bs-portal .tm-bar i{display:block;height:100%;background:var(--ok,#2f6b4a);transition:width .3s}#bs-portal .tm-bar.amber i{background:var(--warn,#c9892b)}#bs-portal .tm-bar.red i{background:var(--bad,#9a3b2e)}" +
+      "#bs-portal .tm-nums{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px}#bs-portal .tm-nums b{font-variant-numeric:tabular-nums}#bs-portal .tm-warn{font-size:13px;margin-top:6px;color:var(--warn,#9A7442)}#bs-portal .tm-warn.red{color:var(--bad,#9a3b2e)}" +
+      "#bs-portal .tm-rates{font-size:13px;color:var(--muted);margin-top:6px}#bs-portal .tm-tk{border-top:1px solid var(--line);padding:10px 0;font-size:13.5px}#bs-portal .tm-tk .r{display:flex;justify-content:space-between;gap:10px}#bs-portal .tm-tk .r b{font-variant-numeric:tabular-nums}" +
+      "#bs-portal .tm-ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#bs-portal .tm-ph img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}#bs-portal .tm-err{margin:10px 0;padding:10px 12px;border-left:3px solid var(--bad,#9a3b2e);background:var(--bad-soft,rgba(162,80,74,.08));font-size:13.5px}" +
+      "#bs-portal .tm-live{margin:8px 0 2px;padding:10px 12px;background:var(--surf-h,rgba(0,0,0,.04));font-size:13.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}" +
+      "#bs-portal .pb-banner{display:flex;gap:10px;align-items:center;padding:10px 14px;margin:0 0 14px;background:var(--surf-h,rgba(0,0,0,.05));border-left:3px solid var(--warn,#9A7442);font-size:13.5px}#bs-portal .pb-banner b{letter-spacing:.04em;text-transform:uppercase;font-size:12px}" +
+      "#bs-portal .pb-tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}#bs-portal .pb-tot .card{padding:12px 14px}#bs-portal .pb-tot b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}#bs-portal .pb-tot small{color:var(--muted);font-size:12px}" +
+      "#bs-portal .pb-green{color:var(--ok,#2f6b4a)}#bs-portal .pb-amber{color:var(--warn,#9A7442)}#bs-portal .pb-red{color:var(--bad,#9a3b2e)}" +
+      "#bs-portal table.pb-t{width:100%;border-collapse:collapse;font-size:13.5px}#bs-portal .pb-t th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-weight:500}#bs-portal .pb-t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}" +
+      "#bs-portal .pb-t td.n,#bs-portal .pb-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#bs-portal .pb-t tr.pb-r{cursor:pointer}#bs-portal .pb-t tr.pb-r:hover td{background:var(--surf-h,rgba(0,0,0,.03))}#bs-portal .pb-t tr.pb-d>td{background:var(--surf-h,rgba(0,0,0,.025));padding:14px}" +
+      "#bs-portal .pb-t small{display:block;color:var(--muted);font-weight:400}#bs-portal .pb-t .wp-m{display:none}#bs-portal .pb-t td.wp{font-size:13px;color:var(--muted)}#bs-portal .pb-sec{margin:14px 0 0}#bs-portal .pb-sec>b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:6px}" +
+      "#bs-portal .pb-chip{display:inline-block;padding:2px 8px;margin:0 6px 6px 0;border:1px solid var(--line);font-size:12.5px;border-radius:999px}#bs-portal .pb-bid{border:1px solid var(--line);padding:10px 12px;margin:0 0 8px;font-size:13.5px}#bs-portal .pb-bid .r{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}" +
+      "#bs-portal .pb-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#bs-portal .pb-cm{margin:0 0 6px;padding:8px 10px;border-left:3px solid var(--gold,#3D6A85);background:var(--gold-soft,rgba(61,106,133,.08));font-size:13px}#bs-portal .pb-mic{display:flex;gap:8px;align-items:center;margin:0 0 6px}" +
+      "#bs-portal .pb-mic .btn.rec{background:var(--bad,#9a3b2e);color:#fff}#bs-portal .pb-voice{padding:12px;margin:0 0 12px;border:1px dashed var(--line)}#bs-portal .pb-voice textarea{width:100%;min-height:54px}" +
+      "@media (max-width:760px){#bs-portal .pb-tot{grid-template-columns:repeat(2,minmax(0,1fr))}#bs-portal table.pb-t thead{display:none}#bs-portal table.pb-t,#bs-portal .pb-t tbody,#bs-portal .pb-t tr,#bs-portal .pb-t td{display:block;width:100%}#bs-portal .pb-t tr.pb-r{border:1px solid var(--line);margin:0 0 8px;padding:6px 4px}#bs-portal .pb-t tr.pb-d{border:1px solid var(--line);border-top:0;margin:-8px 0 8px}" +
+      "#bs-portal .pb-t td.e,#bs-portal .pb-t td.wp{display:none}#bs-portal .pb-t .wp-m{display:block}#bs-portal .pb-t td{border:0;padding:3px 8px;display:flex;justify-content:space-between;gap:10px;text-align:right}#bs-portal .pb-t td:before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left;flex:none}#bs-portal .pb-t td.pk{display:block;text-align:left;font-weight:500}#bs-portal .pb-t td.pk:before{content:none}#bs-portal .pb-t tr.pb-d>td{display:block;text-align:left}#bs-portal .pb-t tr.pb-d>td:before{content:none}}";
+    document.head.appendChild(st); }
+  function xFile(inp) { return Array.prototype.slice.call(inp.files || []); }
+
+  /* ---------- 1) The architect approves a change order first ---------- */
+  var _coOpen0 = coOpen;
+  coOpen = function () {
+    if (isArch() && S.data && S.data.contract && !S.viewAs) return (S.data.contract.lines || []).filter(function (l) { return l.kind === "change" && l.status === "proposed" && l.arch_wait; });
+    return _coOpen0().filter(function (l) { return !l.arch_wait; });                 // the client signs only after the architect
+  };
+  var _coNeedRows0 = coNeedRows;
+  coNeedRows = function () {
+    if (!isArch()) return _coNeedRows0();
+    var l = coOpen(); if (!l.length) return ""; coCss(); xCss();
+    return l.map(function (x) { return '<div class="need-row co-need"><div class="co-need-tx"><span class="eyebrow">Change order to approve</span><b>' + (x.number ? esc(x.number) + " · " : "") + esc(x.title) + '</b><span class="muted small">' + coAmt(x.amount) + ' · the client signs after you approve</span></div><button class="btn sm" data-a="archOpen" data-id="' + esc(x.id) + '">Review</button></div>'; }).join("");
+  };
+  /* What is being approved: the breakdown and, for time and materials, the cap, the rates and the materials percent. */
+  function coTerms(l) {
+    var it = l.items || [], h = it.length ? '<div class="co-rows co-items">' + it.map(function (x) { return "<div><span>" + esc(x.d) + "</span><b>" + money(x.v) + "</b></div>"; }).join("") + "</div>" : "";
+    if (l.tm) h += '<p class="co-tm"><b>Time and materials, not to exceed ' + money(l.nte) + ".</b> " + (l.rates || []).map(function (r) { return esc(r.role) + " " + money(r.rate) + "/hr"; }).join(" · ") + " · materials at cost" + (l.markup_pct ? " + " + esc(l.markup_pct) + "%" : "") + ". Billed from the daily tickets.</p>";
+    return h;
+  }
+  function coChain(l) {
+    if (!l.arch_req || l.kind !== "change") return ""; xCss();
+    var a = l.arch_status === "approved" ? '<span class="cs ok"><i></i>Architect approved' + (l.arch_by ? " · " + esc(String(l.arch_by).replace(/ \(recorded by Blue Sierra\)/, "")) : "") + (l.arch_at ? " · " + esc(day(String(l.arch_at).slice(0, 10))) : "") + "</span>"
+      : l.arch_status === "changes" ? '<span class="cs bad"><i></i>Architect asked for changes</span>' : '<span class="cs wait"><i></i>Waiting for the architect</span>';
+    var c = l.status === "approved" && l.signed_name ? '<span class="cs ok"><i></i>Client signed</span>' : l.status === "rejected" ? '<span class="cs bad"><i></i>Declined</span>' : '<span class="cs ' + (l.arch_status === "approved" ? "wait" : "") + '"><i></i>' + (l.arch_status === "approved" ? "Waiting for the client to sign" : "Client signs after the architect") + "</span>";
+    var h = '<div class="co-chain"><span class="cs ok"><i></i>Proposed by Blue Sierra</span>' + a + c + "</div>";
+    if (l.arch_status === "changes" && l.arch_note && staff()) h += '<div class="co-why">Architect: «' + esc(l.arch_note) + "». Fix it and set it to Proposed again.</div>";
+    if (l.arch_wait && !S.viewAs && (isArch() || (S.me && S.me.admin))) h += '<div class="co-arch"><button class="btn sm" data-a="archOpen" data-id="' + esc(l.id) + '">' + (isArch() ? "Approve or ask for changes" : "Record the architect's answer") + "</button></div>";
+    return h;
+  }
+  var _coLineNote0 = coLineNote;
+  coLineNote = function (l) {
+    var h = l.arch_wait && asClient() ? "" : _coLineNote0(l);
+    return h + coChain(l);
+  };
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^arch(Open|Back|Changes)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (b.dataset.a === "archOpen") { coCss(); xCss(); S.modal = { type: "lsxArchCo", id: b.dataset.id }; }
+    else if (S.modal && S.modal.type === "lsxArchCo") S.modal.changes = b.dataset.a === "archChanges";
+    return keepScroll(render);
+  }, true);
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || !f.matches("form[data-form=archCo]")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var m = S.modal, fd = new FormData(f), btn = f.querySelector("[type=submit]"), ch = !!m.changes;
+    run(btn, async function () {
+      await call("archReviewCO", { projectId: S.pid, lineId: m.id, decision: ch ? "changes" : "approve", reason: String(fd.get("reason") || "").trim() });
+      S.modal = null; await refresh();
+      toast(ch ? "Sent back to Blue Sierra with your note." : "Approved. The client can sign it now.");
+    });
+  }, true);
+  /* "Waiting for the architect" is also what the client sees in the Review & sign window if they open an old link */
+  function coFormExtra(f) {
+    var o = {}, g = function (n) { var el = f.querySelector("[name=" + n + "]"); return el ? el : null; };
+    if (g("arch_req")) o.arch_req = g("arch_req").checked;
+    if (g("tm")) {
+      o.tm = g("tm").checked;
+      if (o.tm) { o.nte = g("nte") ? g("nte").value : ""; o.markup_pct = g("markup_pct") ? g("markup_pct").value : "";
+        o.rates = String(g("rates") ? g("rates").value : "").split(/\n+/).map(function (ln) { var p = ln.split("|").map(function (y) { return y.trim(); }); return p.length < 2 ? null : { role: p[0], rate: Number(String(p[1]).replace(/[$,\s/h]/g, "")) }; }).filter(Boolean); }
+    }
+    return o;
+  }
+  root.addEventListener("change", function (e) { var t = e.target; if (!t.matches || !t.matches("input[name=tm]")) return; var box = t.closest("form") && t.closest("form").querySelector(".tm-fields"); if (box) box.hidden = !t.checked; });
+
+  /* ---------- 2) Time-and-materials daily tickets ---------- */
+  function tmLines() { return ((S.data && S.data.contract && S.data.contract.lines) || []).filter(function (l) { return l.kind === "change" && l.tm && l.status !== "rejected"; }); }
+  function tmTickets(lineId) { return ((S.data && S.data.tm_tickets) || []).filter(function (t) { return t.line_id === lineId; }); }
+  function tmCanAdd() { return !S.viewAs && (staff() || (crew() && !(S.me && S.me.labor))); }
+  function tmShowMoney() { return staff() || !!(S.data && S.data.billing) || !!(S.data && S.data.contract_view); }
+  function tmBar(l) {
+    var sum = (S.data.tm_sum || {})[l.id], nte = l.nte || 0, usd = money;
+    if (!sum) return '<div class="tm-nums"><span>Not-to-exceed cap</span><b>' + usd(nte) + '</b></div><div class="muted small" style="margin-top:6px">Daily tickets appear here once the change order is approved.</div>';
+    var pct = nte > 0 ? sum.billed / nte * 100 : 0, cls = pct >= 100 ? "red" : pct >= 80 ? "amber" : "";
+    return '<div class="tm-bar ' + cls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(Math.min(100, pct)) + '" aria-label="Billed so far against the cap"><i style="width:' + Math.min(100, pct).toFixed(1) + '%"></i></div>' +
+      '<div class="tm-nums"><span>Ticket total to date <b>' + usd(sum.billed) + '</b></span><span>Cap <b>' + usd(nte) + "</b> · " + Math.round(pct) + "% used · " + usd(Math.max(0, nte - sum.billed)) + " left</span></div>" +
+      (pct >= 100 ? '<div class="tm-warn red">The cap is reached. New tickets are refused until the change order is raised.</div>' : pct >= 80 ? '<div class="tm-warn">Over 80% of the cap. Plan to raise the change order before the work runs out.</div>' : "") +
+      '<div class="muted small" style="margin-top:6px">This is only a running total of the tickets. It is not an invoice. Invoices are made separately.</div>';
+  }
+  function tmTicketHtml(t, l) {
+    var m = tmShowMoney() && t.total != null;
+    return '<div class="tm-tk"><div class="r"><b>' + esc(day(t.date)) + "</b>" + (m ? "<b>" + money(t.total) + "</b>" : "") + "</div>" +
+      t.lines.map(function (x) { return '<div class="r muted"><span>' + esc(x.role) + (x.name ? " · " + esc(x.name) : "") + " · " + x.hours + " h" + (x.rate != null ? " × " + money(x.rate) : "") + "</span>" + (x.rate != null ? "<span>" + money(x.hours * x.rate) + "</span>" : "") + "</div>"; }).join("") +
+      (t.materials_cost ? '<div class="r muted"><span>Materials' + (t.materials_note ? ": " + esc(t.materials_note) : "") + (m && l.markup_pct != null ? " (cost " + money(t.materials_cost) + " + " + l.markup_pct + "%)" : "") + "</span>" + (m ? "<span>" + money(t.materials_billed) + "</span>" : "<span>" + money(t.materials_cost) + "</span>") + "</div>" : "") +
+      (t.note ? '<div class="muted small" style="margin-top:4px">' + esc(t.note) + "</div>" : "") +
+      ((t.photos || []).length ? '<div class="tm-ph">' + t.photos.map(function (p) { return '<img src="' + esc(p.thumb) + '" alt="Ticket photo" loading="lazy">'; }).join("") + "</div>" : "") +
+      '<div class="muted small" style="margin-top:4px">Added by ' + esc(t.by || "the team") + (staff() ? ' · <a href="#" class="link" data-a="tmDel" data-id="' + esc(t.id) + '">Remove</a>' : "") + "</div></div>";
+  }
+  function tmCard(l) {
+    var tks = tmTickets(l.id), all = !!(S.tmAll || {})[l.id], shown = all ? tks : tks.slice(0, 4), rates = l.rates || [];
+    return '<div class="card tm-card"><div class="tm-top"><div><span class="eyebrow">Time and materials · ' + esc(l.status === "approved" ? "approved" : l.status === "proposed" ? "proposed" : l.status) + "</span><br><b>" + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + '</b></div>' +
+      (tmCanAdd() && (l.status === "approved" || l.status === "proposed") ? '<button class="btn sm" data-a="tmAdd" data-id="' + esc(l.id) + '">Add daily ticket</button>' : "") + "</div>" +
+      (tmShowMoney() ? tmBar(l) : "") +
+      (rates.length ? '<div class="tm-rates">' + rates.map(function (r) { return esc(r.role) + " " + money(r.rate) + "/h"; }).join(" · ") + " · Materials at cost + " + (l.markup_pct == null ? "" : l.markup_pct) + "%</div>" : "") +
+      (tks.length ? '<div style="margin-top:8px">' + shown.map(function (t) { return tmTicketHtml(t, l); }).join("") + (tks.length > shown.length ? '<a href="#" class="link small" data-a="tmMore" data-id="' + esc(l.id) + '">Show all ' + tks.length + " tickets</a>" : "") + "</div>" : '<div class="muted small" style="margin-top:8px">No tickets yet.</div>') + "</div>";
+  }
+  function tmSection() {
+    var ls = tmLines(); if (!ls.length) return ""; xCss();
+    return '<div class="section-title"><div><h2>Time and materials</h2><span class="muted small">Daily tickets under each time-and-materials change order, against its not-to-exceed cap.</span></div></div>' + ls.map(tmCard).join("");
+  }
+  var _tabInvoices0 = tabInvoices;
+  tabInvoices = function () { return _tabInvoices0() + tmSection(); };
+  var _tabOverview0 = tabOverview;
+  tabOverview = function () { return _tabOverview0() + tmFieldCard(); };
+  /* The phone shortcut: office and crew leads add the day's ticket from the Overview, with no money shown to the crew. */
+  function tmFieldCard() {
+    if (!tmCanAdd() || (S.data && S.data.internal)) return "";
+    var ls = staff() ? tmLines().filter(function (l) { return l.status === "approved" || l.status === "proposed"; }).map(function (l) { return { id: l.id, number: l.number, title: l.title }; }) : (S.data.tm_field || []);
+    if (!ls.length) return ""; xCss();
+    return '<div class="section-title"><div><h2>Daily T&amp;M ticket</h2><span class="muted small">Hours, materials and photos for the day.</span></div></div>' + ls.map(function (l) {
+      return '<div class="card tm-card"><div class="tm-top"><div><b>' + (l.number ? esc(l.number) + " · " : "") + esc(l.title) + '</b></div><button class="btn sm" data-a="tmAdd" data-id="' + esc(l.id) + '">Add daily ticket</button></div></div>'; }).join("");
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^tm(Add|More|Del)$/.test(b.dataset.a)) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (b.dataset.a === "tmAdd") { xCss(); var ln = tmLines().filter(function (x) { return x.id === b.dataset.id; })[0] || (S.data.tm_field || []).filter(function (x) { return x.id === b.dataset.id; })[0];
+      S.modal = { type: "lsxTmTicket", id: b.dataset.id, line: ln, photos: [], err: "" }; return keepScroll(render); }
+    if (b.dataset.a === "tmMore") { S.tmAll = S.tmAll || {}; S.tmAll[b.dataset.id] = true; return keepScroll(render); }
+    if (b.dataset.a === "tmDel") { if (!window.confirm("Remove this ticket? It stops counting toward the cap.")) return; return run(b, async function () { await call("deleteTmTicket", { ticketId: b.dataset.id }); await refresh(); toast("Ticket removed"); }); }
+  }, true);
+  function tmFormHtml(m) {
+    var l = m.line || {}, rates = l.rates || (S.data.contract.lines || []).filter(function (x) { return x.id === m.id; }).map(function (x) { return x.rates; })[0] || [], roles = rates.length ? rates.map(function (r) { return r.role; }) : (l.roles || []);
+    var showM = tmShowMoney(), V = m.vals || {};
+    return "<h2>Daily ticket</h2><p class=\"muted small\">" + (l.number ? esc(l.number) + " · " : "") + esc(l.title || "") + '</p><form class="form" data-form="tmTicket">' +
+      (m.err ? '<div class="tm-err" role="alert">' + esc(m.err) + "</div>" : "") +
+      '<label class="f">Date of the work<input type="date" name="date" required value="' + esc(m.date || today()) + '"></label>' +
+      '<div class="f"><span>Hours by role <small class="muted">(quarter hours, for example 7.5)</small></span>' + roles.map(function (r, i) { return '<div class="row2" style="align-items:end"><label class="f">' + esc(r) + '<input type="number" inputmode="decimal" step="0.25" min="0" max="24" name="h' + i + '" data-role="' + esc(r) + '" placeholder="0" value="' + esc(V["h" + i] || "") + '"></label><label class="f">Who (optional)<input type="text" name="n' + i + '" maxlength="80" placeholder="Name" value="' + esc(V["n" + i] || "") + '"></label></div>'; }).join("") + "</div>" +
+      '<div class="row2"><label class="f">Materials, what we paid (USD)<input type="number" inputmode="decimal" step="0.01" min="0" name="materials_cost" placeholder="0.00" value="' + esc(V.materials_cost || "") + '"></label><label class="f">What materials<input type="text" name="materials_note" maxlength="300" placeholder="e.g. hangers, lumber" value="' + esc(V.materials_note || "") + '"></label></div>' +
+      '<label class="f">Note<textarea name="note" rows="2" maxlength="1000" placeholder="What was done today">' + esc(V.note || "") + '</textarea></label>' +
+      '<div class="f"><span>Photos</span><input type="file" name="photos" accept="image/*" multiple capture="environment" data-tm-ph><div class="tm-ph" data-tm-prev>' + (m.photos || []).map(function (p) { return '<img src="' + esc(p.data) + '" alt="">'; }).join("") + '</div></div>' +
+      (showM ? '<div class="tm-live" data-tm-live></div>' : "") +
+      '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save ticket</button></div></form>';
+  }
+  function tmLive(form) {
+    var box = form && form.querySelector("[data-tm-live]"); if (!box) return;
+    var m = S.modal, ln = tmLines().filter(function (x) { return x.id === m.id; })[0]; if (!ln) return;
+    var rate = {}; (ln.rates || []).forEach(function (r) { rate[r.role] = r.rate; });
+    var lab = 0; form.querySelectorAll("[data-role]").forEach(function (i) { lab += (Number(i.value) || 0) * (rate[i.dataset.role] || 0); });
+    var mat = (Number(form.querySelector("[name=materials_cost]").value) || 0) * (1 + (ln.markup_pct || 0) / 100), tot = lab + mat, sum = (S.data.tm_sum || {})[ln.id], billed = sum ? sum.billed : 0, left = (ln.nte || 0) - billed - tot;
+    box.innerHTML = "<span>This ticket <b>" + money(tot) + "</b></span><span>" + (left >= 0 ? "Cap left after it: <b>" + money(left) + "</b>" : '<b class="pb-red">Over the cap by ' + money(-left) + "</b>") + "</span>";
+  }
+  root.addEventListener("input", function (e) { var f = e.target.closest && e.target.closest("form[data-form=tmTicket]"); if (f) tmLive(f); });
+  root.addEventListener("change", async function (e) {
+    var t = e.target; if (!t.matches || !t.matches("input[data-tm-ph]") || !S.modal) return;
+    var prev = t.closest("form").querySelector("[data-tm-prev]"); S.modal.photos = S.modal.photos || [];
+    try { for (var fl of xFile(t)) { if (S.modal.photos.length >= 8) break; S.modal.photos.push(await readFile(fl)); } } catch (er) { toast(er.message); }
+    t.value = ""; prev.innerHTML = S.modal.photos.map(function (p) { return '<img src="' + esc(p.data) + '" alt="">'; }).join("");
+  });
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || !f.matches("form[data-form=tmTicket]")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var m = S.modal, fd = new FormData(f), btn = f.querySelector("[type=submit]"), lines = [];
+    f.querySelectorAll("[data-role]").forEach(function (i, k) { var h = Number(i.value) || 0; if (h > 0) lines.push({ role: i.dataset.role, hours: h, name: String(fd.get("n" + k) || "").trim() }); });
+    run(btn, async function () {
+      try { await call("saveTmTicket", { projectId: S.pid, ticket: { lineId: m.id, date: String(fd.get("date") || ""), lines: lines, materials_cost: String(fd.get("materials_cost") || "0"), materials_note: String(fd.get("materials_note") || "").trim(), note: String(fd.get("note") || "").trim(), photos: m.photos || [] } }); }
+      catch (er) { m.err = er.message; m.vals = {}; fd.forEach(function (v, k) { if (typeof v === "string") m.vals[k] = v; }); m.date = String(fd.get("date") || ""); keepScroll(render); setTimeout(function () { var mo = root.querySelector(".modal"); if (mo) mo.scrollTop = 0; var bg = root.querySelector(".modal-bg"); if (bg) bg.scrollTop = 0; }, 0); throw er; }
+      S.modal = null; await refresh(); toast("Ticket saved");
+    });
+  }, true);
+
+  /* ---------- 3) Pre-bidding (team-only projects) ---------- */
+  var PB_ST = ["Not sent", "Requested", "Received", "Ready for Dave", "Approved by Dave", "Selected"];
+  async function pbLoad(pid, force) {
+    S.pb = S.pb || {}; var c = S.pb[pid]; if (c && (c.busy || (c.data && !force))) return; S.pb[pid] = Object.assign({}, c, { busy: 1 });
+    try { var r = await call("prebidLoad", { projectId: pid }); S.pb[pid] = { data: r.prebid }; } catch (e) { S.pb[pid] = { err: e.message }; }
+    if (S.pid === pid) keepScroll(render);
+  }
+  function pbBids(d, pk) { return d.bids.filter(function (b) { return b.package_id === pk.id; }); }
+  function pbLow(d, pk) { var l = pbBids(d, pk).map(function (b) { return b.amount; }); return l.length ? Math.min.apply(null, l) : null; }
+  function pbPick(d, pk) { var b = pk.selected_bid && d.bids.filter(function (x) { return x.id === pk.selected_bid; })[0]; return b || null; }
+  function pbUse(d, pk) { var s = pbPick(d, pk); if (s) return s.amount; var lo = pbLow(d, pk); return lo != null ? lo : pk.budget; }
+  function pbDiffCls(diff, budget) { if (diff == null) return ""; var pct = budget > 0 ? diff / budget * 100 : 0; return diff <= 0 ? "pb-green" : pct <= 10 ? "pb-amber" : "pb-red"; }
+  function pbSigned(n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + money(Math.abs(n)); }
+  function pbTotals(d) {
+    var budget = 0, total = 0, with1 = 0, with2 = 0;
+    d.packages.forEach(function (pk) { var n = pbBids(d, pk).length; budget += pk.budget; total += pbUse(d, pk); if (n >= 1) with1++; if (n >= 2) with2++; });
+    return { budget: budget, total: total, diff: total - budget, pct: budget ? (total - budget) / budget * 100 : 0, n: d.packages.length, with1: with1, with2: with2 };
+  }
+  function pbBanner() { xCss(); return '<div class="pb-banner"><b>Team only</b><span>Not for the client, the architect or subs. Budgets are our target cost, never shown to a sub.</span></div>'; }
+  function tabPrebid() {
+    xCss(); var c = (S.pb || {})[S.pid];
+    if (!c || (c.busy && !c.data)) { pbLoad(S.pid); return pbBanner() + '<div class="empty">Loading the packages…</div>'; }
+    if (c.err) return pbBanner() + '<div class="empty">' + esc(c.err) + "</div>";
+    var d = c.data, T = pbTotals(d), open = S.pbOpen || {};
+    var dc = pbDiffCls(T.diff, T.budget);
+    var tiles = '<div class="pb-tot"><div class="card"><small>Budget (target cost)</small><b>' + money(T.budget) + "</b><small>" + T.n + " packages</small></div>" +
+      '<div class="card"><small>Total with bids</small><b>' + money(T.total) + '</b><small>Selected bid, else lowest, else budget</small></div>' +
+      '<div class="card"><small>Difference vs budget</small><b class="' + dc + '">' + pbSigned(T.diff) + '</b><small class="' + dc + '">' + (T.pct >= 0 ? "+" : "−") + Math.abs(T.pct).toFixed(1) + "%</small></div>" +
+      '<div class="card"><small>Coverage</small><b>' + T.with1 + " of " + T.n + '</b><small>have a bid · ' + T.with2 + " with 2 or more</small></div></div>";
+    var rows = d.packages.map(function (pk) {
+      var bids = pbBids(d, pk), lo = pbLow(d, pk), sel = pbPick(d, pk), diff = lo != null ? lo - pk.budget : null, cls = pbDiffCls(diff, pk.budget), isOpen = !!open[pk.id];
+      var newC = d.comments.filter(function (x) { return x.package_id === pk.id; }).length;
+      var tr = '<tr class="pb-r" data-a="prbToggle" data-id="' + esc(pk.id) + '" tabindex="0" role="button" aria-expanded="' + isOpen + '"><td class="pk" data-l="Package"><b style="font-weight:500">' + esc(pk.code) + " · " + esc(pk.name) + '</b><small class="wp-m">' + esc(pk.priced_by) + '</small></td><td class="wp" data-l="Who prices">' + esc(pk.priced_by) + "</td>" +
+        '<td class="n" data-l="Budget">' + money(pk.budget) + '</td><td class="n" data-l="Bids">' + bids.length + '</td><td class="n' + (lo != null ? "" : " e") + '" data-l="Lowest bid">' + (lo != null ? money(lo) : "—") + "</td>" +
+        '<td class="n ' + cls + (diff != null ? "" : " e") + '" data-l="vs budget">' + (diff != null ? pbSigned(diff) + "<small class=\"" + cls + '">' + (diff >= 0 ? "+" : "−") + Math.abs(diff / pk.budget * 100).toFixed(1) + "%</small>" : "—") + "</td>" +
+        '<td' + (sel ? "" : ' class="e"') + ' data-l="Selected">' + (sel ? esc(sel.company) : "—") + '</td><td data-l="Status"><span class="pill ' + ({ "Selected": "ok", "Approved by Dave": "ok", "Ready for Dave": "gold", "Received": "gold" }[pk.status] || "") + '">' + esc(pk.status) + "</span>" + (newC ? '<small>' + newC + " comment" + (newC === 1 ? "" : "s") + "</small>" : "") + "</td></tr>";
+      return tr + (isOpen ? '<tr class="pb-d"><td colspan="8">' + pbDetail(d, pk) + "</td></tr>" : "");
+    }).join("");
+    var rfis = d.rfis.map(function (r) {
+      return '<div class="pb-bid"><div class="r"><span><b>RFI ' + r.num + "</b> · " + esc(r.title) + '</span><select data-prb-rfi="' + esc(r.id) + '" aria-label="RFI ' + r.num + ' status">' + ["open", "sent", "answered"].map(function (s) { return "<option" + (s === r.status ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
+        '<div class="muted small">' + d.packages.filter(function (pk) { return pk.rfis.indexOf(String(r.num)) > -1; }).map(function (pk) { return esc(pk.code); }).join(", ") + "</div></div>";
+    }).join("");
+    return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><button class="btn" data-a="prbAdd">Add bid</button></div>' + tiles +
+      '<div class="card tbl" data-lenis-prevent style="padding:6px 6px 2px"><table class="pb-t"><thead><tr><th>Package</th><th>Who prices</th><th class="n">Budget</th><th class="n">Bids</th><th class="n">Lowest</th><th class="n">vs budget</th><th>Selected</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<div class="section-title"><div><h2>Questions for the architect (RFIs)</h2><span class="muted small">' + d.rfis.length + ' questions. Marking one as sent only records it. Nothing is emailed from here.</span></div></div>' + rfis +
+      '<div class="section-title"><div><h2>Drawing set</h2><span class="muted small">The full PDF set stays in Jesús\'s files and is not uploaded here. Each package lists the sheets to send.</span></div></div><div class="card" style="padding:14px"><button class="btn ghost sm" type="button" disabled>Attach drawing set (not uploaded yet)</button></div>';
+  }
+  function pbDetail(d, pk) {
+    var bids = pbBids(d, pk), cms = d.comments.filter(function (x) { return x.package_id === pk.id; }), rf = d.rfis.filter(function (r) { return pk.rfis.indexOf(String(r.num)) > -1; });
+    var sheets = String(pk.plan_refs || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    var nextBtn = pk.status === "Not sent" ? '<button class="btn ghost sm" data-a="prbStatus" data-id="' + esc(pk.id) + '" data-to="Requested">Mark as requested</button>' : pk.status === "Requested" ? '<button class="btn ghost sm" data-a="prbStatus" data-id="' + esc(pk.id) + '" data-to="Not sent">Back to not sent</button>' :
+      pk.status === "Received" ? '<button class="btn sm" data-a="prbStatus" data-id="' + esc(pk.id) + '" data-to="Ready for Dave">Ready for Dave</button>' : "";
+    var h = '<div class="pb-sec" style="margin-top:0"><b>Scope to send</b><div>' + esc(pk.scope) + "</div></div>" +
+      '<div class="pb-sec"><b>Plan sheets for this package</b>' + (sheets.length ? sheets.map(function (s) { return '<span class="pb-chip">' + esc(s) + "</span>"; }).join("") : '<span class="muted">None listed</span>') +
+      '<div class="pb-acts"><button class="btn ghost sm" type="button" data-a="prbCopy" data-id="' + esc(pk.id) + '">Copy sheet list</button><button class="btn ghost sm" type="button" disabled>Attach drawing set</button></div></div>' +
+      (rf.length ? '<div class="pb-sec"><b>Questions for the architect that affect it</b>' + rf.map(function (r) { return '<div class="small">RFI ' + r.num + " · " + esc(r.title) + ' <span class="pill ' + (r.status === "answered" ? "ok" : "") + '">' + esc(r.status) + "</span></div>"; }).join("") + "</div>" : "") +
+      '<div class="pb-sec"><b>Bids (' + bids.length + ")</b>" + (bids.length ? bids.slice().sort(function (a, c) { return a.amount - c.amount; }).map(function (b) {
+        var win = pk.selected_bid === b.id;
+        return '<div class="pb-bid"><div class="r"><span><b>' + esc(b.company) + "</b> · " + money(b.amount) + (win ? ' <span class="pill ok">Selected</span>' : "") + '</span><span class="muted small">' + esc(day(b.date)) + (b.by ? " · " + esc(b.by) : "") + "</span></div>" +
+          (b.includes ? '<div class="small"><span class="muted">Includes:</span> ' + esc(b.includes) + "</div>" : "") + (b.excludes ? '<div class="small"><span class="muted">Excludes:</span> ' + esc(b.excludes) + "</div>" : "") + (b.note ? '<div class="small muted">' + esc(b.note) + "</div>" : "") +
+          ((b.files || []).length ? '<div class="small">' + b.files.map(function (f) { return '<a class="link" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + esc(f.name || "Attachment") + "</a>"; }).join(" · ") + "</div>" : "") +
+          '<div class="pb-acts">' + (win ? '<button class="btn ghost sm" data-a="prbSelect" data-id="' + esc(pk.id) + '" data-bid="">Unselect</button>' : '<button class="btn ghost sm" data-a="prbSelect" data-id="' + esc(pk.id) + '" data-bid="' + esc(b.id) + '">Select this bid</button>') + '<button class="btn ghost sm" data-a="prbBidDel" data-id="' + esc(b.id) + '">Remove</button></div></div>';
+      }).join("") : '<div class="muted small">No bids yet.</div>') + '<div class="pb-acts"><button class="btn sm" data-a="prbAdd" data-pk="' + esc(pk.id) + '">Add bid</button>' + nextBtn + "</div></div>";
+    h += '<div class="pb-sec"><b>Dave\'s review</b>' + (cms.length ? cms.map(function (c) { return '<div class="pb-cm"><b>' + esc(c.by) + "</b> " + (c.kind === "approve" ? "approved this package" : "commented") + " · " + esc(day(String(c.at).slice(0, 10))) + (c.text ? "<br>" + esc(c.text) : "") + "</div>"; }).join("") : '<div class="muted small">No review yet.</div>');
+    if (d.can_review) h += '<form class="form" data-form="prbReview" data-id="' + esc(pk.id) + '" style="margin-top:8px"><label class="f">Comment for Juan<textarea name="text" rows="2" maxlength="600" placeholder="e.g. Ask for the galvanizing spec"></textarea></label><div class="pb-acts"><button class="btn ghost sm" type="submit" data-dec="comment">Comment</button>' + (pk.status === "Ready for Dave" || pk.status === "Approved by Dave" ? '<button class="btn sm" type="submit" data-dec="approve">Approve</button>' : "") + "</div></form>";
+    return h + "</div>";
+  }
+  function pbDo(btn, action, body, msg) {
+    return run(btn, async function () { await call(action, Object.assign({ projectId: S.pid }, body)); await pbLoad(S.pid, true); if (msg) toast(msg); });
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b || !/^prb(Toggle|Add|Status|Select|BidDel|Copy|Voice|Fill)$/.test(b.dataset.a)) return;
+    var a = b.dataset.a; if (a === "prbToggle" && e.target.closest("a,button,select,input")) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (a === "prbToggle") { S.pbOpen = S.pbOpen || {}; S.pbOpen[b.dataset.id] = !S.pbOpen[b.dataset.id]; return keepScroll(render); }
+    if (a === "prbAdd") { xCss(); S.modal = { type: "lsxPrbBid", pk: b.dataset.pk || "" }; return keepScroll(render); }
+    if (a === "prbStatus") return pbDo(b, "prebidSetStatus", { packageId: b.dataset.id, status: b.dataset.to }, "Status updated");
+    if (a === "prbSelect") return pbDo(b, "prebidSelect", { packageId: b.dataset.id, bidId: b.dataset.bid }, b.dataset.bid ? "Bid selected" : "Selection cleared");
+    if (a === "prbBidDel") { if (!window.confirm("Remove this bid?")) return; return pbDo(b, "prebidDeleteBid", { bidId: b.dataset.id }, "Bid removed"); }
+    if (a === "prbCopy") { var d = S.pb[S.pid].data, pk = d.packages.filter(function (x) { return x.id === b.dataset.id; })[0], txt = pk.name + ": sheets " + pk.plan_refs + "\n" + pk.scope;
+      try { navigator.clipboard.writeText(txt); toast("Copied. Paste it into your message to the sub. The budget is not included."); } catch (er) { toast(txt); } return; }
+    if (a === "prbVoice") return prbVoice(b);
+    if (a === "prbFill") { var f = b.closest("form"), r = pbParse(f.querySelector("[name=speech]").value, S.pb[S.pid].data); pbApply(f, r); return; }
+  }, true);
+  root.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr.pb-r")) { e.preventDefault(); e.target.click(); } });
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t.matches || !t.matches("select[data-prb-rfi]")) return; e.stopImmediatePropagation();
+    call("prebidRfi", { projectId: S.pid, rfiId: t.dataset.prbRfi, status: t.value }).then(function () { toast("RFI updated"); return pbLoad(S.pid, true); }).catch(function (er) { toast(er.message); pbLoad(S.pid, true); });
+  }, true);
+  root.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.matches || !/^prb(Review|Bid)$/.test(f.dataset.form || "")) return; e.preventDefault(); e.stopImmediatePropagation();
+    var fd = new FormData(f), btn = e.submitter || f.querySelector("[type=submit]");
+    if (f.dataset.form === "prbReview") return pbDo(btn, "prebidReview", { packageId: f.dataset.id, decision: btn.dataset.dec, text: String(fd.get("text") || "").trim() }, btn.dataset.dec === "approve" ? "Approved" : "Comment sent to Juan");
+    var file = (f.querySelector("[name=file]").files || [])[0], g = function (k) { return String(fd.get(k) || "").trim(); };
+    run(btn, async function () {
+      var att = file ? await readFile(file) : null;
+      await call("prebidAddBid", { projectId: S.pid, packageId: g("package"), bid: { company: g("company"), amount: g("amount").replace(/[$,\s]/g, ""), date: g("date"), valid_until: g("valid_until"), includes: g("includes"), excludes: g("excludes"), note: g("note"), file: att } });
+      S.modal = null; S.pbOpen = S.pbOpen || {}; S.pbOpen[g("package")] = true; await pbLoad(S.pid, true); toast("Bid saved. The package is now Received.");
+    });
+  }, true);
+  /* Voice: «Bay Steel, 92 mil, steel, includes galvanizing, excludes crane» → company, amount, package, includes, excludes. The user confirms before saving. */
+  function pbNum(s) {
+    var m = String(s).replace(/\$/g, " ").match(/(\d[\d,]*(?:\.\d+)?)\s*(k\b|mil\b|thousand|grand|miles?\b|million(?:es)?|millón|millones|m\b)?/i); if (!m) return null;
+    var n = parseFloat(m[1].replace(/,/g, "")), u = (m[2] || "").toLowerCase();
+    if (/^(k|mil|thousand|grand|miles?)$/.test(u)) n *= 1000; else if (/^(m|million|millón|millones|millones)/.test(u)) n *= 1e6;
+    return n > 0 ? Math.round(n * 100) / 100 : null;
+  }
+  function pbParse(text, d) {
+    var out = { company: "", amount: null, includes: "", excludes: "", note: "", pk: "" }, parts = String(text || "").replace(/\s+/g, " ").trim().split(/\s*[,;]\s*|\s+and then\s+/i).filter(Boolean), left = [];
+    parts.forEach(function (p) {
+      var m;
+      if ((m = p.match(/^(?:does not include|doesn't include|not include|no incluye|sin|excludes?|excluye|exclude|without)\s+(.+)$/i))) out.excludes = out.excludes ? out.excludes + "; " + m[1] : m[1];
+      else if ((m = p.match(/^(?:includes?|incluye|including|con)\s+(.+)$/i))) out.includes = out.includes ? out.includes + "; " + m[1] : m[1];
+      else if ((m = p.match(/^(?:note|nota)[: ]\s*(.+)$/i))) out.note = m[1];
+      else left.push(p);
+    });
+    left.forEach(function (p, i) { var n = pbNum(p); if (out.amount == null && n != null && /\d/.test(p) && (/\$|k\b|mil|thousand|grand|million|,\d{3}/i.test(p) || n >= 500)) { out.amount = n; var rest = p.replace(/\$?\s*\d[\d,]*(?:\.\d+)?\s*(k\b|mil\b|thousand|grand|miles?\b|million(?:es)?|millón)?/i, "").replace(/\b(dollars?|dólares|bucks)\b/i, "").trim(); if (rest && !out.company) out.company = rest; } else if (!out.company && i === 0) out.company = p; else if (!out.pk) out.pk = p; else out.note = (out.note ? out.note + "; " : "") + p; });
+    if (!out.company && left[0]) out.company = left[0];
+    var guess = (out.pk || out.company + " " + out.includes), words = String(out.pk || "").toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3; });
+    if (words.length && d) { var best = null, bs = 0; d.packages.forEach(function (pk) { var hay = (pk.name + " " + pk.priced_by).toLowerCase(), s = words.reduce(function (a, w) { return a + (hay.indexOf(w) > -1 ? 1 : 0); }, 0); if (s > bs) { bs = s; best = pk; } }); if (best) out.pk = best.id; else out.pk = ""; } else out.pk = "";
+    return out;
+  }
+  function pbApply(form, r) {
+    var set = function (n, v) { var el = form.querySelector("[name=" + n + "]"); if (el && v != null && v !== "") el.value = v; };
+    set("company", r.company); set("amount", r.amount); set("includes", r.includes); set("excludes", r.excludes); set("note", r.note); if (r.pk) set("package", r.pk);
+    var note = form.querySelector("[data-prb-heard]"); if (note) { var got = []; if (r.company) got.push("company"); if (r.amount != null) got.push("amount"); if (r.pk) got.push("package"); if (r.includes) got.push("includes"); if (r.excludes) got.push("excludes"); note.textContent = got.length ? "Filled in: " + got.join(", ") + ". Check the fields below, then tap Save bid." : "Couldn't pick out the details. Try: company, amount, includes, excludes."; }
+  }
+  var PB_SR = window.SpeechRecognition || window.webkitSpeechRecognition, PB_REC = null;
+  function prbVoice(btn) {
+    var form = btn.closest("form"), ta = form.querySelector("[name=speech]");
+    if (PB_REC) { try { PB_REC.stop(); } catch (e) {} return; }
+    if (!PB_SR) { ta.focus(); return toast("This browser can't listen. Tap the microphone on your keyboard to dictate, then tap Fill the form."); }
+    var rec = new PB_SR(); PB_REC = rec; rec.lang = (form.querySelector("[name=lang]") || {}).value || "en-US"; rec.interimResults = true; rec.continuous = false;
+    btn.classList.add("rec"); btn.textContent = "Listening… tap to stop";
+    rec.onresult = function (ev) { var t = ""; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; ta.value = t; };
+    rec.onerror = function (ev) { toast(ev.error === "not-allowed" ? "Allow the microphone to dictate, or type the bid." : "Couldn't hear that. Try again or type it."); };
+    rec.onend = function () { PB_REC = null; btn.classList.remove("rec"); btn.textContent = "Speak the bid"; if (ta.value.trim()) pbApply(form, pbParse(ta.value, S.pb && S.pb[S.pid] && S.pb[S.pid].data)); };
+    try { rec.start(); } catch (e) { PB_REC = null; btn.classList.remove("rec"); btn.textContent = "Speak the bid"; }
+  }
+  function pbBidForm(m) {
+    var d = (S.pb[S.pid] || {}).data; if (!d) return "<h2>Add bid</h2><p class=\"muted\">Loading…</p>";
+    return "<h2>Add bid</h2>" + '<form class="form" data-form="prbBid">' +
+      '<div class="pb-voice"><div class="pb-mic"><button type="button" class="btn sm" data-a="prbVoice">Speak the bid</button><select name="lang" aria-label="Language"><option value="en-US">English</option><option value="es-MX">Español</option></select></div>' +
+      '<textarea name="speech" rows="2" placeholder="Say or type: Bay Steel, 92 mil, steel, includes galvanizing, excludes crane"></textarea>' +
+      '<div class="pb-acts"><button type="button" class="btn ghost sm" data-a="prbFill">Fill the form</button></div><div class="muted small" data-prb-heard>' + (PB_SR ? "Tap the button and say the company, amount, package, what it includes and what it excludes." : "This browser has no voice input. Use your keyboard's microphone to dictate above, then tap Fill the form.") + "</div></div>" +
+      '<label class="f">Package<select name="package" required>' + d.packages.map(function (pk) { return '<option value="' + esc(pk.id) + '"' + (pk.id === m.pk ? " selected" : "") + ">" + esc(pk.code) + " · " + esc(pk.name) + "</option>"; }).join("") + "</select></label>" +
+      '<div class="row2"><label class="f">Company<input type="text" name="company" required maxlength="120" autocomplete="off"></label><label class="f">Amount (USD)<input type="text" inputmode="decimal" name="amount" required placeholder="92000"></label></div>' +
+      '<div class="row2"><label class="f">Date received<input type="date" name="date" value="' + esc(today()) + '"></label><label class="f">Valid until (optional)<input type="date" name="valid_until"></label></div>' +
+      '<label class="f">What it includes<textarea name="includes" rows="2" maxlength="600"></textarea></label><label class="f">What it excludes<textarea name="excludes" rows="2" maxlength="600"></textarea></label>' +
+      '<label class="f">Note<input type="text" name="note" maxlength="600"></label>' +
+      '<label class="f">Attach the bid (PDF or photo)<input type="file" name="file" accept="application/pdf,image/*" capture="environment"></label>' +
+      '<div class="actions"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn" type="submit">Save bid</button></div></form>';
+  }
+  /* modal types for all three features: «lsx…» types are routed to lsModal */
+  var _lsModalX22 = lsModal;
+  lsModal = function (m) {
+    if (m.type === "lsxArchCo") {
+      var l = ((S.data && S.data.contract && S.data.contract.lines) || []).filter(function (x) { return x.id === m.id; })[0];
+      if (!l || l.status !== "proposed" || !l.arch_wait) return '<h2>Change order</h2><p class="muted">This change order isn\'t waiting for you.</p><div class="actions"><button type="button" class="btn" data-a="close">Close</button></div>';
+      var cm = contractMath();
+      return "<h2>" + (m.changes ? "Ask for changes" : "Review change order") + '</h2><div class="co-doc"><span class="eyebrow">' + esc(S.data.project.name) + " · change order" + (l.number ? " " + esc(l.number) : "") + "</span><b>" + esc(l.title) + "</b>" +
+        '<div class="co-rows"><div><span>Contract today</span><b>' + money(cm.total) + "</b></div><div><span>This change order</span><b>" + coAmt(l.amount) + '</b></div><div class="co-new"><span>New contract total</span><b>' + money(cm.total + l.amount) + "</b></div></div>" + coTerms(l) + "</div>" +
+        '<form class="form" data-form="archCo">' + (m.changes
+          ? '<label class="f">What should Blue Sierra change?<textarea name="reason" rows="3" maxlength="500" required placeholder="e.g. Split the demolition from the new footing"></textarea></label><div class="actions"><button type="button" class="btn ghost" data-a="archBack">Back</button><button type="submit" class="btn">Send back to Blue Sierra</button></div>'
+          : '<p class="muted small">The client doesn\'t see this until you approve it. Then we ask them to sign.</p><div class="actions"><button type="button" class="btn ghost" data-a="archChanges">Ask for changes</button><button type="button" class="btn ghost" data-a="close">Not now</button><button type="submit" class="btn">Approve</button></div>') + "</form>";
+    }
+    if (m.type === "lsxTmTicket") return tmFormHtml(m);
+    if (m.type === "lsxPrbBid") return pbBidForm(m);
+    return _lsModalX22(m);
+  };
+  var SK_X = SK_GROUPS.some(function (g) { return g[0] === "Pre-bidding"; }); if (!SK_X) { SK_GROUPS.splice(1, 0, ["Pre-bidding", ["prebid"]]); SK_JUMP["Pre-bidding"] = "money"; }
+
+  function coModalExtra(cl, m, d) {
+    xCss(); var arch = d.project && d.project.architect_name, on = cl.arch_req != null && m.id ? !!cl.arch_req : !!arch, tm = !!cl.tm;
+    return (cl.arch_status === "changes" && cl.arch_note ? '<div class="co-why">The architect asked for changes: «' + esc(cl.arch_note) + "». Fix it, then set the status to Proposed again.</div>" : "") +
+      (arch ? '<label class="co-agree"><input type="checkbox" name="arch_req"' + (on ? " checked" : "") + '><span>The architect approves it first<br><span class="muted small">' + esc(arch) + " reviews it before the client can sign. The client's email goes out after the approval.</span></span></label>" : "") +
+      '<label class="co-agree"><input type="checkbox" name="tm"' + (tm ? " checked" : "") + '><span>Time and materials<br><span class="muted small">Billed by daily tickets, with a not-to-exceed cap.</span></span></label>' +
+      '<div class="tm-fields"' + (tm ? "" : " hidden") + '><div class="row2"><label class="f">Not-to-exceed (USD)<input type="number" name="nte" step="0.01" min="0" value="' + esc(cl.nte || "") + '"></label><label class="f">Materials markup %<input type="number" name="markup_pct" step="0.5" min="0" max="100" value="' + esc(cl.markup_pct == null ? 15 : cl.markup_pct) + '"></label></div>' +
+      '<label class="f">Hourly rates <span class="muted small">(one per line: role | rate)</span><textarea name="rates" rows="3" placeholder="Carpenter | 105&#10;Laborer | 85">' + esc((cl.rates || []).map(function (r) { return r.role + " | " + r.rate; }).join("\n")) + "</textarea></label></div>";
+  }
   liveLoop();
   if (S.token) { render(); route(); } else render();
 })();
