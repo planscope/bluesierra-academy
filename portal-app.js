@@ -4122,7 +4122,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261223065418";
+  var BUILD = "20261223072416";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -11062,40 +11062,37 @@
   function pbBids(d, pk) { return d.bids.filter(function (b) { return b.package_id === pk.id; }); }
   function pbLow(d, pk) { var l = pbBids(d, pk).map(function (b) { return b.amount; }); return l.length ? Math.min.apply(null, l) : null; }
   function pbPick(d, pk) { var b = pk.selected_bid && d.bids.filter(function (x) { return x.id === pk.selected_bid; })[0]; return b || null; }
-  function pbUse(d, pk) { var s = pbPick(d, pk); if (s) return s.amount; var lo = pbLow(d, pk); return lo != null ? lo : pk.budget; }
-  function pbDiffCls(diff, budget) { if (diff == null) return ""; var pct = budget > 0 ? diff / budget * 100 : 0; return diff <= 0 ? "pb-green" : pct <= 10 ? "pb-amber" : "pb-red"; }
-  function pbSigned(n) { return (n < 0 ? "−" : n > 0 ? "+" : "") + money(Math.abs(n)); }
+  function pbUse(d, pk) { var s = pbPick(d, pk); if (s) return s.amount; var lo = pbLow(d, pk); return lo != null ? lo : 0; }
+  /* Jesús, 22-dic: «sin el total… yo no quiero que tengan números». Our target cost is never shown here: totals only add up the bids we received. */
   function pbTotals(d) {
-    var budget = 0, total = 0, with1 = 0, with2 = 0;
-    d.packages.forEach(function (pk) { var n = pbBids(d, pk).length; budget += pk.budget; total += pbUse(d, pk); if (n >= 1) with1++; if (n >= 2) with2++; });
-    return { budget: budget, total: total, diff: total - budget, pct: budget ? (total - budget) / budget * 100 : 0, n: d.packages.length, with1: with1, with2: with2 };
+    var total = 0, with1 = 0, with2 = 0, sel = 0;
+    d.packages.forEach(function (pk) { var n = pbBids(d, pk).length; total += pbUse(d, pk); if (n >= 1) with1++; if (n >= 2) with2++; if (pbPick(d, pk)) sel++; });
+    return { total: total, n: d.packages.length, with1: with1, with2: with2, sel: sel };
   }
-  function pbBanner() { xCss(); return '<div class="pb-banner"><b>Team only</b><span>Not for the client, the architect or subs. Budgets are our target cost, never shown to a sub.</span></div>'; }
+  function pbBanner() { xCss(); return '<div class="pb-banner"><b>Team only</b><span>Not for the client, the architect or subs.</span></div>'; }
   function tabPrebid() {
     xCss(); var c = (S.pb || {})[S.pid];
     if (!c || (c.busy && !c.data)) { pbLoad(S.pid); return pbBanner() + '<div class="empty">Loading the packages…</div>'; }
     if (c.err) return pbBanner() + '<div class="empty">' + esc(c.err) + "</div>";
     var d = c.data, T = pbTotals(d), open = S.pbOpen || {};
-    var dc = pbDiffCls(T.diff, T.budget);
-    var tiles = '<div class="pb-tot"><div class="card"><small>Budget (target cost)</small><b>' + money(T.budget) + "</b><small>" + T.n + " packages</small></div>" +
-      '<div class="card"><small>Total with bids</small><b>' + money(T.total) + '</b><small>Selected bid, else lowest, else budget</small></div>' +
-      '<div class="card"><small>Difference vs budget</small><b class="' + dc + '">' + pbSigned(T.diff) + '</b><small class="' + dc + '">' + (T.pct >= 0 ? "+" : "−") + Math.abs(T.pct).toFixed(1) + "%</small></div>" +
-      '<div class="card"><small>Coverage</small><b>' + T.with1 + " of " + T.n + '</b><small>have a bid · ' + T.with2 + " with 2 or more</small></div></div>";
+    var tiles = '<div class="pb-tot"><div class="card"><small>Packages</small><b>' + T.n + "</b><small>to price</small></div>" +
+      '<div class="card"><small>Coverage</small><b>' + T.with1 + " of " + T.n + '</b><small>have a bid · ' + T.with2 + " with 2 or more</small></div>" +
+      '<div class="card"><small>Bids so far</small><b>' + (T.with1 ? money(T.total) : "—") + '</b><small>Selected bid, else lowest. Packages without a bid are not counted</small></div>' +
+      '<div class="card"><small>Selected</small><b>' + T.sel + " of " + T.n + "</b><small>have a winner</small></div></div>";
     var rows = d.packages.map(function (pk) {
-      var bids = pbBids(d, pk), lo = pbLow(d, pk), sel = pbPick(d, pk), diff = lo != null ? lo - pk.budget : null, cls = pbDiffCls(diff, pk.budget), isOpen = !!open[pk.id];
+      var bids = pbBids(d, pk), lo = pbLow(d, pk), sel = pbPick(d, pk), isOpen = !!open[pk.id];
       var newC = d.comments.filter(function (x) { return x.package_id === pk.id; }).length;
       var tr = '<tr class="pb-r" data-a="prbToggle" data-id="' + esc(pk.id) + '" tabindex="0" role="button" aria-expanded="' + isOpen + '"><td class="pk" data-l="Package"><b style="font-weight:500">' + esc(pk.code) + " · " + esc(pk.name) + '</b><small class="wp-m">' + esc(pk.priced_by) + '</small></td><td class="wp" data-l="Who prices">' + esc(pk.priced_by) + "</td>" +
-        '<td class="n" data-l="Budget">' + money(pk.budget) + '</td><td class="n" data-l="Bids">' + bids.length + '</td><td class="n' + (lo != null ? "" : " e") + '" data-l="Lowest bid">' + (lo != null ? money(lo) : "—") + "</td>" +
-        '<td class="n ' + cls + (diff != null ? "" : " e") + '" data-l="vs budget">' + (diff != null ? pbSigned(diff) + "<small class=\"" + cls + '">' + (diff >= 0 ? "+" : "−") + Math.abs(diff / pk.budget * 100).toFixed(1) + "%</small>" : "—") + "</td>" +
+        '<td class="n" data-l="Bids">' + bids.length + '</td><td class="n' + (lo != null ? "" : " e") + '" data-l="Lowest bid">' + (lo != null ? money(lo) : "—") + "</td>" +
         '<td' + (sel ? "" : ' class="e"') + ' data-l="Selected">' + (sel ? esc(sel.company) : "—") + '</td><td data-l="Status"><span class="pill ' + ({ "Selected": "ok", "Approved by Dave": "ok", "Ready for Dave": "gold", "Received": "gold" }[pk.status] || "") + '">' + esc(pk.status) + "</span>" + (newC ? '<small>' + newC + " comment" + (newC === 1 ? "" : "s") + "</small>" : "") + "</td></tr>";
-      return tr + (isOpen ? '<tr class="pb-d"><td colspan="8">' + pbDetail(d, pk) + "</td></tr>" : "");
+      return tr + (isOpen ? '<tr class="pb-d"><td colspan="6">' + pbDetail(d, pk) + "</td></tr>" : "");
     }).join("");
     var rfis = d.rfis.map(function (r) {
       return '<div class="pb-bid"><div class="r"><span><b>RFI ' + r.num + "</b> · " + esc(r.title) + '</span><select data-prb-rfi="' + esc(r.id) + '" aria-label="RFI ' + r.num + ' status">' + ["open", "sent", "answered"].map(function (s) { return "<option" + (s === r.status ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
         '<div class="muted small">' + d.packages.filter(function (pk) { return pk.rfis.indexOf(String(r.num)) > -1; }).map(function (pk) { return esc(pk.code); }).join(", ") + "</div></div>";
     }).join("");
     return pbBanner() + '<div class="section-title" style="margin-top:0"><div><h2>Pre-bidding</h2><span class="muted small">Collect and compare sub prices. Tap a package to see its sheets, bids and questions.</span></div><button class="btn" data-a="prbAdd">Add bid</button></div>' + tiles +
-      '<div class="card tbl" data-lenis-prevent style="padding:6px 6px 2px"><table class="pb-t"><thead><tr><th>Package</th><th>Who prices</th><th class="n">Budget</th><th class="n">Bids</th><th class="n">Lowest</th><th class="n">vs budget</th><th>Selected</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<div class="card tbl" data-lenis-prevent style="padding:6px 6px 2px"><table class="pb-t"><thead><tr><th>Package</th><th>Who prices</th><th class="n">Bids</th><th class="n">Lowest</th><th>Selected</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<div class="section-title"><div><h2>Questions for the architect (RFIs)</h2><span class="muted small">' + d.rfis.length + ' questions. Marking one as sent only records it. Nothing is emailed from here.</span></div></div>' + rfis +
       '<div class="section-title"><div><h2>Drawing set</h2><span class="muted small">The full PDF set stays in Jesús\'s files and is not uploaded here. Each package lists the sheets to send.</span></div></div><div class="card" style="padding:14px"><button class="btn ghost sm" type="button" disabled>Attach drawing set (not uploaded yet)</button></div>';
   }
@@ -11131,7 +11128,7 @@
     if (a === "prbSelect") return pbDo(b, "prebidSelect", { packageId: b.dataset.id, bidId: b.dataset.bid }, b.dataset.bid ? "Bid selected" : "Selection cleared");
     if (a === "prbBidDel") { if (!window.confirm("Remove this bid?")) return; return pbDo(b, "prebidDeleteBid", { bidId: b.dataset.id }, "Bid removed"); }
     if (a === "prbCopy") { var d = S.pb[S.pid].data, pk = d.packages.filter(function (x) { return x.id === b.dataset.id; })[0], txt = pk.name + ": sheets " + pk.plan_refs + "\n" + pk.scope;
-      try { navigator.clipboard.writeText(txt); toast("Copied. Paste it into your message to the sub. The budget is not included."); } catch (er) { toast(txt); } return; }
+      try { navigator.clipboard.writeText(txt); toast("Copied. Paste it into your message to the sub."); } catch (er) { toast(txt); } return; }
     if (a === "prbVoice") return prbVoice(b);
     if (a === "prbFill") { var f = b.closest("form"), r = pbParse(f.querySelector("[name=speech]").value, S.pb[S.pid].data); pbApply(f, r); return; }
   }, true);
