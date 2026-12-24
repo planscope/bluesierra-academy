@@ -1140,3 +1140,14 @@ html.plasco-app #bs-portal [data-a="ttTab"][data-v="gps"]{display:none!important
   #bs-portal[data-skin=plasco] #bsp-ask .ak-bubble{width:38px!important;height:38px!important;font-size:16px!important;opacity:.9;transition:opacity .2s,transform .2s}
   #bs-portal[data-skin=plasco] #bsp-ask.ak-scrolling .ak-bubble{opacity:0;transform:translateY(8px);pointer-events:none}
 }
+/* 23-dic: crew clock: the check-in with its time, date and place; the list of check-ins (no hours) */
+#bs-portal[data-skin=plasco] .sk-incard{margin:22px auto 0;max-width:440px;border-top:1px solid var(--line);text-align:left}
+#bs-portal[data-skin=plasco] .sk-incard>div{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-incard .sk-i{width:20px;height:20px;flex:none;margin-top:2px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-incard small{display:block;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-ins{margin-top:8px;border-top:1px solid var(--line)}
+#bs-portal[data-skin=plasco] .sk-ins>div{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.35}
+#bs-portal[data-skin=plasco] .sk-ins b{display:block;font-size:16px;font-weight:590;color:var(--ink)}
+#bs-portal[data-skin=plasco] .sk-ins span{display:block;font-size:15px;color:var(--ink-2)}
+#bs-portal[data-skin=plasco] .sk-ins small{display:block;font-size:13px;color:var(--t3)}
+#bs-portal[data-skin=plasco] .sk-clk .sk-big:has(.sk-incard){padding:26px 0 18px}

@@ -198,6 +198,7 @@
     if (payload.viewAs && !SYN_VIEW[action]) return synWhy(action, "preview as someone else");
     var qbc = null; if (action === "jcProject") { try { qbc = localStorage.getItem("bsp-qbc"); } catch (e) {} if (qbc == null) return synWhy(action, "QuickBooks status unknown yet"); }
     if (Date.now() - (S.synWrote || 0) < 60000) return synWhy(action, "just saved");
+    if (action === "ttState" && ttWrote()) return synWhy(action, "just clocked");
     if (synRole() ? !/^(admin|crew)$/.test(synRole()) : action !== "boot") return synWhy(action, "role " + (synRole() || "unknown"));
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 2000);
     try {
@@ -1417,11 +1418,12 @@
     if (S.viewAs) return call("listProjects");
     S.booting = 1; if (!S.notif) { var cn = cacheGet("nt"); if (cn) S.notif = cn; }
     try {
-      var b = await call("boot", {}), r = b.list; if (!r || !r.me) throw new Error("no list");
+      var gen0 = S.ttGen || 0, b = await call("boot", {}), r = b.list; if (!r || !r.me) throw new Error("no list");
       r.booted = 1; S.me = r.me; S.projects = r.projects;          // who you are first: the clock's saved copy depends on it
       if (b.activity && b.activity.items) { r.bootNotif = b.activity.items; cacheSet("nt", b.activity.items); }
       if (b.today && !b.today.err && !S.tdShowSn) { S.td = b.today; S.tdAt = Date.now(); cacheSet("td", b.today); }
-      if (b.tt) { S.tt = b.tt; S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; cacheSet(ttCacheName(), b.tt); if (b.tt.reviewer && !S.ttR && !ttCrewUI()) setTimeout(ttReviewLoad, 0); }
+      if (b.tt && S.tt && !b.tt.preview && ((S.ttGen || 0) !== gen0 || (b.fromSyn && ttWrote()))) { b.tt = null; setTimeout(ttLoad, 0); }   // they tapped while this was on its way, or it's a copy from before the tap
+      if (b.tt) { ttBaseSet(b.tt); S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; ttSaveState(); setTimeout(ttFlush, 0); if (b.tt.reviewer && !S.ttR && !ttCrewUI()) setTimeout(ttReviewLoad, 0); }
       if (b.todayLater && S.td) setTimeout(function () { tdLoad(); }, 0);          // the saved copy is on screen: fresh Today now, on its own
       if (b.ttLater && S.tt) setTimeout(ttLoad, 0);
       return r;
@@ -4005,12 +4007,13 @@
     root.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-a]"); if (!b) return;
       var a = b.dataset.a;
-      if (/^sk(Wide|Theme|News|Rec|ClkDone|NavOld|NavNew)$/.test(a)) {
+      if (/^sk(Wide|Theme|News|Rec|InsAll|ClkDone|NavOld|NavNew)$/.test(a)) {
         e.preventDefault(); e.stopImmediatePropagation();
         if (a === "skWide") { try { localStorage.setItem("bsp-sk-wide", skWide() ? "0" : "1"); } catch (x) {} }
         if (a === "skTheme") { try { localStorage.setItem("bsp-theme", b.dataset.v); } catch (x) {} skThemeApply(); }
         if (a === "skNews") { S.skMore = false; var nw = skNewsItems(); if (nw.length) S.modal = { type: "lsxNews", items: nw.slice(0, 3) }; }
         if (a === "skRec") S.skRec = !S.skRec;
+        if (a === "skInsAll") S.skInsAll = 1;
         if (a === "skNavOld" || a === "skNavNew") { S.skDrawer = false; S.skMore = false; try { localStorage.setItem("bsp-nav", a === "skNavOld" ? "old" : "c"); } catch (x) {} toast(a === "skNavOld" ? "Old menu on. The new one is under More." : "New menu on."); }
         if (a === "skClkDone") S.skSheetDone = S.ttLast && S.ttLast.at;
         return keepScroll(render);
@@ -4064,18 +4067,33 @@
     if (t.mode && t.mode !== "off" && t.shift && t.shift.start) m += Math.max(0, (Date.now() - new Date(t.shift.start)) / 6e4);
     return m;
   }
-  function skHms(start) { var s = Math.max(0, Math.floor((Date.now() - new Date(start)) / 1000)); return Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+  function skHms(start, base) { var s = (Number(base) || 0) + (start ? Math.max(0, Math.floor((Date.now() - new Date(start)) / 1000)) : 0); return Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
   function skNowParts() { var s = ttHm(new Date().toISOString()), i = s.lastIndexOf(" "); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, ""]; }
   setInterval(function () {
     if (!SKIN) return;
-    document.querySelectorAll("[data-sk-since]").forEach(function (el) { el.textContent = skHms(el.dataset.skSince); });
+    document.querySelectorAll("[data-sk-since]").forEach(function (el) { el.textContent = skHms(el.dataset.skSince, el.dataset.skBase); });
     var np = skNowParts(); document.querySelectorAll("[data-sk-now]").forEach(function (el) { if (el.textContent !== np[0]) el.textContent = np[0]; });
   }, 1000);
+  /* 23-dic (Jesús): the crew sees today's time running (starts at check-in, stops at check-out) and the date, time and place of each check-in.
+     Hours of other days and the week's total stay with the office, and the server doesn't send them. */
+  function skDay(d) { return new Date(d).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
+  function skDoneS() { var t = S.tt || {}; return t.today === skDay(Date.now()) ? Number(t.today_done_s) || 0 : 0; }
+  function skWhere(o, es) { return o.addr ? esc(o.addr) : o.by_office ? (es ? "La registró la oficina" : "Entered by the office") : o.loc ? (es ? "Ubicación guardada" : "Location saved") : (es ? "Sin ubicación" : "No location"); }
+  function skInCard(sh, es, sending) {
+    var e = (sh.events || []).filter(function (x) { return x.kind === "in"; })[0] || {}, d = new Date(sh.start);
+    return '<div class="sk-incard"><div>' + skIco("clock") + "<span><small>" + (es ? "Entrada" : "Checked in") + "</small><b>" + ttHm(sh.start) + "</b> · " + esc(d.toLocaleDateString(es ? "es-US" : "en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Los_Angeles" })) + "</span></div>" +
+      "<div>" + skIco("pin") + "<span><small>" + (es ? "Dónde marcaste" : "Where you checked in") + "</small>" + (sending ? (es ? "Buscando la dirección…" : "Getting the address…") : skWhere(e, es)) + "</span></div></div>";
+  }
+  function skInsHtml(es) {
+    var l = (S.tt && S.tt.recent) || [], n = S.skInsAll ? l.length : 7;
+    return '<div class="sk-ins">' + (l.length ? l.slice(0, n).map(function (r) { return "<div><b>" + esc(ttDayName(r.day)) + " · " + ttHm(r.start) + "</b><span>" + esc(r.place || "—") + "</span><small>" + skWhere(r, es) + "</small></div>"; }).join("") : '<p class="muted small">' + (es ? "Todavía no tienes entradas." : "No check-ins yet.") + "</p>") +
+      (l.length > n ? '<button class="link small" data-a="skInsAll">' + (es ? "Ver más" : "Show more") + "</button>" : "") + "</div>";
+  }
   function skClock() {
     var t = S.tt, m = t.mode || "off", sh = t.shift, es = ttL() === "es", busy = S.ttWorking, places = ttPlaces(), working = m !== "off", preview = !!t.preview;
     if (S.ttsPick == null || !places.some(function (o) { return o.ref_type + "|" + o.ref_id === S.ttsPick; })) S.ttsPick = ttPickDefault(places);
     var date = '<div class="sk-clk-date">' + esc(new Date().toLocaleDateString(es ? "es-US" : "en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "America/Los_Angeles" })) + "</div>";
-    var q = ttQ().length, s = S.ttSync, sync = q || (s && (s.st === "err" || s.st === "warn")) ? '<div class="tt-foot">' + ttSyncLine() + "</div>" : "";
+    var q = ttQ().length, s = S.ttSync, late = q && !(S.ttLive && Object.keys(S.ttLive).length), sync = late || (s && (s.st === "err" || s.st === "warn")) ? '<div class="tt-foot">' + ttSyncLine() + "</div>" : "";
     if (t.stale && !t.stale.asked && S.ttStaleSkip !== t.stale.shift_id && !preview) return '<div class="sk-clk">' + date + ttStaleHtml(t.stale) + sync + "</div>";
     var curK = working && sh && sh.job ? sh.job.ref_type + "|" + sh.job.ref_id : S.ttsPick, cur = ttPlaceObj(curK) || (working && sh && sh.job ? { name: sh.job.ref_name } : null);
     var jobRow = function (act, open) { return '<div class="sk-job">' + skIco("pin") + '<div class="sk-job-t"><b>' + esc(cur.name) + "</b>" + (cur.sub && cur.sub !== cur.name ? "<small>" + esc(cur.sub) + "</small>" : "") + '</div><button class="sk-link" data-a="' + act + '">' + (open ? (es ? "Cerrar" : "Close") : (es ? "Cambiar" : "Change")) + "</button></div>"; };
@@ -4087,14 +4105,19 @@
     var notes = (preview ? '<p class="sk-note">' + (es ? "Vista previa: así lo ve el trabajador. No se guarda nada." : "Preview: this is what the worker sees. Nothing is saved.") + "</p>" : "") +
       (working && p.status === "queued" ? '<p class="sk-note">' + (es ? "Guardado en tu teléfono. Se envía cuando vuelva la señal." : "Saved on your phone. It goes out when the signal is back.") + "</p>" : "") +
       (working && off ? '<p class="tts-locoff">' + (es ? "Activa la ubicación de tu teléfono para marcar. iPhone: Ajustes › Privacidad › Localización › Safari: \"Al usar la app\"." : "Turn on your phone's location to clock. iPhone: Settings › Privacy › Location Services › Safari: \"While Using\".") + "</p>" : "") + ttForgotHtml();
-    var np = skNowParts();
-    var big = working && sh && sh.start ? '<div class="sk-big"><div class="sk-on"><i class="sk-round"></i>' + (es ? "Trabajando" : "On the clock") + '</div>' + (ttCrewUI() ? '<div class="sk-ctime">' + esc(ttHm(sh.start)) + '</div><div class="sk-csub">' + (es ? "Hora de entrada" : "Check-in time") + "</div></div>" : '<div class="sk-ctime" data-sk-since="' + esc(sh.start) + '">' + skHms(sh.start) + '</div><div class="sk-csub">' + (es ? "Desde las " : "Since ") + ttHm(sh.start) + "</div></div>")
-      : '<div class="sk-big"><div class="sk-ctime" data-sk-now>' + esc(np[0]) + '</div><div class="sk-csub">' + esc(np[1]) + "</div></div>";
+    var np = skNowParts(), rec0 = (t.recent || [])[0] || {}, outAt = working ? "" : [S.ttLast && S.ttLast.at, rec0.end].filter(Boolean).sort().pop() || "", dayKey = function (d) { return new Date(d).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); };
+    if (outAt && dayKey(outAt) !== dayKey(Date.now())) outAt = "";
+    /* One line that answers «did it take?»: on its way, on the phone, or saved. */
+    var rcp = !working && !outAt ? "" : '<div class="sk-rcp" role="status" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:16px;font-weight:500;color:var(' + (q ? "--t3" : "--ok") + ')">' + (q ? (late ? (es ? "Guardada en tu teléfono; se manda sola" : "Saved on your phone; it sends itself") : (es ? "Mandando a la oficina…" : "Sending to the office…")) : skIco("check") + (working ? (es ? "Entrada guardada" : "Check-in saved") : (es ? "Salida guardada · " : "Check-out saved · ") + ttHm(outAt))) + "</div>";
+    if (t.relog && Date.now() - parseInt(devId().slice(1, 9), 36) < 18 * 36e5) notes = '<p class="sk-note" style="font-size:15px;line-height:1.45;color:var(--ink);background:var(--ok-soft);padding:12px 14px"><b>' + (es ? "Este teléfono cierra tu sesión cada vez." : "This phone signs you out every time.") + "</b> " + (es ? "Seguramente abres el portal en una pestaña privada. Ábrelo en una pestaña normal y entra una sola vez." : "You're probably opening the portal in a private tab. Open it in a normal tab and log in once.") + "</p>" + notes;
+    var big = working && sh && sh.start ? '<div class="sk-big"><div class="sk-on"><i class="sk-round"></i>' + (es ? "Trabajando" : "On the clock") + '</div>' + (ttCrewUI() ? '<div class="sk-ctime" data-sk-since="' + esc(sh.start) + '" data-sk-base="' + skDoneS() + '">' + skHms(sh.start, skDoneS()) + '</div><div class="sk-csub">' + (es ? "Tiempo trabajado hoy" : "Time worked today") + "</div>" + rcp + skInCard(sh, es, q) + "</div>" : '<div class="sk-ctime" data-sk-since="' + esc(sh.start) + '">' + skHms(sh.start) + '</div><div class="sk-csub">' + (es ? "Desde las " : "Since ") + ttHm(sh.start) + "</div>" + rcp + "</div>")
+      : ttCrewUI() && outAt && skDoneS() ? '<div class="sk-big"><div class="sk-ctime">' + skHms("", skDoneS()) + '</div><div class="sk-csub">' + (es ? "Tiempo trabajado hoy" : "Time worked today") + "</div>" + rcp + "</div>"
+      : '<div class="sk-big"><div class="sk-ctime" data-sk-now>' + esc(np[0]) + '</div><div class="sk-csub">' + esc(np[1]) + "</div>" + rcp + "</div>";
     var ok = working || !!S.ttsPick, kind = working ? "out" : "in";
     var go = '<button class="sk-go ' + kind + '" data-a="ttsGo" data-k="' + kind + '"' + (busy || !ok ? " disabled" : "") + ">" + (busy ? esc(S.ttSync && S.ttSync.st === "locating" ? (es ? "Buscando tu ubicación…" : "Finding your location…") : tx("saving")) : working ? (es ? "Salida" : "Check out") : skIco("clock") + (es ? "Entrada" : "Check in")) + "</button>";
-    var noHrs = ttCrewUI();   // 21-dic (#856, liability): the crew never see their own hours; the office does
-    var wk = noHrs ? "" : '<button class="sk-wk" data-a="skRec" aria-expanded="' + !!S.skRec + '">' + (es ? "Esta semana" : "This week") + " · <b>" + ttDur(skWeekMin()) + "</b></button>";
-    var rec = noHrs ? ttMissLink() : S.skRec ? '<div class="sk-rec">' + ttRecentHtml() + ttMissLink() + "</div>" : "";
+    var noHrs = ttCrewUI();   // 21-dic (#856) and 23-dic: the crew never see the hours of other days or the week; the office does
+    var wk = noHrs ? (preview || (t.recent || []).length ? '<button class="sk-wk" data-a="skRec" aria-expanded="' + !!S.skRec + '">' + (S.skRec ? (es ? "Ocultar mis entradas" : "Hide my check-ins") : (es ? "Mis entradas" : "My check-ins")) + "</button>" : "") : '<button class="sk-wk" data-a="skRec" aria-expanded="' + !!S.skRec + '">' + (es ? "Esta semana" : "This week") + " · <b>" + ttDur(skWeekMin()) + "</b></button>";
+    var rec = noHrs ? (S.skRec ? skInsHtml(es) : "") + ttMissLink() : S.skRec ? '<div class="sk-rec">' + ttRecentHtml() + ttMissLink() + "</div>" : "";
     var L0 = S.ttLast, sheet = "";
     if (L0 && !working && S.skSheetDone !== L0.at) {
       if (L0.ask) sheet = '<div class="sk-scrim"></div><div class="sk-sheet" role="dialog" aria-label="' + (es ? "Tu día" : "Your day") + '"><i class="sk-grab sk-round"></i><h3>' + (noHrs ? (es ? "Salida guardada" : "Checked out") : ttDur(L0.min) + (es ? " hoy" : " today")) + "</h3><p>" + (cur ? esc(cur.name) + " · " : "") + (es ? "Salida " : "Checked out ") + ttHm(L0.at) + "</p>" + ttMealBox() +
@@ -4122,7 +4145,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261223103846";
+  var BUILD = "20261223102217";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -7437,19 +7460,32 @@
   function ttJobName(j) { if (!j) return ""; var a = ttActName(j); return (j.ref_name || (ttL() === "es" ? "Sin jobsite" : "No jobsite")) + (a ? " · " + a : ""); }
   function ttKey() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
   function ttQKey() { return "bsp_ttq_" + (S.me && S.me.key); }
-  function ttQ(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(ttQKey()) || "[]"); localStorage.setItem(ttQKey(), JSON.stringify(v)); } catch (e) { return v === undefined ? (S.ttMemQ || []) : (S.ttMemQ = v); } }
+  function ttQ(v) { try { if (v === undefined) return S.ttMemQ || JSON.parse(localStorage.getItem(ttQKey()) || "[]"); localStorage.setItem(ttQKey(), JSON.stringify(v)); S.ttMemQ = null; } catch (e) { return v === undefined ? (S.ttMemQ || []) : (S.ttMemQ = v); } }
+  /* 23-dic (José tapped 25 times; Reyna: «no sabes si checaste»): an older answer from the server used to erase a tap still on its way, so the
+     screen went back to «Check in». Now every answer is the base and the taps the phone hasn't delivered go on top, in order. */
+  function ttQDrop(key) { ttQ(ttQ().filter(function (x) { return x.client_key !== key; })); if (S.ttLive) delete S.ttLive[key]; }
+  function ttQPut(ev) { ttQ(ttQ().map(function (x) { return x.client_key === ev.client_key ? ev : x; })); }
+  function ttWrote(set) { try { if (set) localStorage.setItem("bsp-tt-wrote", String(Date.now())); return Date.now() - Number(localStorage.getItem("bsp-tt-wrote") || 0) < 200000; } catch (e) { return true; } }   // the fast copy can be up to 180 s old: after a tap the clock is read from Google
+  function ttBaseSet(st, part) {
+    S.ttBase = part ? Object.assign({}, (S.tt && S.ttBase) || S.tt || {}, st) : st; S.tt = Object.assign({}, S.ttBase);
+    ttQ().forEach(function (ev) {
+      var on = S.tt.mode && S.tt.mode !== "off"; if (ev.kind === "in" ? on : !on) return;
+      ttLocalApply(ev.kind, { act: ev.act, act_note: ev.act_note, scope_id: ev.scope_id, ref_type: ev.ref_type, ref_id: ev.ref_id, ref_name: ev.ref_name }, ev, S.ttLive && S.ttLive[ev.client_key] ? "sending" : "queued");
+    });
+    return S.tt;
+  }
   /* 16-dic (audit): «The portal is busy» at 7 am used to undo the tap; a passing problem now keeps it on the phone and sends it later.
      Only passing problems: a real «no» from the server (wrong action, clock off) still shows its reason. */
   function ttPassing(e) { return e instanceof TypeError || /fetch|network|offline|didn't answer|can't reach|busy|ocupad|took too long|tard[oó] demasiado|timeout|timed out/i.test((e && e.message) || ""); }
   function ttCacheName() { return ttCrewUI() ? "ttc" : "tt"; }
   function ttSaveState() { if (S.tt && !S.viewAs) cacheSet(ttCacheName(), S.tt); }   // after each tap, so the next opening starts from the right button
   function ttLoad() {
-    if (S.booting && !S.viewAs) { if (!S.tt) { var cb = cacheGet(ttCacheName()); if (cb && (cb.reviewer != null || cb.enabled != null)) { S.tt = cb; S.ttStale = 1; } } return; }
-    if (S.ttBusy || !S.token) return; S.ttBusy = 1;
+    if (S.booting && !S.viewAs) { if (!S.tt) { var cb = cacheGet(ttCacheName()); if (cb && (cb.reviewer != null || cb.enabled != null)) { S.tt = cb; S.ttBase = null; S.ttStale = 1; } } return; }
+    if (S.ttBusy || !S.token) return; S.ttBusy = 1; var gen0 = S.ttGen || 0;
     if (!S.viewAs) ttPerm().then(function (st) { if (st === "granted") ttWarm(120000); });
-    if (!S.tt && !S.viewAs) { var ct = cacheGet(ttCacheName()); if (ct && (ct.reviewer != null || ct.enabled != null)) { S.tt = ct; S.ttStale = 1; setTimeout(function () { keepScroll(render); }, 0); } }   // the last copy right away (the crew too), fresh a moment later
+    if (!S.tt && !S.viewAs) { var ct = cacheGet(ttCacheName()); if (ct && (ct.reviewer != null || ct.enabled != null)) { S.tt = ct; S.ttBase = null; S.ttStale = 1; setTimeout(function () { keepScroll(render); }, 0); } }   // the last copy right away (the crew too), fresh a moment later
     if (S.tt && S.tt.reviewer && !S.ttR && !ttCrewUI()) ttReviewLoad();                 // the dashboard starts loading at the same time, not after
-    call("ttState", {}).then(function (r) { S.tt = r; S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; if (!S.viewAs) cacheSet(ttCacheName(), r); if (r.reviewer && !S.ttR && !ttCrewUI()) ttReviewLoad(); ttSitesSync(); }).catch(function (e) {
+    call("ttState", {}).then(function (r) { if (S.tt && S.tt.mode && (S.ttGen || 0) !== gen0) { if (!ttQ().length && !S.ttWorking) setTimeout(ttLoad, 1500); return; } if (S.viewAs) S.tt = r; else ttBaseSet(r); S.ttStale = 0; S.ttErr = ""; S.ttTries = 0; ttSaveState(); if (r.reviewer && !S.ttR && !ttCrewUI()) ttReviewLoad(); ttSitesSync(); }).catch(function (e) {
       S.ttErr = e.message; if ((S.ttTries = (S.ttTries || 0) + 1) < 3) setTimeout(function () { if (!S.tt) { S.ttErr = ""; keepScroll(render); } }, 2500 * S.ttTries);   // quietly try again (e.g. right after logging in)
     }).then(function () { S.ttBusy = 0; ttFlush(); keepScroll(render); });
   }
@@ -7510,7 +7546,7 @@
     call("ttSiteCodes", {}).then(function (r) { if (r && Array.isArray(r.sites)) sc.setSites(r.sites); }).catch(function () { S.ttSitesAt = 0; });   // the server action is not there yet: nothing changes
   }
   async function ttDo(kind, job, declared, noLoc, skipPre) {
-    if (S.ttWorking) return; var prevSync = S.ttSync; S.ttWorking = 1; S.ttSync = { st: "locating" }; S.modal = null; keepScroll(render);
+    if (S.ttWorking) return; if (!(S.tt && S.tt.preview)) S.ttGen = (S.ttGen || 0) + 1; var prevSync = S.ttSync; S.ttWorking = 1; S.ttSync = { st: "locating" }; S.modal = null; keepScroll(render);
     var ev = Object.assign({ kind: kind, client_key: ttKey(), device_at: new Date().toISOString(), seq: Date.now(), device: (navigator.userAgent || "").slice(0, 200) }, job || {});
     if (declared) ev.declare_at = declared;
     var needLoc = kind === "in" || (kind === "switch" && !!(job && job.ref_id)), locStop = function (denied) { S.ttWorking = 0; S.ttSync = prevSync; S.modal = { type: "lsxTtLoc", denied: denied ? 1 : 0, kind: kind, job: job, declared: declared }; keepScroll(render); if (denied) locVideoShow(); };
@@ -7524,7 +7560,7 @@
     if (both[1]) ev.ip = both[1]; ev.device_id = devId(); S.ttSync = { st: "saving" }; keepScroll(render);
     try {
       if (!navigator.onLine || ttQ().length) throw new TypeError("offline");                 // keep the order: queued taps go first
-      var r = await call("ttPunch", ev); S.tt = Object.assign(S.tt || {}, r.state); ttSaveState(); S.ttSync = { st: "ok", at: r.event.recv_at }; S.ttPres = r.presence || null; S.ttExplained = 0;
+      var r = await call("ttPunch", ev); S.ttGen++; ttWrote(1); ttBaseSet(r.state, 1); ttSaveState(); S.ttSync = { st: "ok", at: r.event.recv_at }; S.ttPres = r.presence || null; S.ttExplained = 0; ttAlready(r);
       if (r.presence && r.presence.retry) ttQuietRetry(r.state && r.state.shift && r.state.shift.id);
       if (r.summary) { if (ttSimple()) S.ttLast = { at: r.event.at, min: r.state.today_min, shift: r.summary.id, ask: !!r.summary.ask_meal }; else S.modal = { type: "lsxTtSum", s: r.summary }; }
       if (declared) await ttDeclare(r.event.id, declared, kind);
@@ -7532,43 +7568,40 @@
     } catch (e) {
       if (ttPassing(e)) {
         ev.offline = true; var q = ttQ(); q.push(ev); ttQ(q); S.ttSync = { st: "pending", n: q.length };
-        ttLocalApply(kind, job, ev, "queued");
+        ttBaseSet({}, 1);
         ttSaveState();                                                                     // saved without signal: the next opening shows it too
       } else { S.ttSync = { st: "err", msg: e.message }; }
     }
     S.ttWorking = 0; keepScroll(render);
   }
   function ttLocalApply(kind, job, ev, pres) {
-    job = job || {}; var keepJob = (S.tt && S.tt.shift && S.tt.shift.job) || {};
+    job = job || {}; var keepJob = (S.tt && S.tt.shift && S.tt.shift.job) || {}, day = skDay(ev.device_at), sh0 = S.tt && S.tt.shift, list = ((S.tt && S.tt.recent) || []).slice();
+    if (S.tt && S.tt.today && S.tt.today !== day) S.tt = Object.assign({}, S.tt, { today: day, today_done_s: 0 });
+    if (S.tt && kind === "out" && sh0 && sh0.start) { S.tt.today_done_s = (Number(S.tt.today_done_s) || 0) + Math.max(0, Math.floor((new Date(ev.device_at) - new Date(sh0.start)) / 1000)); if (list[0] && list[0].day === day) list[0] = Object.assign({}, list[0], { end: ev.device_at, open: false }); S.tt.recent = list; }
+    if (S.tt && kind === "in") S.tt.recent = [{ day: day, place: job.ref_name || "", start: ev.device_at, end: null, open: true, addr: "", loc: true }].concat(list);
     if (kind === "in" && job.ref_id && !job.ref_name) { var sg = (S.tt && S.tt.suggest) || {}; Object.keys(sg).forEach(function (k) { (Array.isArray(sg[k]) ? sg[k] : []).forEach(function (x) { if (x && x.ref_id === job.ref_id) job = Object.assign({}, job, { ref_name: x.name || x.ref_name || "" }); }); }); }
     S.tt = Object.assign(S.tt || {}, { mode: kind === "presence" ? (S.tt && S.tt.mode) || "work" : TT_NEXT[kind], shift: kind === "out" ? null : Object.assign({}, kind === "in" ? { start: ev.device_at } : (S.tt && S.tt.shift) || { start: ev.device_at }, kind === "in" || kind === "switch" ? { job: Object.assign({}, kind === "switch" && !job.ref_id ? keepJob : {}, job, kind === "switch" && !job.ref_id ? { ref_type: keepJob.ref_type, ref_id: keepJob.ref_id, ref_name: keepJob.ref_name } : {}) } : {}) });
     if (kind === "in" || kind === "presence" || (kind === "switch" && job && job.ref_id)) S.tt.presence = { status: pres };
   }
-  /* The crew's tap (30-nov): the screen changes now; location + save go behind, in order (S.ttChain). */
+  /* The crew's tap (30-nov): the screen changes now; location + save go behind, in order. 23-dic: it's written on the phone first,
+     so closing the portal right after the tap (or Google being busy) doesn't lose it; the next opening sends it with its real time. */
   var TT_FAST = { "in": 1, out: 1, "switch": 1, meal_start: 1, meal_end: 1, rest_start: 1, rest_end: 1 };
   function ttFast(kind, job, ev, needLoc, noLoc) {
-    var before = S.tt ? JSON.parse(JSON.stringify(S.tt)) : null, prevLast = S.ttLast;
-    ttLocalApply(kind, job, ev, "sending"); if (kind === "out") S.ttLast = { at: ev.device_at, min: ((before && before.today_min) || 0) + (before && before.shift ? Math.max(0, Math.round((Date.now() - new Date(before.shift.start)) / 60000)) : 0), shift: "", ask: false };
-    S.ttPres = null; S.ttSync = { st: "sending" }; S.ttWorking = 0; S.ttSending = (S.ttSending || 0) + 1; ttSaveState(); keepScroll(render);
-    var run = async function () {
-      try {
-        var both = await Promise.all([ttLoc(), ttIp()]); ev.loc = both[0]; if (both[1]) ev.ip = both[1]; ev.device_id = devId(); if (noLoc) ev.no_loc_reason = noLoc;
-        if (needLoc && !noLoc && /^(denied|unsupported)$/.test(ev.loc.status || "")) {          // location off: back, and the usual "turn it on / write why"
-          S.tt = before; S.ttLast = prevLast; ttSaveState(); S.ttSync = null; S.modal = { type: "lsxTtLoc", denied: 1, kind: kind, job: job, declared: "" }; locVideoShow(); return;
-        }
-        if (!navigator.onLine || ttQ().length) throw new TypeError("offline");
-        var r = await call("ttPunch", ev); S.tt = Object.assign(S.tt || {}, r.state); ttSaveState(); S.ttSync = { st: "ok", at: r.event.recv_at }; S.ttPres = r.presence || null; S.ttExplained = 0;
-        if (r.presence && r.presence.retry) ttQuietRetry(r.state && r.state.shift && r.state.shift.id);
-        if (r.summary) { if (ttSimple()) S.ttLast = { at: r.event.at, min: r.state.today_min, shift: r.summary.id, ask: !!r.summary.ask_meal }; else S.modal = { type: "lsxTtSum", s: r.summary }; }
-        if (job && job.ref_id) try { localStorage.setItem("bsp_tt_last_" + S.me.key, job.ref_type + "|" + job.ref_id); } catch (x) {}
-      } catch (e) {
-        if (ttPassing(e)) {   // no signal, Google not answering or busy: kept on the phone, sent later
-          ev.offline = true; var q = ttQ(); q.push(ev); ttQ(q); S.ttSync = { st: "pending", n: q.length };
-          if (S.tt && S.tt.presence && S.tt.presence.status === "sending") S.tt.presence = { status: "queued" }; ttSaveState();
-        } else { S.tt = before; S.ttLast = prevLast; ttSaveState(); S.ttSync = { st: "err", msg: e.message }; }   // the server said no: back, with the reason
-      } finally { S.ttSending--; keepScroll(render); }
-    };
-    S.ttChain = (S.ttChain || Promise.resolve()).then(run, run);
+    var t0 = S.tt || {}; if (noLoc) ev.no_loc_reason = noLoc; if (needLoc && !noLoc) ev.need_loc = 1;
+    if (kind === "out") S.ttLast = { at: ev.device_at, min: (t0.today_min || 0) + (t0.shift ? Math.max(0, Math.round((Date.now() - new Date(t0.shift.start)) / 60000)) : 0), shift: "", ask: false };
+    S.ttLive = S.ttLive || {}; S.ttLive[ev.client_key] = 1; ttQ(ttQ().concat([ev])); ttBaseSet({}, 1);
+    S.ttPres = null; S.ttSync = { st: "sending" }; S.ttWorking = 0; ttSaveState(); keepScroll(render); ttFlush();
+  }
+  function ttAlready(r) { if (r && r.status === "already") toast(ttL() === "es" ? "Ya tenías entrada desde las " + ttHm(r.event.at) : "You were already checked in since " + ttHm(r.event.at)); }
+  /* A second tap by accident: «Check out» sits where «Check in» was. Within 10 minutes of the last one, ask first. */
+  function ttTooSoon(k) {
+    var t = S.tt || {}, rec = (t.recent || [])[0] || {}, l = k === "out" ? t.shift && t.shift.start : [S.ttLast && S.ttLast.at, rec.end].filter(Boolean).sort().pop(), d = l ? Date.now() - new Date(l) : -1;
+    return !t.preview && d >= 0 && d < 600000 ? l : "";
+  }
+  function ttSureModal(m) {
+    var es = ttL() === "es", out = m.k === "out", name = out ? (S.tt && S.tt.shift && S.tt.shift.job && S.tt.shift.job.ref_name) || "" : "";
+    return "<h2>" + (out ? (es ? "Sí tienes entrada" : "You're checked in") : (es ? "Tu salida ya quedó" : "You're checked out")) + "</h2><p>" + (out ? (es ? "Entrada " : "Checked in at ") : (es ? "Salida " : "Checked out at ")) + "<b>" + ttHm(m.at) + "</b>" + (name ? " · " + esc(name) : "") + ". " +
+      (out ? (es ? "No tienes que volver a checar. Para cambiar de obra usa «Cambiar»." : "You don't need to tap again. To move to another jobsite, use Change.") : (es ? "No tienes que volver a checar." : "You don't need to tap again.")) + '</p><div class="actions"><button type="button" class="btn ghost" data-a="ttsSure" data-k="' + m.k + '">' + (out ? (es ? "Marcar salida" : "Check out now") : (es ? "Nueva entrada" : "Check in again")) + '</button><button type="button" class="btn" data-a="close">' + (es ? "Está bien" : "OK, got it") + "</button></div>";
   }
   /* Preview (Jesús viewing as #labor, #pm or #crew): the clock works on screen, the way a worker sees it, but nothing is saved. */
   function ttPreviewPunch(kind, job, ev) {
@@ -7576,13 +7609,13 @@
     if (job.ref_id && !job.ref_name) { var sg = t.suggest || {}; Object.keys(sg).forEach(function (k) { (Array.isArray(sg[k]) ? sg[k] : []).forEach(function (x) { if (x && x.ref_id === job.ref_id) job.ref_name = x.name || x.ref_name || ""; }); }); }
     if (kind === "out") {
       var st = t.shift ? new Date(t.shift.start) : new Date(now), min = Math.max(1, Math.round((new Date(now) - st) / 60000));
-      t.today_min = (t.today_min || 0) + min; t.mode = "off"; t.shift = null; t.presence = null;
+      t.today_min = (t.today_min || 0) + min; t.today_done_s = (Number(t.today_done_s) || 0) + Math.max(1, Math.floor((new Date(now) - st) / 1000)); t.mode = "off"; t.shift = null; t.presence = null;
       var rec = (t.recent || [])[0]; if (rec && !rec.end) { rec.end = now; rec.paid_min = min; rec.open = false; }
       if (ttSimple()) S.ttLast = { at: now, min: t.today_min, shift: "preview", ask: false };
     } else {
       t.mode = kind === "presence" ? t.mode || "work" : TT_NEXT[kind];
       t.shift = Object.assign({}, t.shift || { id: "preview", start: now }, kind === "in" || kind === "switch" ? { job: Object.assign({}, kind === "switch" && !job.ref_id ? keepJob : {}, job) } : {});
-      if (kind === "in") { t.presence = { status: "recorded" }; t.recent = [{ day: t.today, place: job.ref_name || "", start: now, end: null, open: true, paid_min: null, presence: "" }].concat(t.recent || []).slice(0, 8); }
+      if (kind === "in") { t.presence = { status: "recorded" }; t.recent = [{ day: t.today, place: job.ref_name || "", start: now, end: null, open: true, loc: true, paid_min: null, presence: "" }].concat(t.recent || []).slice(0, 8); }
     }
     S.ttSync = { st: "ok", at: now }; toast(ttL() === "es" ? "Vista previa: no se guardó nada" : "Preview: nothing was saved");
   }
@@ -7593,21 +7626,38 @@
       if (!S.tt || !S.tt.shift || S.tt.shift.id !== sid || S.tt.mode === "off") return;
       try { var both = await Promise.all([ttLoc(), ttIp()]); if (!both[0] || both[0].status !== "ok") return;
         var r = await call("ttPunch", { kind: "presence", client_key: ttKey(), device_at: new Date().toISOString(), device_id: devId(), device: (navigator.userAgent || "").slice(0, 200), loc: both[0], ip: both[1] || "" });
-        if (r && r.state) S.tt = Object.assign(S.tt, r.state); } catch (e) {}
+        if (r && r.state) ttBaseSet(r.state, 1); } catch (e) {}
     }, ms); });
   }
   async function ttFlush() {
-    var q = ttQ(); if (!q.length || S.ttFlushing || !navigator.onLine) { if (q.length) S.ttSync = { st: "pending", n: q.length }; return; }
-    S.ttFlushing = 1;
+    if (!S.tt || !ttQ().length || S.ttFlushing || S.viewAs || !S.token) return;
+    if (!navigator.onLine) { S.ttLive = {}; S.ttSync = { st: "pending", n: ttQ().length }; ttBaseSet({}, 1); return keepScroll(render); }
+    S.ttFlushing = 1; var ev, again = 0;
     try {
-      while ((q = ttQ()).length) {                                                          // read the phone's list again each time: a tap made while sending stays in it
-        var ev = q[0], evKey = JSON.stringify(ev);
-        try { var r = await call("ttPunch", ev); S.tt = Object.assign(S.tt || {}, r.state); if (ev.declare_at && r.event && !r.dup) await ttDeclare(r.event.id, ev.declare_at, ev.kind); if (r.status === "conflict") S.ttSync = { st: "err", msg: ttL() === "es" ? "Un registro sin señal no cuadró; la oficina lo revisará." : "An offline record didn't fit; the office will review it." }; }
-        catch (e) { if (e instanceof TypeError || /busy|ocupad|try again|intenta|took too long|tard|timeout|network|fetch|failed|log in again|inicia sesi/i.test(e.message || "")) break; S.ttSync = { st: "err", msg: e.message }; }   // a passing problem (Google busy, slow, session): keep it on the phone and try again later; never lose a tap
-        var now = ttQ(), at = now.map(function (x) { return JSON.stringify(x); }).indexOf(evKey); if (at > -1) now.splice(at, 1); ttQ(now); q = now;   // take off only the tap just sent
+      while ((ev = ttQ()[0])) {                                                           // read the phone's list again each time: a tap made while sending stays in it
+        var key = ev.client_key, live = !!(S.ttLive && S.ttLive[key]) && !ev.offline && Date.now() - new Date(ev.device_at) < 60000, kind = ev.kind;
+        if (!ev.loc) {
+          var both = await Promise.all([ttLoc(), ttIp()]);
+          if (live && ev.need_loc && /^(denied|unsupported)$/.test(both[0].status || "")) {   // location off: back, and the usual "turn it on / write why"
+            ttQDrop(key); S.ttGen = (S.ttGen || 0) + 1; ttBaseSet({}, 1); ttSaveState(); S.ttSync = null; S.modal = { type: "lsxTtLoc", denied: 1, kind: kind, job: { act: ev.act, act_note: ev.act_note, scope_id: ev.scope_id, ref_type: ev.ref_type, ref_id: ev.ref_id }, declared: "" }; locVideoShow(); again = 1; continue;
+          }
+          ev.loc = both[0]; if (both[1]) ev.ip = both[1]; ev.device_id = devId(); ttQPut(ev);
+        }
+        var body = Object.assign({}, ev), r; delete body.need_loc; if (!live) body.offline = true;   // late: its own time counts, not the time it arrived
+        try { r = await call("ttPunch", body); }
+        catch (e) {
+          if (ttPassing(e) || /try again|intenta|failed|log in again|inicia sesi/i.test(e.message || "")) { ev.offline = true; ttQPut(ev); S.ttLive = {}; S.ttSync = { st: "pending", n: ttQ().length }; if (S.tt) ttBaseSet({}, 1); break; }   // Google busy, slow, session: it stays on the phone; never lose a tap
+          ttQDrop(key); S.ttGen = (S.ttGen || 0) + 1; if (kind === "out") S.ttLast = null; ttBaseSet({}, 1); ttSaveState(); S.ttSync = { st: "err", msg: e.message }; again = 1; continue;   // a real «no»: show the reason and ask the server how the clock really is
+        }
+        ttQDrop(key); S.ttGen = (S.ttGen || 0) + 1; ttWrote(1); ttBaseSet(r.state, 1); ttSaveState(); S.ttPres = r.presence || null; S.ttExplained = 0; ttAlready(r);
+        S.ttSync = r.status === "conflict" ? { st: "err", msg: ttL() === "es" ? "Un registro sin señal no cuadró; la oficina lo revisará." : "An offline record didn't fit; the office will review it." } : { st: "ok", at: r.event && r.event.recv_at };
+        if (ev.declare_at && r.event && !r.dup) await ttDeclare(r.event.id, ev.declare_at, kind);
+        if (live && r.presence && r.presence.retry) ttQuietRetry(r.state && r.state.shift && r.state.shift.id);
+        if (live && r.summary && S.tt.mode === "off") { if (ttSimple()) S.ttLast = { at: r.event.at, min: r.state.today_min, shift: r.summary.id, ask: !!r.summary.ask_meal }; else S.modal = { type: "lsxTtSum", s: r.summary }; }
+        if ((kind === "in" || kind === "switch") && ev.ref_id) try { localStorage.setItem("bsp_tt_last_" + S.me.key, ev.ref_type + "|" + ev.ref_id); } catch (x) {}
+        keepScroll(render);
       }
-      if (!q.length && (!S.ttSync || S.ttSync.st === "pending")) S.ttSync = { st: "ok", at: new Date().toISOString() };
-    } finally { S.ttFlushing = 0; keepScroll(render); }
+    } finally { S.ttFlushing = 0; if (again) ttLoad(); keepScroll(render); }
   }
   window.addEventListener("online", function () { if (S.token) { ttFlush(); ttSitesSync(); } });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && S.token && S.tt) ttSitesSync(); });   // a phone left open for days still gets each day's site codes
@@ -8044,6 +8094,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-23a", fecha: "Dec 23", puntos: ["<b>Crew clock, fixed:</b> a check-in no longer gets lost if they close the portal right after tapping, and the screen no longer goes back to «Check in» while it's being sent. A second tap by accident asks first, so there are no more repeated records to delete.", "<b>What the crew sees now:</b> today's time running (it starts at check-in and stops at check-out), the time, date and address of the check-in, and «My check-ins»: date, time and place, without hours. Hours of other days and the week stay only with the office.", "<b>For the office nothing changes:</b> Hours keeps every record, day and week. A real check-out that arrives late now replaces the automatic one.", "If a phone signs the person out every time, the clock tells them to open the portal in a normal tab, not a private one."] },
     { id: "2026-12-18e", fecha: "Dec 17 (night)", puntos: ["New project → drop the contract or bid PDF: the portal reads the address, client, every price line and the total, shows what to check, and creates the project only when you press Create (nobody invited, no emails). If the job is already in the portal, it offers «Fill that one in» instead of making a second one."] },
     { id: "2026-12-18d", fecha: "Dec 17 (late)", puntos: ["Invoice breakdown now reads like an Excel / AIA G703 sheet: Scheduled · Previous · This period · To date · % · Balance, with a TOTAL row and the retainage under it."] },
     { id: "2026-12-18c", fecha: "Dec 17 (late)", puntos: ["Inbox: it scrolls again, and tapping any notice takes you to it.", "Client view opened from a project now shows only that project, exactly what that client sees."] },
@@ -8902,7 +8953,9 @@
       if (!lm.denied) { S.modal = null; return ttDo(lm.kind, lm.job, lm.declared, "", true); }
       return locProbe(9000).then(function (p) { if (p === "denied") return toast(ttL() === "es" ? "Sigue apagada. Si ya la activaste, cierra y vuelve a abrir el portal." : "It's still off. If you turned it on, close and reopen the portal."); S.modal = null; ttDo(lm.kind, lm.job, lm.declared, "", true); }); }
     if (a === "ttsLocNo") { var nr = ((root.querySelector("[data-tts-noloc]") || {}).value || "").trim(), lm2 = S.modal; if (nr.length < 5) return toast(ttL() === "es" ? "Escribe por qué (mínimo 5 letras)." : "Write why (5 letters or more)."); if (!lm2) return; S.modal = null; ttLocIntroSeen(1); return ttDo(lm2.kind, lm2.job, lm2.declared, nr, true); }
+    if (a === "ttsSure") { S.modal = null; S.ttSure = b.dataset.k; a = "ttsGo"; }
     if (a === "ttsGo") {
+      var soon = S.ttSure === b.dataset.k ? "" : ttTooSoon(b.dataset.k); S.ttSure = ""; if (soon) { S.modal = { type: "lsxTtSure", k: b.dataset.k, at: soon }; return keepScroll(render); }
       var gk = b.dataset.k, dec = "", es1 = ttL() === "es";
       if (S.ttsOther) {
         var tv = (root.querySelector("[data-tts-time]") || {}).value || ""; if (!/^\d\d:\d\d$/.test(tv)) return toast(es1 ? "Pon la hora." : "Set the time.");
@@ -9080,6 +9133,7 @@
         '<div class="actions">' + cancel + '<button class="btn" type="submit">' + (m.phone ? "Make a new PIN" : "Create the PIN") + "</button></div></form>";
     }
     if (m.type === "lsxTtLoc") return ttLocModal(m);
+    if (m.type === "lsxTtSure") return ttSureModal(m);
     if (m.type === "lsxLocGate") return locGateModal(m);
     if (m.type === "lsxCloseCrew") return closeCrewModal(m);
     if (m.type === "lsxRename") return renameModal(m);
