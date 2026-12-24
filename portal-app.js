@@ -1679,6 +1679,7 @@
     var again = function () { if (S.modal && S.modal.type === "pdfView" && pvKey(S.modal) === key) keepScroll(render); };
     try {
       var u8 = await pvBytes(m.kind, m.id);
+      if (u8[0] === 0xFF && u8[1] === 0xD8) { c.pages = [URL.createObjectURL(new Blob([u8], { type: "image/jpeg" }))]; c.total = c.done = 1; c.busy = 0; again(); return; }   // a photo
       var lib = await pdfjs(), pdf = await lib.getDocument({ data: u8.slice() }).promise, out = [];
       c.total = pdf.numPages; again();
       for (var n = 1; n <= pdf.numPages; n++) {
@@ -4145,7 +4146,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261223102217";
+  var BUILD = "20261224080500";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -8094,6 +8095,7 @@
     render(); setTimeout(function () { var l = document.querySelector(".ask-msgs"); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 50);
   }
   var WHATS_NEW = [
+    { id: "2026-12-24a", fecha: "Dec 24", puntos: ["<b>Invoices open again:</b> since the morning of Dec 23 the Invoices and Contract & billing screen didn't open in any project. Fixed. No invoice or payment was changed."] },
     { id: "2026-12-23a", fecha: "Dec 23", puntos: ["<b>Crew clock, fixed:</b> a check-in no longer gets lost if they close the portal right after tapping, and the screen no longer goes back to «Check in» while it's being sent. A second tap by accident asks first, so there are no more repeated records to delete.", "<b>What the crew sees now:</b> today's time running (it starts at check-in and stops at check-out), the time, date and address of the check-in, and «My check-ins»: date, time and place, without hours. Hours of other days and the week stay only with the office.", "<b>For the office nothing changes:</b> Hours keeps every record, day and week. A real check-out that arrives late now replaces the automatic one.", "If a phone signs the person out every time, the clock tells them to open the portal in a normal tab, not a private one."] },
     { id: "2026-12-18e", fecha: "Dec 17 (night)", puntos: ["New project → drop the contract or bid PDF: the portal reads the address, client, every price line and the total, shows what to check, and creates the project only when you press Create (nobody invited, no emails). If the job is already in the portal, it offers «Fill that one in» instead of making a second one."] },
     { id: "2026-12-18d", fecha: "Dec 17 (late)", puntos: ["Invoice breakdown now reads like an Excel / AIA G703 sheet: Scheduled · Previous · This period · To date · % · Balance, with a TOTAL row and the retainage under it."] },
@@ -11246,12 +11248,12 @@
   function psF(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
   function psWhen(at) { var d = new Date(String(at).replace(" ", "T")); if (isNaN(d)) return ""; return d.getDate() + " " + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getMonth()] + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase(); }
   function psLine(id) { return PS.lines.filter(function (l) { return l.id === id; })[0]; }
-  function psCur(l) { return PS.ed[l.id] ? PS.ed[l.id].x : l.x; }
-  function psQty(l) { var n = psNum(psCur(l).q, 1); return psOk(n) && n > 0 ? n : l.n; }
+  function psLineCur(l) { return PS.ed[l.id] ? PS.ed[l.id].x : l.x; }
+  function psQty(l) { var n = psNum(psLineCur(l).q, 1); return psOk(n) && n > 0 ? n : l.n; }
   function psKeep() { try { if (Object.keys(PS.ed).length) localStorage.setItem(PS.key, JSON.stringify(PS.ed)); else localStorage.removeItem(PS.key); } catch (e) {} }
   function psDev() { try { var d = localStorage.getItem("bsp-dev"); if (!d) { d = ridNew().slice(0, 20); localStorage.setItem("bsp-dev", d); } return d; } catch (e) { return PS.dev || (PS.dev = ridNew().slice(0, 20)); } }
   function psHead() {
-    var n = 0, t = 0; PS.lines.forEach(function (l) { var v = psTot(psCur(l)); if (psOk(v)) { n++; t += v; } });
+    var n = 0, t = 0; PS.lines.forEach(function (l) { var v = psTot(psLineCur(l)); if (psOk(v)) { n++; t += v; } });
     var N = PS.lines.length, ids = Object.keys(PS.ed), cl = ids.filter(function (id) { return PS.ed[id].clash; }), w = 0, st = "Se guarda solo";
     if (cl.length) { w = 1; st = "Alguien más cambió " + (cl.length === 1 ? "un renglón que tú también cambiaste" : cl.length + " renglones que tú también cambiaste") + ". Escoge cuál se queda."; }
     else if (PS.err) { w = 1; st = "Sin guardar todavía. Tus números están guardados en este aparato y se vuelve a intentar solo."; }
@@ -11259,25 +11261,25 @@
     var o = PS.open && !w; return "<span>" + (n === N ? "Total" : "Vas en") + " <b>" + psM(t) + '</b></span><span class="m">' + (n === N ? "Todo tiene precio" : "Faltan " + (N - n) + (o ? "" : " de " + N)) + (o && st !== "Se guarda solo" ? ' · <span role="status">' + st + "</span>" : "") + '</span>' + (o ? "" : '<span class="ps-st' + (w ? " w" : "") + '" role="status">' + st + "</span>") + '<i class="ps-bar" style="width:' + (N ? n / N * 100 : 0) + '%"></i>';
   }
   function psVal(l) {
-    if (PS.ed[l.id] && PS.ed[l.id].clash) return '<span class="v no">Escoge</span>'; var t = psTot(psCur(l));
+    if (PS.ed[l.id] && PS.ed[l.id].clash) return '<span class="v no">Escoge</span>'; var t = psTot(psLineCur(l));
     return psOk(t) ? '<span class="v">' + psM(t) + (l.by && !PS.ed[l.id] ? "<small>" + esc(String(l.by).split(" ")[0]) + "</small>" : "") + "</span>" : '<span class="v no' + (t === null ? "" : " bad") + '">' + (t === null ? "Falta" : "Revisa") + "</span>";
   }
   function psSum(l) {
-    var t = psTot(psCur(l)); if (t === null) return "<span>Total del renglón</span><small>Sin precio</small>"; if (isNaN(t)) return '<span class="er" style="margin:0">Escribe solo el número, como 24500</span>';
+    var t = psTot(psLineCur(l)); if (t === null) return "<span>Total del renglón</span><small>Sin precio</small>"; if (isNaN(t)) return '<span class="er" style="margin:0">Escribe solo el número, como 24500</span>';
     return "<span>Total del renglón</span><span class=\"tt\">" + psM(t) + (l.u === "global" ? "" : "<small>$" + (t / psQty(l)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " por " + esc(l.u1) + "</small>") + "</span>";
   }
-  function psQn(l) { var n = psNum(psCur(l).q, 1); return n !== null && (isNaN(n) || n <= 0) ? '<div class="er">Escribe la cantidad en número</div>' : psOk(n) && n !== l.n ? '<div class="nt">En los planos medimos ' + psF(l.n) + " " + esc(l.u) + "</div>" : ""; }
+  function psQn(l) { var n = psNum(psLineCur(l).q, 1); return n !== null && (isNaN(n) || n <= 0) ? '<div class="er">Escribe la cantidad en número</div>' : psOk(n) && n !== l.n ? '<div class="nt">En los planos medimos ' + psF(l.n) + " " + esc(l.u) + "</div>" : ""; }
   function psWords(l, x) { var a = []; if (x.q) a.push("Cantidad " + esc(x.q)); if (x.mat) a.push("Material " + esc(x.mat)); if (x.lab) a.push("Labor " + esc(x.lab)); if (x.sub) a.push("Sub " + esc(x.sub)); if (x.note) a.push("«" + esc(x.note) + "»"); return a.join(" · ") || "Lo dejó vacío"; }
   function psInp(k, label, v) { return "<label>" + label + '<input data-ps-k="' + k + '" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="$" value="' + esc(v || "") + '"></label>'; }
   function psEdit(l) {
-    var x = psCur(l), e = PS.ed[l.id];
+    var x = psLineCur(l), e = PS.ed[l.id];
     return '<div class="e">' + (l.h ? '<p class="m">Hojas ' + esc(l.h) + "</p>" : "") +
       (e && e.clash ? '<div class="cl"><b>' + esc(l.by) + "</b> cambió este renglón (" + esc(psWhen(l.at)) + "):<br>" + psWords(l, l.x) + '<br><span class="m">Lo tuyo: ' + psWords(l, x) + '</span><br><button type="button" class="btn ghost" data-ps-pick="theirs">Dejar lo de ' + esc(String(l.by).split(" ")[0]) + '</button><button type="button" class="btn ghost" data-ps-pick="mine">Poner lo mío</button></div>' : "") +
       (l.u === "global" ? "" : '<label for="ps-q">Cantidad</label><div class="q"><input id="ps-q" data-ps-k="q" inputmode="decimal" autocomplete="off" maxlength="20" value="' + esc(x.q || psF(l.n)) + '"><span>' + esc(l.u) + '</span></div><div data-ps-qn>' + psQn(l) + "</div>") +
       '<div class="two">' + psInp("mat", "Material, total", x.mat) + psInp("lab", "Labor, total", x.lab) + "</div>" + psInp("sub", "Precio de sub, total, si lo hace un sub", x.sub) + '<div class="sum" data-ps-sum aria-live="polite">' + psSum(l) + "</div>" +
       '<label>Nota: quién te dio el precio o qué cambia<textarea data-ps-k="note" rows="1" maxlength="300">' + esc(x.note || "") + '</textarea></label></div>';
   }
-  function psRow(l) { var o = PS.open === l.id; return '<div class="r" data-ps-r="' + esc(l.id) + '"><button type="button" data-ps-open aria-expanded="' + o + '"><span><strong>' + esc(l.t) + '</strong><span class="m">' + (l.u === "global" ? "" : '<span data-ps-qty>' + psF(psQty(l)) + "</span> " + esc(l.u) + ". ") + esc(l.d) + "</span>" + (!o && psCur(l).note ? '<span class="m" style="display:block">Nota: ' + esc(psCur(l).note.length > 60 ? psCur(l).note.slice(0, 58) + "…" : psCur(l).note) + "</span>" : "") + "</span><span data-ps-v>" + psVal(l) + "</span></button>" + (o ? psEdit(l) : "") + "</div>"; }
+  function psRow(l) { var o = PS.open === l.id; return '<div class="r" data-ps-r="' + esc(l.id) + '"><button type="button" data-ps-open aria-expanded="' + o + '"><span><strong>' + esc(l.t) + '</strong><span class="m">' + (l.u === "global" ? "" : '<span data-ps-qty>' + psF(psQty(l)) + "</span> " + esc(l.u) + ". ") + esc(l.d) + "</span>" + (!o && psLineCur(l).note ? '<span class="m" style="display:block">Nota: ' + esc(psLineCur(l).note.length > 60 ? psLineCur(l).note.slice(0, 58) + "…" : psLineCur(l).note) + "</span>" : "") + "</span><span data-ps-v>" + psVal(l) + "</span></button>" + (o ? psEdit(l) : "") + "</div>"; }
   function psNq(l) { return l.u === "global" ? "" : psF(psQty(l)) + " " + esc(l.u); }
   function psGrow() { var t = psQ("textarea[data-ps-k=note]"); if (t) { t.style.height = ""; t.style.setProperty("height", Math.max(52, t.scrollHeight + 2) + "px", "important"); } }
   function psQ(s) { return PS.el ? PS.el.querySelector(s) : null; }
@@ -11336,7 +11338,7 @@
     el.addEventListener("click", function (e) {
       var r = e.target.closest("[data-ps-r]"), id = r ? r.dataset.psR : e.target.closest("[data-ps-next]") ? PS.open : null; if (!id) return; e.stopPropagation();
       if (e.target.closest("[data-ps-open]")) return psGo(PS.open === id ? null : id);
-      if (e.target.closest("[data-ps-next]")) { var L = PS.lines, i = L.findIndex(function (l) { return l.id === id; }), nx = L.slice(i + 1).concat(L.slice(0, i)).filter(function (l) { return !psOk(psTot(psCur(l))); })[0]; psLater(100); return psGo(nx ? nx.id : null, true); }
+      if (e.target.closest("[data-ps-next]")) { var L = PS.lines, i = L.findIndex(function (l) { return l.id === id; }), nx = L.slice(i + 1).concat(L.slice(0, i)).filter(function (l) { return !psOk(psTot(psLineCur(l))); })[0]; psLater(100); return psGo(nx ? nx.id : null, true); }
       var p = e.target.closest("[data-ps-pick]"); if (p) { var l = psLine(id); if (p.dataset.psPick === "theirs") delete PS.ed[id]; else { PS.ed[id].clash = 0; PS.ed[id].ver = l.ver; psLater(100); } psKeep(); psRedo(id); psPaint(id); }
     });
     el.addEventListener("input", function (e) {
