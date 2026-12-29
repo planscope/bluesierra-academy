@@ -153,7 +153,7 @@
   /* Google sometimes never starts a request (Executions shows "Failed, 0 s") and the browser would wait for minutes.
      So if there's no answer after a few seconds, the same request goes again with the same id, and the first answer wins.
      The server never does a save twice: a copy of a save still running hears "still working" and waits for its answer. */
-  var SLOW_ACTS = { model3d: 1, bidPdf: 1, bidSubmit: 1, prebidFile: 1, prebidSubPack: 1, invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
+  var SLOW_ACTS = { model3d: 1, model3dLink: 1, bidPdf: 1, bidSubmit: 1, prebidFile: 1, prebidSubPack: 1, invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
     oxAiDraft: 1, oxAiSave: 1, oxBrief: 1, oxEnrich: 1, oxRrScout: 1, oxEnrichCheck: 1, oxFindFree: 1, oxGmailSync: 1, oxCheckReplies: 1, oxImport: 1, oxExport: 1, qbImport: 1, qbFinance: 1, qbMoney: 1, qbSpend: 1, qbSendInvoice: 1, feedback: 1, wipeProject: 1 };
   var MED_ACTS = { todayQueue: 1, getProject: 1, oxHome: 1, ttReview: 1, jcSummary: 1, jcProject: 1, lsHome: 1, oxCalls: 1, oxSetterFirms: 1, oxSetterReached: 1, chatFeed: 1, activity: 1, qbInvoices: 1, qbCustomers: 1 };
   var BG_ACTS = { tick: 1, typing: 1, presence: 1, markRead: 1 };
@@ -189,7 +189,7 @@
   var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, getProject: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttAssignInfo: 1, ttState: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceHours: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
   /* 17-dic: the hours reads came back to the Synology once it ran the same code as Google (@31, bundle daf36e912369); comparar.js
      matched Google on all of them except the running minutes of an open shift, which change with the clock. */
-  var SYN_NOSAVE = { model3d: 1, model3dPrices: 1, invoicePdf: 1, acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
+  var SYN_NOSAVE = { model3d: 1, model3dPrices: 1, model3dLink: 1, invoicePdf: 1, acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = (S.viewAs && S.realMe) || S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
@@ -337,10 +337,10 @@
         if (S.qbReturnErr) { toast("QuickBooks wasn't connected (" + S.qbReturnErr + ")."); S.qbReturnErr = null; }
         if (!S.viewAs) { try { localStorage.setItem("bsp-last-email", r.me.email); } catch (e) {} cacheSet("list", { me: r.me, projects: r.projects }); }
       }
-      if (!h.p && !staff() && S.projects.length === 1 && !(S.me && S.me.ls)) h.p = S.projects[0].id; // a client with one project goes straight to it (unless they also have maintenance: Home shows both)
+      if (!h.p && !staff() && S.projects.length === 1 && !(S.me && S.me.ls) && !m3Mine().length) h.p = S.projects[0].id; // a client with one project goes straight to it (unless they also have maintenance: Home shows both)
       S.tab = h.t || "overview"; pqRoute(h);
       if (h.c) { S.wantChan = h.c; if (S.data && S.pid === h.p) { S.chan = h.c; S.readMark = {}; } history.replaceState(null, "", "#p=" + h.p + "&t=" + S.tab); }
-      if (h.p) {
+      if (h.p && !m3Mine(h).length) {
         if (!S.data || S.data.project.id !== h.p) {
           S.pid = h.p; S.pending = []; S.att = { main: [], thread: [] }; S.readMark = {}; S.picker = null; S.chan = S.wantChan || "client"; S.wantChan = null;
           S.data = cacheGet("p:" + h.p); render();                       // the last copy right away (if there is one), fresh data a moment later
@@ -576,7 +576,7 @@
     if (!staff() && (lsRoleMe || ttc)) head = head + '<div class="chips home-chips">' + (ttc ? [["tt", ttL() === "es" ? (S.me.crew ? "Reloj" : "Horas") : (S.me.crew ? "Clock" : "Hours")]] : []).concat(S.me.labor ? [] : [["projects", "Projects"]], lsRoleMe && !S.me.labor ? [["ls", lsRoleMe === "crew" ? "My route" : "My property"]] : []).map(function (o) { return '<button class="chip' + (view === o[0] ? " on" : "") + '" data-a="homeView" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
     if (SKIN && !staff()) {
       head = '<div class="section-title sk-hd"><div><h2>' + esc(view === "tt" ? (ttL() === "es" ? "Horas" : "Time") : view === "ls" ? (S.me.ls === "crew" ? "My route" : "My property") : skHello()) + "</h2></div></div>";
-      if (view === "projects" && active.length === 1 && !S.skAuto) { S.skAuto = 1; var only1 = active[0].id; setTimeout(function () { if (!S.pid) { var o1 = root.querySelector('[data-a="open"][data-id="' + only1 + '"]'); if (o1) o1.click(); } }, 0); }
+      if (view === "projects" && m3Mine().length) head += m3Cards(); else if (view === "projects" && active.length === 1 && !S.skAuto) { S.skAuto = 1; var only1 = active[0].id; setTimeout(function () { if (!S.pid) { var o1 = root.querySelector('[data-a="open"][data-id="' + only1 + '"]'); if (o1) o1.click(); } }, 0); }
     }
     if (staff() && S.fromToday && view !== "today") head += '<button class="link small td-back" data-a="tdBack">← Back to Today</button>';
     if (view === "tt") return head + ttView();
@@ -4149,7 +4149,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261229105250";
+  var BUILD = "20261229115046";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -10838,6 +10838,7 @@
   }
   /* ---------- 23-dic (Jesús): «el sub nada más lo ve él… no login, no nada, nada más pone la información, el nombre de su compañía y lo manda» ----------
      #bid=<token> opens only that sub's package: its scope, its PDF and the form. English first, with a Spanish switch. */
+  var M3L = (function () { var h = location.hash || "", on = /^#m3=/.test(h); return { on: on, t: on ? (h.match(/^#m3=([a-f0-9]{32})(?:$|[&?])/) || [])[1] || "" : "" }; })();
   var BID = (function () { var h = location.hash || "", on = /^#bid=/.test(h); return { on: on, t: on ? (h.match(/^#bid=([a-f0-9]{32})(?:$|[&?])/) || [])[1] || "" : "" }; })();
   window.addEventListener("hashchange", function () { if (/^#bid=/.test(location.hash) && location.hash.indexOf("#bid=" + (BID.t || "-")) !== 0) location.reload(); });
   var BID_ES = {
@@ -11001,6 +11002,7 @@
   var _renderGrow = render;
   render = function () {
     if (BID.on) return bidRender();
+    if (M3L.on) return m3LinkOpen();
     if ((GROW.sub || (GROW.join && !S.me)) && growPage()) return;
     var r = _renderGrow.apply(this, arguments);
     if (GROW.join && S.me && !S.growJoinShown) { S.growJoinShown = 1; S.modal = { type: "lsxGrowJoin" }; keepScroll(_renderGrow); }
@@ -12510,38 +12512,90 @@
       '<label class="f">Hourly rates <span class="muted small">(one per line: role | rate)</span><textarea name="rates" rows="3" placeholder="Carpenter | 105&#10;Laborer | 85">' + esc((cl.rates || []).map(function (r) { return r.role + " | " + r.rate; }).join("\n")) + "</textarea></label></div>";
   }
   /* ---- The 3D model of a team-only project (29-dic-2026). This file is public, so nothing of the job is here: the model comes from the server with the
-     person's session, and the prices in a second answer that only one account gets. It opens over the portal and stays put while the portal refreshes. ---- */
-  var M3 = null; document.addEventListener("keydown", function (e) { if (e.key === "Escape" && M3 && M3.el) { e.stopPropagation(); m3Close(); } }, true);      // inside the model, Escape only lets go of the part
+     person's session, and the prices in a second answer that only his account gets, plus whoever he turns on with Share. It opens over the portal and stays put while the portal refreshes. ---- */
+  var M3 = null; document.addEventListener("keydown", function (e) { if (e.key === "Escape" && M3 && M3.el && !M3.link) { e.stopPropagation(); if (M3.el.querySelector(".m3-p")) m3Panel(0); else m3Close(); } }, true);      // inside the model, Escape only lets go of the part
   function m3On(pid) { var h = hashState(); return !!(S.token && S.me && !S.viewAs && h.t === "model3d" && h.p === pid); }
   function m3Tab() { return '<div class="empty"><button class="btn" data-a="tab" data-t="model3d">' + pqL("Abrir el 3D", "Open the 3D model") + "</button></div>"; }
   function m3Off() { if (!M3 || !M3.el) return; M3.el.remove(); M3.el = null; M3.n = 0; root.inert = false; delete window.__bsM3; document.documentElement.style.overflow = M3.ov || ""; }
-  function m3Close() { var p = M3 && M3.pid, t = M3 && M3.from; m3Off(); if (p) go(p, t && t !== "model3d" ? t : "prebid"); }
+  function m3Close() { var p = M3 && M3.pid, t = M3 && M3.from, g = p && m3Mine({ p: p, t: "model3d" }).length; m3Off(); if (g) go(""); else if (p) go(p, t && t !== "model3d" ? t : "prebid"); }
   function m3Sync() {
     if (M3 && (!S.token || !S.me || S.me.email !== M3.who)) { m3Off(); M3 = null; }       // another person on this device: nothing stays in memory
     if (S.tab !== "model3d" && S.pid) S.m3From = S.tab;
-    if (M3 && M3.el && m3On(M3.pid)) return;
-    m3Off(); if (S.pid && m3On(S.pid) && S.data && S.data.project && S.data.project.id === S.pid && S.data.model3d) m3Open(S.data.model3d);
+    if (M3 && M3.el && (M3.link || m3On(M3.pid))) return;
+    m3Off(); var gst = S.token && S.me && !S.viewAs ? m3Mine(hashState())[0] : null; if (gst) return m3Open(gst, gst.p);
+    if (S.pid && m3On(S.pid) && S.data && S.data.project && S.data.project.id === S.pid && S.data.model3d) m3Open(S.data.model3d, S.pid);
   }
   function m3Css() { if (document.getElementById("m3-css")) return; var st = document.createElement("style"); st.id = "m3-css";
     st.textContent = "#bs-m3{position:fixed;inset:0;z-index:9990;background:#292733;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);font:16px/1.4 Barlow,system-ui,sans-serif}" +
       "#bs-m3 header{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px 0 4px;flex:none}#bs-m3 button{font:inherit;color:#fff;background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;font-weight:600}#bs-m3 button:focus-visible{outline:2px solid #80DFFF;outline-offset:-2px}" +
-      "#bs-m3 header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#bs-m3 header small{font-size:14px;color:#cfccd6;flex:none}#bs-m3 iframe{flex:1;width:100%;border:0;display:block;background:#292733;min-height:0}" +
+      "#bs-m3 header span{flex:1;min-width:0;line-height:1.2}#bs-m3 header b,#bs-m3 header small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#bs-m3 header small{font-size:13px;font-weight:400;color:#cfccd6;margin-top:2px}#bs-m3.m3-lk .m3-w{top:0}#bs-m3 .m3-s{background:#fff;color:#292733;border-radius:4px;min-height:36px;padding:0 16px;position:relative}#bs-m3 .m3-s::after{content:'';position:absolute;inset:-6px 0}#bs-m3 .m3-s:disabled{opacity:.5}" +
+      "#bs-m3 .m3-p{position:absolute;right:12px;top:calc(56px + env(safe-area-inset-top,0px));width:372px;max-height:calc(100% - 72px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;background:#fff;color:#292733;border-radius:4px;box-shadow:0 8px 32px #0000004d;padding:4px 20px 20px;z-index:3;box-sizing:border-box}#bs-m3 .m3-p button{color:inherit}#bs-m3 .m3-p button:focus-visible{outline-color:#14748d;outline-offset:2px}" +
+      "#bs-m3 .m3-ph{display:flex;align-items:center;justify-content:space-between;margin-right:-12px}#bs-m3 .m3-ph button{display:flex;align-items:center}#bs-m3 .m3-p h2{font:600 20px/1.2 Barlow,system-ui,sans-serif;margin:0;color:inherit}#bs-m3 .m3-p h3{font:600 14px/1.3 Barlow,system-ui,sans-serif;margin:12px 0 0;padding:8px 0;color:#625f66;border-top:1px solid #e3e1db}#bs-m3 .m3-ph+h3{margin-top:4px}" +
+      "#bs-m3 .m3-r{display:flex;align-items:center;gap:16px;padding:8px 0;min-height:44px}#bs-m3 .m3-r span{flex:1;min-width:0}#bs-m3 .m3-r b{display:block;font-weight:600}#bs-m3 .m3-r small{display:block;font-size:14px;color:#625f66;margin-top:2px}#bs-m3 .m3-sw{flex:none;width:52px;min-height:44px;padding:0;position:relative}#bs-m3 .m3-sw::before{content:'';position:absolute;left:0;right:0;top:7px;height:30px;border-radius:15px;background:#8b8891;transition:background .15s}#bs-m3 .m3-sw i{position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#bs-m3 .m3-sw[aria-checked=true]::before{background:#14748d}#bs-m3 .m3-sw[aria-checked=true] i{transform:translateX(22px)}#bs-m3 .m3-sw:disabled{opacity:.6;cursor:default}" +
+      "#bs-m3 .m3-p p{margin:0 0 8px;font-size:15px}#bs-m3 .m3-l{display:flex;gap:8px;margin:8px 0}#bs-m3 .m3-l button{flex:1;border-radius:4px;border:1px solid #14748d}#bs-m3 .m3-p .m3-go{background:#14748d;color:#fff}#bs-m3 .m3-u{width:100%;box-sizing:border-box;font:14px/1.2 Barlow,system-ui,sans-serif;color:#625f66;background:#f3f2ee;border:0;border-radius:4px;padding:10px 12px;text-overflow:ellipsis;height:40px;margin:0}#bs-m3 .m3-p .m3-off{color:#a3341f;padding:0;margin-top:4px}#bs-m3 .m3-p .m3-m{margin:12px 0 0;font-size:14px;color:#625f66}" +
+      "@media(max-width:600px){#bs-m3 .m3-p{left:0;right:0;top:auto;bottom:0;width:auto;max-height:86%;border-radius:12px 12px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}@media (prefers-reduced-motion:reduce){#bs-m3 .m3-sw *,#bs-m3 .m3-sw::before{transition:none}}" +
+      ".m3-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px;margin:0 0 16px;min-height:64px}.m3-card svg{width:24px;height:24px;flex:none}.m3-card b,.m3-card small{display:block}.m3-card small{font-size:14px;opacity:.75;margin-top:2px}" +
+      "#bs-m3 iframe{flex:1;width:100%;border:0;display:block;background:#292733;min-height:0}" +
       "#bs-m3 .m3-w{position:absolute;left:0;right:0;top:calc(48px + env(safe-area-inset-top,0px));bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#292733}#bs-m3 .m3-w p{margin:0;max-width:34ch}#bs-m3 .m3-w button{border:1px solid #ffffff66;border-radius:4px;padding:0 20px}" +
       "#bs-m3 .m3-b{width:220px;height:3px;background:#ffffff30;overflow:hidden}#bs-m3 .m3-b i{display:block;height:100%;width:40%;background:#80DFFF;animation:m3 1.2s ease-in-out infinite}@keyframes m3{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#bs-m3 .m3-b i{animation:none;width:100%}}";
     document.head.appendChild(st); }
-  function m3Open(info) {
-    m3Css(); var pid = S.pid, m = M3 && M3.pid === pid && M3.v === info.v ? M3 : (M3 = { pid: pid, v: info.v, who: S.me.email }), el = document.createElement("div"), run = m.n = Date.now() + Math.random();
+  /* A 3D that he turned on for an architect: it isn't one of their projects, so it comes with who they are. */
+  function m3Mine(h) { var l = (S.me && !S.viewAs && S.me.m3) || []; return !h ? l : h.t === "model3d" ? l.filter(function (x) { return x.p === h.p; }) : []; }
+  function m3Cards() { m3Css(); return m3Mine().map(function (x) { return '<button type="button" class="card m3-card" data-m3go="' + esc(x.p) + '">' + skIco("eye") + "<span><b>" + esc(x.title) + "</b><small>3D model with the price of each item</small></span></button>"; }).join(""); }
+  root.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-m3go]"); if (b) go(b.dataset.m3go, "model3d"); });
+  /* «And a way to share the link without having to login»: #m3=<token> opens only the model, full screen, on any device. */
+  function m3LinkOpen() {
+    if (M3 && M3.el) return; root.innerHTML = ""; if (!M3L.t) M3L.t = "x"; m3Open({ title: "Blue Sierra", link: M3L.t }, "link");
+  }
+  window.addEventListener("hashchange", function () { if (/^#m3=/.test(location.hash) ? location.hash.indexOf("#m3=" + (M3L.t || "-")) !== 0 : M3L.on) location.reload(); });
+  /* Who sees the prices now, in words, always in view. */
+  function m3Who(s) { var es = pqEs(), w = [es ? "tú" : "you"]; if (s.team) w.push(es ? "equipo" : "team"); s.people.forEach(function (x) { if (x.on) w.push(first(x.name)); }); if (s.link && s.link.prices) w.push("link");
+    return w.length === 1 ? pqL("Precios: solo tú", "Prices: only you") : pqL("Precios: ", "Prices: ") + w.join(", "); }
+  function m3And(w) { return w.length < 2 ? w.join("") : w.slice(0, -1).join(", ") + pqL(" y ", " and ") + w[w.length - 1]; }
+  function m3Head() { var m = M3, e = m && m.el && m.el.querySelector("header small"); if (e && m.share) e.textContent = m3Who(m.share); }
+  function m3Panel(on, back) {
+    var m = M3; if (!m || !m.el) return; var p = m.el.querySelector(".m3-p"), b = m.el.querySelector('[data-m3="share"]'), fr = m.el.querySelector("iframe"), bar = m.el.querySelector("header");
+    if (!on) { if (p) p.remove(); if (b) { b.setAttribute("aria-expanded", "false"); b.focus(); } if (fr) fr.inert = false; return; }
+    var s = m.share, busy = m.busy, key = document.activeElement && m.el.contains(document.activeElement) && (document.activeElement.dataset || {}).m3, sc = p ? p.scrollTop : 0;
+    if (!p) { p = document.createElement("div"); p.className = "m3-p"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", pqL("Compartir", "Share")); m.el.appendChild(p); b.setAttribute("aria-expanded", "true"); if (fr) fr.inert = true; key = "close"; }
+    var sw = function (k, t, sub, v) { return '<div class="m3-r"><span id="m3t-' + k.replace(/\W/g, "") + '"><b>' + esc(t) + "</b><small>" + esc(sub) + '</small></span><button type="button" role="switch" aria-checked="' + !!v + '" aria-labelledby="m3t-' + k.replace(/\W/g, "") + '" class="m3-sw" data-m3="' + k + '"' + (busy ? " disabled" : "") + "><i></i></button></div>"; };
+    p.innerHTML = '<div class="m3-ph"><h2>' + pqL("Compartir", "Share") + '</h2><button type="button" data-m3="close" aria-label="' + pqL("Cerrar", "Close") + '">' + ICO_X + "</button></div>" +
+      "<h3>" + pqL("Precios en el portal", "Prices in the portal") + "</h3>" + sw("team", pqL("Equipo de Blue Sierra", "Blue Sierra team"), m3And(s.names), s.team) +
+      s.people.map(function (x) { return sw("person:" + x.id, x.name + pqL(", arquitecto", ", architect"), x.on ? pqL("Lo abre con precios desde su portal", "Opens it with prices from the portal") : pqL("Hoy no puede abrir este 3D", "Can't open this 3D now"), x.on); }).join("") +
+      "<h3>" + pqL("Link sin iniciar sesión", "Link, no sign-in") + "</h3>" + (s.link ? sw("linkPrices", pqL("Mostrar precios en el link", "Show prices on the link"), s.link.prices ? pqL("Cada partida y el total", "Each item and the total") : pqL("Se ve el 3D y el alcance, sin montos", "Shows the 3D and the scope, no amounts"), s.link.prices) +
+        '<div class="m3-l"><button type="button" class="m3-go" data-m3="copy">' + (m.copied ? pqL("Copiado", "Copied") : pqL("Copiar link", "Copy link")) + "</button>" + (navigator.share ? '<button type="button" class="m3-g2" data-m3="send">' + pqL("Mandar", "Send") + "</button>" : "") + '</div><input class="m3-u" readonly aria-label="Link" value="' + esc(s.link.url) + '"><button type="button" class="m3-off" data-m3="linkOff"' + (busy ? " disabled" : "") + ">" + pqL("Apagar este link", "Turn off this link") + "</button>"
+        : "<p>" + pqL("Quien tenga el link abre el 3D. Lo apagas cuando quieras.", "Anyone with the link can open the 3D. You can turn it off anytime.") + '</p><div class="m3-l"><button type="button" class="m3-go" data-m3="linkOn"' + (busy ? " disabled" : "") + ">" + pqL("Crear link", "Create link") + "</button></div>") +
+      '<p class="m3-m" role="status">' + esc(m.msg || (busy ? pqL("Guardando…", "Saving…") : pqL("No se le avisa a nadie.", "Nobody gets a notice."))) + "</p>";
+    p.scrollTop = sc; var f = p.querySelector('[data-m3="' + (back || key || "close") + '"]') || p.querySelector(".m3-go"); if (f && !f.disabled) f.focus({ preventScroll: true });
+  }
+  function m3Click(k) {
+    var m = M3, s = m.share; if (k === "share") return m3Panel(!m.el.querySelector(".m3-p")); if (k === "close") return m3Panel(0);
+    if (k === "copy") { var u = s.link.url, ok = function () { m.copied = 1; m3Panel(1); clearTimeout(m.ct); m.ct = setTimeout(function () { m.copied = 0; if (m.el && m.el.querySelector(".m3-p")) m3Panel(1); }, 2500); }, old = function () { var i = m.el.querySelector(".m3-u"); i.focus(); i.select(); i.setSelectionRange(0, 999); if (document.execCommand("copy")) ok(); };
+      return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).then(ok, old) : old(); }
+    if (k === "send") return navigator.share({ title: M3.title + ", 3D", url: s.link.url }).catch(function () {});
+    if (m.busy) return; var b = { projectId: m.pid }, was = JSON.stringify(s), i = k.indexOf(":");
+    if (k === "team") { b.to = "team"; b.on = s.team = !s.team; } else if (k === "linkPrices") { b.to = k; b.on = s.link.prices = !s.link.prices; } else if (k === "linkOn" || k === "linkOff") { b.to = "link"; b.on = k === "linkOn"; }
+    else if (i > 0) { b.to = "person"; b.id = k.slice(i + 1); s.people.forEach(function (x) { if (x.id === b.id) b.on = x.on = !x.on; }); } else return;
+    m.busy = 1; m.msg = ""; m3Panel(1);
+    call("model3dShare", b).then(function (r) { m.share = r.share; m.msg = ""; }, function (e) { m.share = JSON.parse(was); m.msg = pqL("No se guardó. ", "That wasn't saved. ") + (e.message || ""); })
+      .then(function () { m.busy = 0; m3Head(); if (m.el && m.el.querySelector(".m3-p")) m3Panel(1, k === "linkOn" ? "copy" : k === "linkOff" ? "linkOn" : k); });
+  }
+  var ICO_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function m3Open(info, pid) {
+    m3Css(); var m = M3 && M3.pid === pid && M3.v === info.v ? M3 : (M3 = { pid: pid, v: info.v, who: S.me ? S.me.email : "", link: info.link || "", title: info.title }), el = document.createElement("div"), run = m.n = Date.now() + Math.random();
+    m.title = info.title; if (!info.mine) m.prices = null;                  // for anyone else the answer is asked every time: he may have turned it off
     m.from = S.m3From; m.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
     el.id = "bs-m3"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", info.title + ", 3D");
-    el.innerHTML = '<header><button data-m3="x">← ' + pqL("Volver", "Back") + "</button><b>" + esc(info.title) + "</b>" + (info.mine ? "<small>" + pqL("Precios: solo tú", "Prices: only you") + "</small>" : "") + '</header><div class="m3-w" role="status"></div>';
+    if (info.link) el.className = "m3-lk"; el.innerHTML = (info.link ? "" : '<header><button data-m3="x">← ' + pqL("Volver", "Back") + "</button><span><b>" + esc(info.title) + "</b>" + (info.mine ? "<small>" + (m.share ? esc(m3Who(m.share)) : "&nbsp;") + "</small>" : "") + "</span>" + (info.mine ? '<button type="button" class="m3-s" data-m3="share" aria-haspopup="dialog" aria-expanded="false"' + (m.share ? "" : " disabled") + ">" + pqL("Compartir", "Share") + "</button>" : "") + "</header>") + '<div class="m3-w" role="status"></div>';
     var say = function (msg) { var w = el.querySelector(".m3-w"); if (!w) { w = document.createElement("div"); w.className = "m3-w"; w.setAttribute("role", "status"); el.appendChild(w); } w.innerHTML = msg ? "<p>" + esc(msg) + '</p><button data-m3="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<div class="m3-b"><i></i></div><p>' + pqL("Cargando el 3D…", "Loading the 3D model…") + "</p>"; };
-    el.addEventListener("click", function (e) { var b = e.target.closest("[data-m3]"); if (!b) return; if (b.dataset.m3 === "x") m3Close(); else { var f = el.querySelector("iframe"); if (f) f.remove(); load(); } });
-    m.el = el; document.body.appendChild(el); root.inert = true; el.querySelector("button").focus(); load();
+    el.addEventListener("click", function (e) { var b = e.target.closest("[data-m3]"); if (!b) { if (el.querySelector(".m3-p") && !e.target.closest(".m3-p")) m3Panel(0); return; } if (b.dataset.m3 === "x") m3Close(); else if (b.dataset.m3 !== "again") m3Click(b.dataset.m3); else { var f = el.querySelector("iframe"); if (f) f.remove(); load(); } });
+    m.el = el; document.body.appendChild(el); root.inert = true; var fb = el.querySelector("button"); if (fb) fb.focus(); load();
     async function load() {
       say("");
       try {
         var gz = typeof DecompressionStream === "function";
-        var got = await Promise.all([m.files || call("model3d", { projectId: pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); }), info.mine ? m.prices || call("model3dPrices", { projectId: pid }).then(function (r) { return r.prices; }) : null]);
+        var got = info.link ? await call("model3dLink", { t: info.link, raw: gz ? 0 : 1 }).then(function (r) { info.title = m.title = r.title; document.title = r.title + ", 3D | Blue Sierra"; return m3Unpack(r.data, r.raw).then(function (f) { return [f, r.prices]; }); })
+          : await Promise.all([m.files || call("model3d", { projectId: pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); }), m.prices || call("model3dPrices", { projectId: pid }).then(function (r) { if (r.share) { m.share = r.share; var sb = el.querySelector(".m3-s"); if (sb) sb.disabled = false; m3Head(); } return r.prices; })]);
         if (m.n !== run || !m.el) return; m.files = got[0]; m.prices = got[1];
         var F = Object.assign({}, m.files), txt = function (k) { return new TextDecoder().decode(m.files[k]); }, fr = document.createElement("iframe"); if (m.prices) F["data/prices.json"] = new TextEncoder().encode(JSON.stringify(m.prices));
         window.__bsM3 = { files: F, ready: function () { var w = el.querySelector(".m3-w"); if (w) w.remove(); }, fail: function () { if (m.n === run && m.el && el.querySelector(".m3-w")) say(pqL("Este aparato no pudo abrir el 3D.", "This device couldn't open the 3D model.")); } };
@@ -12556,5 +12610,5 @@
   }
 
   liveLoop();
-  if (S.token && !BID.on) { render(); route(); } else render();
+  if (S.token && !BID.on && !M3L.on) { render(); route(); } else render();
 })();
