@@ -40,7 +40,7 @@
   }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function bg(url) { return url ? "background-image:url('" + esc(url) + "')" : ""; }
-  function toast(msg) { var t = root.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; root.appendChild(t); } t.textContent = SKIN ? skStrip(msg) : msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 2800); }
+  function toast(msg) { if (ES && !ES.el.hidden) return esToast(msg); var t = root.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; root.appendChild(t); } t.textContent = SKIN ? skStrip(msg) : msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 2800); }
   function staff() { return !!(S.me && S.me.staff); }
   function crew() { return !!(S.me && S.me.role === "crew"); }
   function team() { return staff() || crew(); }
@@ -153,7 +153,7 @@
   /* Google sometimes never starts a request (Executions shows "Failed, 0 s") and the browser would wait for minutes.
      So if there's no answer after a few seconds, the same request goes again with the same id, and the first answer wins.
      The server never does a save twice: a copy of a save still running hears "still working" and waits for its answer. */
-  var SLOW_ACTS = { bidPdf: 1, bidSubmit: 1, prebidFile: 1, prebidSubPack: 1, invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
+  var SLOW_ACTS = { model3d: 1, bidPdf: 1, bidSubmit: 1, prebidFile: 1, prebidSubPack: 1, invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
     oxAiDraft: 1, oxAiSave: 1, oxBrief: 1, oxEnrich: 1, oxRrScout: 1, oxEnrichCheck: 1, oxFindFree: 1, oxGmailSync: 1, oxCheckReplies: 1, oxImport: 1, oxExport: 1, qbImport: 1, qbFinance: 1, qbMoney: 1, qbSpend: 1, qbSendInvoice: 1, feedback: 1, wipeProject: 1 };
   var MED_ACTS = { todayQueue: 1, getProject: 1, oxHome: 1, ttReview: 1, jcSummary: 1, jcProject: 1, lsHome: 1, oxCalls: 1, oxSetterFirms: 1, oxSetterReached: 1, chatFeed: 1, activity: 1, qbInvoices: 1, qbCustomers: 1 };
   var BG_ACTS = { tick: 1, typing: 1, presence: 1, markRead: 1 };
@@ -189,7 +189,7 @@
   var SYN_READS = { boot: 1, listProjects: 1, activity: 1, todayQueue: 1, getProject: 1, listTeam: 1, chatFeed: 1, lsHome: 1, grHome: 1, jcProject: 1, jcSummary: 1, ttCaseDetail: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttAssignInfo: 1, ttState: 1, ttReview: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceHours: 1 }, SYN_VIEW = { listProjects: 1, activity: 1, getProject: 1, lsHome: 1, chatFeed: 1, ttState: 1 }, SYN_QUIET = { presence: 1, tick: 1, typing: 1 };
   /* 17-dic: the hours reads came back to the Synology once it ran the same code as Google (@31, bundle daf36e912369); comparar.js
      matched Google on all of them except the running minutes of an open shift, which change with the clock. */
-  var SYN_NOSAVE = { invoicePdf: 1, acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
+  var SYN_NOSAVE = { model3d: 1, model3dPrices: 1, invoicePdf: 1, acLoad: 1, acTeam: 1, activity: 1, billDoc: 1, boot: 1, chatFeed: 1, checkEmail: 1, checkPhone: 1, contractDoc: 1, getProject: 1, grConvertCheck: 1, grDraftEmail: 1, grDraftLines: 1, grHome: 1, grPhotoData: 1, grProposalView: 1, jcMatches: 1, jcProject: 1, jcRates: 1, jcSummary: 1, listFeedback: 1, listProjects: 1, listTeam: 1, lsDayRoutes: 1, lsEstimate: 1, lsFuelFind: 1, lsHome: 1, lsInsertImpact: 1, lsOfficeDist: 1, lsPlanDay: 1, lsPricing: 1, lsPropLine: 1, lsProperty: 1, lsSuggestDays: 1, mailStatus: 1, me: 1, oxAiDraft: 1, oxBrief: 1, oxCallSlots: 1, oxCalls: 1, oxDraft: 1, oxEnrichPlan: 1, oxExport: 1, oxHandoffSheet: 1, oxHome: 1, oxLinkSuggest: 1, oxRcStatus: 1, oxReachDetail: 1, oxSetterReached: 1, oxShiftReport: 1, planImage: 1, planText: 1, preguntar: 1, presence: 1, qbCategories: 1, qbConnectUrl: 1, qbCustomers: 1, qbFinance: 1, qbInvoices: 1, qbMoney: 1, qbSpend: 1, qbStatus: 1, requestCode: 1, loginPin: 1, loginPhone: 1, verifyCode: 1, tick: 1, todayQueue: 1, ttAssignInfo: 1, ttCaseDetail: 1, ttCrewOpen: 1, ttGeoTest: 1, ttLunchList: 1, ttMyWeek: 1, ttPlaceOptions: 1, ttRenameInfo: 1, ttReview: 1, ttState: 1, typing: 1 };   // reads on the server: they never change what the Synology copies
   function synRole() { var m = (S.viewAs && S.realMe) || S.me || ((cacheGet("list") || {}).me) || {}; return m.role || ""; }
   async function synFirst(action, payload, wantRetry) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
@@ -451,6 +451,7 @@
     Object.keys(kept).forEach(function (q) { var el = root.querySelector(q); if (el) { el.classList.add("still"); el.scrollTop = kept[q]; } });
     if (SKIN) skPaint();
     if (TQ) { var rk = [S.pid || "", S.pid ? S.tab || "" : skView(), S.pid ? !!S.data : 1].join("|"), mn = root.querySelector(".main"); if (S.tqKey != null && rk !== S.tqKey && mn) mn.classList.add("tq-enter"); S.tqKey = rk; }   // the 0.18 s fade only when the screen changes, never on a refresh
+    m3Sync(); esSync();
     if (S.tour) drawTour(0);                      // a redraw wipes the overlay: put it back on the same step, without scrolling
     if (S.tab === "messages" && S.data) setTimeout(markChannelRead, 0);
     // Timeline wider than the screen (phones): keep the scroll position, or start with today in view.
@@ -737,8 +738,8 @@
     if (staff() || (crew() && !S.me.labor)) tabs.splice(Math.max(0, tabs.findIndex(function (t) { return t[0] === "checklist"; })), 0, ["costs", "Costs", 0]);
     if (team() || (d.contacts || []).length) tabs.push(["contacts", "Contacts", 0]);
     if (staff()) tabs.push(["people", "People", 0]);
-    if (d.internal) tabs = [["prebid", "Pre-bidding", 0]].concat(tabs.filter(function (t) { return ["schedule", "updates", "photos", "messages", "plans", "checklist", "contacts", "people"].indexOf(t[0]) > -1; }));
-    var body = { prebid: d.internal ? tabPrebid : tabOverview, overview: tabOverview, plans: tabPlans, schedule: tabSchedule, updates: tabUpdates, photos: tabPhotos, messages: tabMessages, invoices: tabInvoices, checklist: tabChecklist, costs: (staff() || (crew() && !S.me.labor)) ? tabCosts : tabOverview, money: S.me.money && !S.viewAs ? tabMoney : tabOverview, people: staff() ? tabPeople : tabOverview, contacts: tabContacts }[S.tab] || tabOverview;
+    if (d.internal) tabs = [["prebid", "Pre-bidding", 0]].concat(tabs.filter(function (t) { return ["schedule", "updates", "photos", "messages", "plans", "checklist", "contacts", "people"].indexOf(t[0]) > -1; })).concat(d.model3d ? [["model3d", "3D model", 0]] : []);
+    var body = { prebid: d.internal ? tabPrebid : tabOverview, overview: tabOverview, plans: tabPlans, schedule: tabSchedule, updates: tabUpdates, photos: tabPhotos, messages: tabMessages, invoices: tabInvoices, checklist: tabChecklist, costs: (staff() || (crew() && !S.me.labor)) ? tabCosts : tabOverview, money: S.me.money && !S.viewAs ? tabMoney : tabOverview, people: staff() ? tabPeople : tabOverview, contacts: tabContacts, model3d: d.internal && d.model3d ? m3Tab : tabOverview }[S.tab] || tabOverview;
     if (d.internal && S.tab !== "prebid") { var bodyInt = body; body = function () { return pbBanner() + bodyInt(); }; }
     if (S.tab === "invoices" && !tabs.some(function (t) { return t[0] === "invoices"; })) body = tabOverview;   // 17-dic (swarm): no billing tab = no "$0.00, no invoices" page
     if (SKIN) return skProject(p, idx, tabs, body);
@@ -1511,7 +1512,7 @@
     { el: ".ball", t: "Today's luck 🎱", b: "Tap the 8-ball. No promises, but it's usually right." },
     { el: ".side-tog", t: "Hide the menu", b: "Tap ☰ to hide or show the sidebar. On a phone it slides out." }
   ];
-  function startTour(force) {
+  function startTour(force) { if (!force && (esOn() || (S.tab === "prebid" && pqData() && jbOn(pqData())))) return;      // not while they are pricing
     if (!S.me || S.tour || S.modal) return;
     var whatsNew = false;
     if (!force) {
@@ -3889,7 +3890,7 @@
       '<div class="sk-drawer-h"><div><b>' + esc(S.me.name) + "</b><small>Blue Sierra · " + (S.me.admin ? "Admin" : "Team") + '</small></div><button class="sk-dx" data-a="skDrawer" aria-label="Close the menu">' + skIco("x") + "</button></div>" +
       grp("Jobs", jobs) +
       (S.pid ? grp("Project Management", [tabRow(["overview"], "home", "Overview"), tabRow(["schedule"], "cal", "Schedule"), tabRow(["updates"], "pen", "Daily Logs"), tabRow(["checklist"], "check", "Tasks"), tabRow(["contacts", "people"], "users", "People")]) +
-        grp("Files", [tabRow(["plans"], "file", "Plans"), tabRow(["photos"], "image", "Photos")]) : "") +
+        grp("Files", [tabRow(["plans"], "file", "Plans"), tabRow(["photos"], "image", "Photos"), tabRow(["model3d"], "eye", "3D model")]) : "") +
       grp("Messaging", [tabRow(["messages"], "chat", "Messages, this job"), row('data-a="chatDock"', "chat", "Messages, all jobs"), row('data-a="bell"', "inbox", "Inbox", false, skNum(skInboxN(), "inbox"))]) +
       grp("Financial", [tabRow(["invoices", "costs", "money"], "money", "Budget and invoices"), S.me.money ? row('data-a="homeView" data-v="finance"', "receipt", "Records", v === "finance") : ""]) +
       grp("Company", co) +
@@ -3938,9 +3939,9 @@
       (home && !S.viewAs ? '<div class="sk-seg" role="tablist"><button data-a="homeView" data-v="today" class="' + (view === "today" ? "on" : "") + '">Today</button><button data-a="homeView" data-v="activity" class="' + (view === "activity" ? "on" : "") + '">Activity</button></div>' : "") + chips;
   }
   /* A job in 8 tabs, like Foreman. Tabs that held the same kind of thing live together; a small row inside picks between them. */
-  var SK_GROUPS = [["Dashboard", ["overview"]], ["Budget", ["invoices", "costs", "money"]], ["Schedule", ["schedule"]], ["Daily Logs", ["updates", "photos"]], ["Messages", ["messages"]], ["Tasks", ["checklist"]], ["Files", ["plans"]], ["People", ["contacts", "people"]]];
+  var SK_GROUPS = [["Dashboard", ["overview"]], ["Budget", ["invoices", "costs", "money"]], ["Schedule", ["schedule"]], ["Daily Logs", ["updates", "photos"]], ["Messages", ["messages"]], ["Tasks", ["checklist"]], ["Files", ["plans", "model3d"]], ["People", ["contacts", "people"]]];
   var SK_JUMP = { Budget: "money", Schedule: "cal", "Daily Logs": "pen", Messages: "chat", Tasks: "check", Files: "file", People: "users" };
-  var SK_SUB = { costs: "Costs", money: "Cash", updates: "Updates", photos: "Photos", contacts: "Contacts", people: "Access" };
+  var SK_SUB = { costs: "Costs", money: "Cash", updates: "Updates", photos: "Photos", contacts: "Contacts", people: "Access", model3d: "3D model" };
   function skProject(p, idx, tabs, body) {
     var have = {}; tabs.forEach(function (t) { have[t[0]] = t; });
     S.skHave = have;
@@ -4148,7 +4149,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261229000241";
+  var BUILD = "20261229105250";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -11506,16 +11507,16 @@
   }
 
   function jbTab(d, v) {
-    var k = v.k, pk = k && d.packages.filter(function (x) { return x.id === k; })[0], link = pk && v.view === "send" && v.link && d.links.filter(function (l) { return l.id === v.link && l.package_id === pk.id; })[0], page = "";
+    var k = v.k === "hoja" ? "" : v.k, pk = k && d.packages.filter(function (x) { return x.id === k; })[0], link = pk && v.view === "send" && v.link && d.links.filter(function (l) { return l.id === v.link && l.package_id === pk.id; })[0], page = "";
     piCss(); jbCss(); piInit(d); piPin();
     if (pk && v.view === "ask") page = pqAskHtml(d, pk, v); else if (link) page = pqSendHtml(d, pk, link, v); else if (k === "docs") page = pqBack(pqL("Precios", "Prices"), "", 1) + pqDocs(d);
     if (page) return '<div class="pq wide jb"><div class="jb-pg">' + page + "</div></div>";
-    if (k) { var j = jbFor(k) || (piGet(k) && piGet(k).kind === "job" ? k : ""); v.k = v.view = v.link = v.hk = ""; if (pqHere()) history.replaceState(null, "", pqHash("")); if (j) { PI.open = j; setTimeout(function () { jbSee(j); }, 60); } }      // a link from an email opens its item
+    if (k) { var j = jbFor(k) || (piGet(k) && piGet(k).kind === "job" ? k : ""); v.k = v.view = v.link = v.hk = ""; if (pqHere()) history.replaceState(null, "", pqHash("")); if (j) { PI.open = ES_WANT = j; setTimeout(function () { jbSee(j); }, 60); } }      // a link from an email opens its item
     requestAnimationFrame(jbGrow);
     var B = piAll("bid")[0], lg = jbLg(), L = jbAll(), sec = "", free = piAll("job").some(function (i) { return !jbLive(i); }), more = staff() && S.skHave ? [["messages", "Messages"], ["checklist", "Tasks"], ["plans", "Files"], ["people", "People"]].filter(function (t) { return S.skHave[t[0]]; }) : [];
     var mk = (d.docs || []).filter(function (x) { return /^(planos marcados|markup)/i.test(x.title); })[0], file = function (x, t) { return jbA("prsFile", t, 'data-id="' + esc(x.id) + '" data-w="' + pqL("Bajando…", "Downloading…") + '" data-o="' + pqL("Abrir los planos marcados", "Open the marked-up plans") + '"'); };
     return '<div class="pq wide jb"><div class="jb-doc"><div class="jb-top">' + LOGO + "<div><b>" + pqL("Propuesta " + (B ? esc(piName(B)).replace(/ /g, "&nbsp;") : ""), (B ? esc(piName(B)).replace(/ /g, "&nbsp;") + " " : "") + "Proposal") + "</b><span>" + (B && B.no ? esc(B.no) + " · " : "") + pqL("borrador", "draft") + '</span></div></div><div class="jb-m">' +
-      (B ? '<div class="jb-meta">' + (B.meta || []).map(function (m) { return "<div><i>" + esc(m[0][lg]) + "</i>" + (/^(PROYECTO|PROJECT)$/.test(m[0].en) && jbPlace() ? esc(jbPlace()) + ", " : "") + esc(m[1][lg]) + "</div>"; }).join("") + "</div>" : "") + '<p class="jb-h">' + pqL("Toca una partida y sale su PDF para el vendor. Pon el precio en la caja. Con el lápiz cambias el scope o la cantidad.", "Tap an item to get its PDF for the vendor. Put the price in the box. Use the pencil to change the scope or the quantity.") + (mk ? " " + file(mk, pqL("Ver planos marcados", "See the marked-up plans")) : "") + "</p>" +
+      (B ? '<div class="jb-meta">' + (B.meta || []).map(function (m) { return "<div><i>" + esc(m[0][lg]) + "</i>" + (/^(PROYECTO|PROJECT)$/.test(m[0].en) && jbPlace() ? esc(jbPlace()) + ", " : "") + esc(m[1][lg]) + "</div>"; }).join("") + "</div>" : "") + '<p class="jb-h">' + (S.data && S.data.model3d ? "" : pqL("Toca una partida y sale su PDF para el vendor. Pon el precio en la caja. Con el lápiz cambias el scope o la cantidad.", "Tap an item to get its PDF for the vendor. Put the price in the box. Use the pencil to change the scope or the quantity.")) + (mk ? " " + file(mk, pqL("Ver planos marcados", "See the marked-up plans")) : "") + (S.data && S.data.model3d ? " " + jbA("pqOpen", pqL("Estimar en el 3D", "Price it in the 3D"), 'data-id=""') + (S.data.model3d.mine ? " " + jbA("tab", pqL("Tus precios en el 3D", "Your prices in the 3D"), 'data-t="model3d"') : "") : "") + "</p>" +
       '<div class="jb-tot"><div class="jb-t" data-jb-sum="">' + jbSum() + '</div><div class="jb-st" data-pi-st role="status">' + piStTxt() + "</div></div>" +
       '<div class="jb-tb"><div class="jb-th" aria-hidden="true"><span>' + pqL("Partida", "Item") + "</span><span>Scope</span><span>" + pqL("Cantidad", "Quantity") + "</span><span>" + pqL("Hoja", "Sheet") + "</span><span>" + pqL("Precio", "Price") + "</span></div>" +
       L.map(function (i) { var s = i.sec[lg], h = s !== sec ? "<h2>" + esc(s) + "</h2>" : ""; sec = s; return h + jbRow(d, i); }).join("") + "</div>" + (free ? '<p class="jb-add">' + jbA("jbAdd", pqL("Agregar partida", "Add an item")) + "</p>" : "") + '<div class="jb-t jb-t2" data-jb-sum="1">' + jbSum(1) + "</div>" +
@@ -11530,7 +11531,7 @@
   /* Two people on the same item: if one wrote the price and the other the scope, both stay. Only the same box asks who's right. */
   function jbMerge(e, i) {
     if (!i || i.kind !== "job" || !e.b) return false; var nx = {}, ok = true;
-    [["price", "who", "src", "inc"], ["scope", "sl", "tr"], ["qt", "ql", "trq"], ["nm", "nl", "trn"]].forEach(function (ks) { var j = function (x) { return JSON.stringify((ks[0] === "price" ? ks : ks.slice(0, 1)).map(function (k) { return x[k] || ""; })); }, m = j(e.x), b = j(e.b), t = j(i.x), from = m === b ? i.x : e.x; if (m !== b && t !== b && m !== t) ok = false; ks.forEach(function (k) { if (from[k]) nx[k] = from[k]; }); });
+    [["price", "who", "src", "inc", "un"], ["scope", "sl", "tr"], ["qt", "ql", "trq"], ["nm", "nl", "trn"]].forEach(function (ks) { var j = function (x) { return JSON.stringify((ks[0] === "price" ? ks : ks.slice(0, 1)).map(function (k) { return x[k] || ""; })); }, m = j(e.x), b = j(e.b), t = j(i.x), from = m === b ? i.x : e.x; if (m !== b && t !== b && m !== t) ok = false; ks.forEach(function (k) { if (from[k]) nx[k] = from[k]; }); });
     if (!ok) return false; e.x = nx; e.ver = i.ver; e.b = Object.assign({}, i.x); e.clash = 0; return true;
   }
 
@@ -11556,8 +11557,9 @@
       P + ".jb-r.open .ed{grid-column:2/-1}" + P + ".jb-r.open .s{grid-row:2;padding-top:34px}" + P + ".jb-w," + P + ".jb-c," + P + ".jb-news{grid-column:1/-1}" + P + ".jb-add{margin:8px 16px 0}" + P + ".jb-end{display:block;padding:0 16px}}";
     document.head.appendChild(st); }
 
+  var JB_EV = []; function jbEv(t, f, c) { JB_EV.push([t, f, c]); root.addEventListener(t, f, c); }
   /* ---- what the buttons do. These run before the material sheet's own handlers ---- */
-  root.addEventListener("click", function (e) {
+  jbEv("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-a]"); if (!b || !PI || !/^(jb[A-Z]|pqOpen$)/.test(b.dataset.a)) return; var a = b.dataset.a, id = b.dataset.id || "", v = pqSt(), d = pqData(); if (a === "pqOpen" && (!jbOn(d) || id === "docs")) return; var i = piGet(b.dataset.j || id); e.preventDefault(); e.stopImmediatePropagation(); if (!d) return;
     if (a === "pqOpen") { var j = id && jbFor(id); pqGo(""); if (j) { PI.open = j; render(); jbSee(j); } return; }
     if (a === "jbOpen") {
@@ -11574,32 +11576,32 @@
     }
     if (a === "jbSend") { v.kind = b.dataset.w; v.copied = 0; return pqGo(b.dataset.p, "send", id); }
     if (!i) return;
-    if (a === "jbBack") { piSet(i.id, { scope: "", sl: "", tr: "", qt: "", ql: "", trq: "" }, 1); return keepScroll(render); }
-    if (a === "jbDel") { v.add = PI.open = ""; piSet(i.id, { nm: "", nl: "", trn: "", scope: "", sl: "", tr: "", qt: "", ql: "", trq: "", price: "", who: "", src: "", inc: "" }, 1); return keepScroll(render); }
-    if (a === "jbInc") { piSet(i.id, b.dataset.v ? { inc: i.lead, price: "", who: "", src: "" } : { inc: "" }, 1); return keepScroll(render); }
+    if (a === "jbBack") { piSet(i.id, { scope: "", sl: "", tr: "", qt: "", ql: "", trq: "" }, 1); esRe(piGet(i.id), 1); return keepScroll(render); }
+    if (a === "jbDel") { v.add = PI.open = ""; piSet(i.id, { nm: "", nl: "", trn: "", scope: "", sl: "", tr: "", qt: "", ql: "", trq: "", price: "", who: "", src: "", inc: "", un: "" }, 1); return keepScroll(render); }
+    if (a === "jbInc") { piSet(i.id, b.dataset.v ? { inc: i.lead, price: "", who: "", src: "", un: "" } : { inc: "" }, 1); return keepScroll(render); }
     if (a === "jbMic") return jbMic(i);
     if (a === "jbUse") {
       var pk = pqPk(b.dataset.p), bid = id && d.bids.filter(function (x) { return x.id === id; })[0]; if (!pk || (id && !bid)) return; var src = jbSrc(i), t = 0, co = [], pks = jbPks(d, i); if (bid) src[pk.code] = [bid.id, bid.amount]; else delete src[pk.code];
       Object.keys(src).forEach(function (c) { t += Number(src[c][1]) || 0; var w = d.bids.filter(function (x) { return x.id === src[c][0]; })[0]; if (w && co.indexOf(w.company) < 0) co.push(w.company); }); var any = co.length > 0;
-      piSet(i.id, { price: any ? String(Math.round(t * 100) / 100) : "", src: any ? JSON.stringify(src) : "", who: co.join(", ") }, 1);
+      piSet(i.id, { price: any ? String(Math.round(t * 100) / 100) : "", src: any ? JSON.stringify(src) : "", who: co.join(", "), un: "" }, 1);
       jbMates(i).forEach(function (m) { if (any ? !piX(m).price : piX(m).inc === i.id) piSet(m.id, { inc: any ? i.id : "" }, 1); });
       var miss = any && pks.length > 1 ? pks.filter(function (x) { return !src[x.code]; }).map(function (x) { return pqName(x).toLowerCase(); }) : [];
       toast(!any ? pqL("Listo, ya no está puesto", "Done, it's off the sheet") : miss.length ? pqL("Puesto. Todavía falta el precio de ", "It's in. Still missing the price for ") + miss.join(", ") : pqL("Listo, el precio ya está puesto", "Done, the price is in")); return keepScroll(render);
     }
   }, true);
-  root.addEventListener("input", function (e) {
+  jbEv("input", function (e) {
     var t = e.target, k = t.dataset && t.dataset.jb && t.dataset.piK, i = k && PI && piGet(t.dataset.pi); if (!i) return; e.stopImmediatePropagation(); var o = {}, L = { scope: ["sl", "tr", i.sc[jbLg()]], qt: ["ql", "trq", i.q[jbLg()]], nm: ["nl", "trn", ""] }[k]; o[k] = t.value;
-    if (k === "price") o.who = o.src = "";      // another number isn't that sub's anymore
+    if (k === "price") o.who = o.src = o.un = "";      // another number isn't that sub's anymore
     if (L) { var same = t.value.trim() === String(L[2] || "").trim(); if (same) o[k] = ""; o[L[0]] = same ? "" : jbLg(); o[L[1]] = ""; if (t.tagName === "TEXTAREA") jbGrow(); }
-    piSet(i.id, o); jbPaint(i.id);
+    piSet(i.id, o); if (k === "qt") esRe(piGet(i.id)); jbPaint(i.id);
   }, true);
   function jbDraw() { if (JB_DOWN) return setTimeout(jbDraw, 60); if (PI && !piTyping()) piDraw(); }      // never redraw between pressing a button and letting go
   document.addEventListener("pointerdown", function () { JB_DOWN = 1; }, true);
   ["pointerup", "pointercancel", "click"].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { JB_DOWN = 0; }, 0); }, true); });
-  root.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.jb && PI) { e.stopImmediatePropagation(); if (Object.keys(PI.ed).length) piLater(250); } }, true);
-  root.addEventListener("focusout", function (e) { if (e.target.dataset && e.target.dataset.jb) { e.stopImmediatePropagation(); setTimeout(jbDraw, 120); } }, true);
-  root.addEventListener("focusin", function (e) { var t = e.target; if (t.dataset && t.dataset.jb && t.matches("input[inputmode]")) try { t.select(); } catch (er) {} });
-  root.addEventListener("keydown", function (e) {
+  jbEv("change", function (e) { if (e.target.dataset && e.target.dataset.jb && PI) { e.stopImmediatePropagation(); if (Object.keys(PI.ed).length) piLater(250); } }, true);
+  jbEv("focusout", function (e) { if (e.target.dataset && e.target.dataset.jb) { e.stopImmediatePropagation(); setTimeout(jbDraw, 120); } }, true);
+  jbEv("focusin", function (e) { var t = e.target; if (t.dataset && t.dataset.jb && t.matches("input[inputmode]")) try { t.select(); } catch (er) {} });
+  jbEv("keydown", function (e) {
     var t = e.target; if (e.key !== "Enter" || !(t.dataset && t.dataset.jb)) return; e.stopImmediatePropagation(); if (t.tagName === "TEXTAREA") return; e.preventDefault(); if (!t.matches("input[inputmode]")) return t.blur();
     var L = [].slice.call(root.querySelectorAll(".jb-p input")), n = L[L.indexOf(t) + 1]; if (n) n.focus(); else t.blur();
   }, true);
@@ -11610,6 +11612,177 @@
     rec.onerror = function (ev) { toast(ev.error === "not-allowed" ? pqL("Dale permiso al micrófono, o escríbelo.", "Allow the microphone, or type it.") : pqL("No se oyó. Intenta otra vez o escríbelo.", "Couldn't hear that. Try again or type it.")); };
     rec.onend = function () { PB_REC = null; said = said.trim(); var now = piGet(i.id); if (said && now) piSet(i.id, { scope: (jbSc(now).trim() + " " + said.charAt(0).toUpperCase() + said.slice(1)).trim() + (/[.!?]$/.test(said) ? "" : "."), sl: jbLg(), tr: "" }, 1); keepScroll(render); };
     try { rec.start(); } catch (e) { PB_REC = null; } keepScroll(render);
+  }
+
+  /* ---------- 3d) Estimating inside the 3D ----------
+     One item at a time: the part lights up on the building, its quantity and scope are already here, and they only write what it costs, in total or per unit.
+     The number lands on that part of the model and the next one comes up. The sheet that looks like the bid fills in by itself: same items, same saving, same boxes. */
+  var ES = null, ES_WANT = "", ES_UN = { es: { pies: "pie", "pies²": "pie²", yardas: "yarda", semanas: "semana", pilotes: "pilote", paneles: "panel", toneladas: "tonelada", bajadas: "bajada", luces: "luz", calentadores: "calentador", apagadores: "pieza" }, en: { weeks: "week", piers: "pier", panels: "panel", tons: "ton", downspouts: "downspout", lights: "light", heaters: "heater", switches: "piece" } };
+  function esOn() { var d = pqData(), v = S.pq; return !!(S.token && S.me && !S.viewAs && !S.modal && !S.tour && !S.lb && S.tab === "prebid" && S.pid && S.data && S.data.project && S.data.project.id === S.pid && S.data.model3d && d && jbOn(d) && PI && PI.pid === S.pid && !(v && v.pid === S.pid && v.k)); }
+  function esN(i) { return Number(i.id.replace(/\D/g, "")); }
+  function esL() { return jbAll(); }
+  function esAt() { return ES && piGet(ES.id) || esL()[0]; }
+  /* «1,396 pies² de siding» -> the number we multiply and the word for one of them. A quantity they rewrote in words has no price per unit. */
+  function esQ(i) {
+    var L = String(jbQt(i)).split("\n").filter(Boolean).map(function (t) { var m = t.match(/^\s*(\d[\d.,]*)((?:\s*\+\s*\d[\d.,]*)*)\s+(\S+)(.*)$/); if (!m) return null; var n = m[2].split("+").reduce(function (a, z) { return a + (Number(z.replace(/,/g, "")) || 0); }, Number(m[1].replace(/,/g, "")) || 0), w = m[3].toLowerCase(); return { n: n, num: m[1] + m[2], w: m[3] + m[4], u: ES_UN[jbLg()][w] || (/^(sf|lf|cy)$/i.test(w) ? m[3].toUpperCase() : pqL("pieza", "piece")) }; });
+    return L.length && L.every(Boolean) ? L : [];
+  }
+  function esCan(i) { var Q = esQ(i); return Q.length > 1 || (Q.length === 1 && Q[0].n > 1); }
+  function esMode(i) { return esCan(i) && (ES.m[i.id] || (piX(i).un ? "u" : "t")) === "u" ? "u" : "t"; }
+  function esSeg(i) { var Q = esQ(i), u = Q[0] && Q[0].u; return Q.every(function (q) { return q.u === u; }) ? pqL("Por ", "Per ") + u : pqL("Por unidad", "Per unit"); }
+  function esUs(i) { return String(piX(i).un || "").split("|"); }
+  /* Another quantity: a price per unit multiplies again. `end` = they finished writing it. */
+  function esRe(i, end) {
+    if (!i || !piX(i).un) return; var Q = esQ(i), U = esUs(i), N = U.map(psNum); if (Q.length !== U.length) { if (end) piSet(i.id, { un: "" }); return; } if (!N.every(psOk)) return;
+    var p = String(Math.round(Q.reduce(function (a, q, k) { return a + q.n * N[k]; }, 0) * 100) / 100); if (p !== String(piX(i).price)) piSet(i.id, { price: p });
+  }
+  function esTxt(i) { var s = jbInc(i), n = jbN(i); return s ? pqL("en la ", "in ") + jbNo(s) : psOk(n) ? pqM(n) : ""; }
+  function esWait(d, i) { return !i.lead && !jbDone(i) && jbPks(d, i).some(function (pk) { var s = pqState(d, pk); return s.wait.length || s.bids.length || s.qs.length; }); }
+  function esNext(from) { var L = esL(), k = L.indexOf(from), O = L.slice(k + 1).concat(L.slice(0, k)); return O.filter(function (i) { return !jbDone(i); })[0] || null; }
+  function esVia(a, x) { var b = document.createElement("button"); b.dataset.a = a; Object.keys(x || {}).forEach(function (k) { b.dataset[k] = x[k]; }); root.appendChild(b); b.click(); b.remove(); }      // a button of the portal, pressed from here
+  function esToast(t) { var e = ES.el.querySelector(".es-to"); e.textContent = t; e.classList.add("on"); clearTimeout(ES.to); ES.to = setTimeout(function () { e.classList.remove("on"); }, 3200); }
+
+  /* ---- open, hide, close ---- */
+  function esSync() {
+    var on = esOn(); if (ES && (!S.token || !S.me || S.me.email !== ES.who || S.pid !== ES.pid || S.tab !== "prebid" || (S.data && S.data.model3d && S.data.model3d.v !== ES.v))) esKill();
+    if (!on) { if (ES && !ES.el.hidden) { ES.el.hidden = true; root.inert = false; root.style.visibility = ""; document.documentElement.style.overflow = ES.ov || ""; } return; }
+    if (!ES) esOpen(); else if (ES.el.hidden) esShow(); if (ES_WANT) { var w = piGet(ES_WANT); ES_WANT = ""; if (w) return esGo(w); } esDraw();
+  }
+  function esShow() { ES.el.hidden = false; root.inert = true; root.style.visibility = "hidden"; ES.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; esFit(); if (ES.est.show) esCam("go"); }
+  function esKill() { if (!ES) return; var e = ES; ES = null; clearTimeout(e.fly); e.el.remove(); if (e.vv) e.vv(); if (!e.el.hidden) { root.inert = false; root.style.visibility = ""; document.documentElement.style.overflow = e.ov || ""; } if (window.__bsM3 && window.__bsM3.est) delete window.__bsM3; }
+  function esOpen() {
+    jbCss(); esCss(); var L = esL(), el = document.createElement("div"), first = L.filter(function (i) { return !jbDone(i); })[0];
+    ES = { pid: S.pid, who: S.me.email, v: S.data.model3d.v, id: (first || L[0]).id, fin: first ? 0 : 1, m: {}, el: el, est: { name: {}, label: {}, done: {} } }; el.id = "bs-es"; el.hidden = true; if (/iP(hone|ad|od)/.test(navigator.userAgent)) el.className = "ios";      // their keyboard has a bar that floats over the page
+    el.setAttribute("role", "region");
+    el.innerHTML = '<header></header><main><div class="es-v"><div class="es-w" role="status"></div><p class="es-t" hidden></p><button type="button" class="es-all" data-es="all" hidden></button></div><div class="es-side"><section class="es-c" aria-live="polite"></section><div class="es-l"></div></div></main><div class="es-to" role="status"></div>';
+    document.body.appendChild(el); el.addEventListener("keydown", esKey, true); el.addEventListener("input", esInput, true); JB_EV.forEach(function (z) { el.addEventListener(z[0], z[1], z[2]); }); el.addEventListener("click", esClick); el.addEventListener("focusin", function (e) { var t = e.target; if (t.value && (t.name === "es-price" || t.hasAttribute("data-es-u"))) setTimeout(function () { if (document.activeElement === t) try { t.setSelectionRange(0, t.value.length); } catch (x) {} }, 0); });      // a price already there: typing replaces it
+    ["focusin", "focusout"].forEach(function (n) { el.addEventListener(n, function () { [120, 350, 700, 1200].forEach(function (ms) { setTimeout(esFit, ms); }); }); }); el.addEventListener("focusin", function (e) { if (e.target.matches("input")) try { e.target.select(); } catch (z) {} });
+    ES.est.pick = function (n) { var i = piGet("JB" + (n < 10 ? "0" : "") + n); if (i) esGo(i, "stay"); else esToast(pqL("Eso no es parte de este trabajo", "That's not part of this job")); };
+    var vv = window.visualViewport, f = function () { esFit(); }; window.addEventListener("resize", f); if (vv) { vv.addEventListener("resize", f); vv.addEventListener("scroll", f); } ES.vv = function () { window.removeEventListener("resize", f); if (vv) { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); } };
+    esShow(); esLoad();
+  }
+  /* The keyboard of the phone never covers the price: the screen gets as tall as what's left. */
+  function esFit() { if (!ES || ES.el.hidden) return; var vv = window.visualViewport, h = vv ? vv.height : innerHeight, kb = innerWidth < 900 && innerHeight - h > 140; if (kb && !ES.kb) ES.el.style.setProperty("--vh", ES.el.querySelector(".es-v").clientHeight + "px"); ES.el.style.height = Math.round(h) + "px"; ES.el.style.top = Math.round(vv ? vv.offsetTop : 0) + "px"; if (kb !== !!ES.kb) { ES.kb = kb; ES.el.classList.toggle("kb", kb); } ES.el.classList.remove("flat"); if (kb && ES.el.querySelector(".es-v").clientHeight < 56) ES.el.classList.add("flat"); esSee(); }
+  function esSee() { var a = document.activeElement, c = ES.el.querySelector(".es-c"), b = c.querySelector(".es-bt"); if (!b || !a || !c.contains(a) || !a.matches("input,textarea")) return; var u = a.closest(".es-in,.es-u") || a, v = u.nextElementSibling, r = { top: u.getBoundingClientRect().top, bottom: (v && v.matches(".es-eq") ? v : u).getBoundingClientRect().bottom }, z = b.getBoundingClientRect().top - 8, y = c.getBoundingClientRect().top + 8; if (r.bottom > z) c.scrollTop += r.bottom - z; else if (r.top < y) c.scrollTop -= y - r.top; }
+
+  /* ---- the building ---- */
+  function esLoad() {
+    var me = ES, w = me.el.querySelector(".es-w"), gz = typeof DecompressionStream === "function", say = function (m) { if (ES !== me) return; w.hidden = false; w.innerHTML = m ? "<p>" + esc(m) + '</p><button type="button" data-es="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<div class="es-ld"><i></i></div><p>' + pqL("Cargando el 3D. Ya puedes poner precios.", "Loading the 3D. You can already enter prices.") + "</p>"; };
+    var m = M3 && M3.pid === me.pid && M3.v === me.v && M3.who === me.who ? M3 : (M3 = { pid: me.pid, v: me.v, who: me.who }); say("");
+    (m.files ? Promise.resolve(m.files) : call("model3d", { projectId: me.pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); })).then(function (F) {
+      if (ES !== me) return; m.files = F; var txt = function (k) { return new TextDecoder().decode(F[k]); }, fr = document.createElement("iframe"), old = me.el.querySelector("iframe"); if (old) old.remove();
+      window.__bsM3 = { files: F, est: me.est, ready: function () { if (ES !== me) return; w.hidden = true; me.up = 1; esPins(); esCam(me.fin ? "" : "go"); esTip(); esHead(); }, fail: function () { if (!me.up) say(pqL("Este aparato no pudo abrir el 3D. Los precios sí funcionan.", "This device couldn't open the 3D. Prices still work.")); } };
+      fr.title = S.data.model3d.title + ", 3D"; fr.srcdoc = txt("index.html").split("{{B}}").join(BASE + "3d/").replace("{{APP}}", function () { return txt("app.js").split("{{B}}").join(BASE + "3d/"); }); me.el.querySelector(".es-v").prepend(fr);
+    }).catch(function (e) { say(e.message || pqL("El 3D no cargó.", "The 3D didn't load.")); });
+  }
+  function esCam(how) { var i = esAt(), f = ES.est.show; if (!f) return; var full = 1; try { full = f(ES.fin || ES.wide || esN(i) > 24 ? null : esN(i), how); } catch (e) {} ES.el.querySelector(".es-all").hidden = !!full || !ES.up; }
+  function esPins() { var E = ES.est, k = ""; esL().forEach(function (i) { var n = esN(i); E.name[n] = jbNm(i); E.label[n] = esTxt(i); E.done[n] = jbDone(i) ? 1 : 0; k += "|" + E.name[n] + E.label[n]; }); if (E.paint && k !== ES.pk) { ES.pk = k; try { E.paint(); } catch (e) {} } }
+  function esTip(off) { var t = ES.el.querySelector(".es-t"), seen = 1; try { seen = localStorage.getItem("bsp-es-tip"); if (off) localStorage.setItem("bsp-es-tip", "1"); } catch (e) {} t.hidden = !!(off || seen || !ES.up); if (!t.hidden) t.textContent = pqL("Toca cualquier parte, o sigue en orden", "Tap any part, or go in order"); }
+
+  /* ---- moving around ---- */
+  function esGo(i, how) { ES.id = i.id; ES.ask = ES.edit = ES.more = ES.fin = ES.wide = 0; if (ES.up) esTip(1); esDraw(1); clearTimeout(ES.fly); if (how === "late") ES.fly = setTimeout(function () { if (ES) esCam("go"); }, 1000); else esCam(how || "go"); if (innerWidth >= 900 && !how) { var n = ES.el.querySelector(".es-c input"); if (n) n.focus({ preventScroll: true }); } }
+  function esStep(k) { var L = esL(), i = L[(L.indexOf(esAt()) + k + L.length) % L.length]; esGo(i); }
+  function esSheet(id) { pqGo("hoja"); if (id) { PI.open = id; render(); jbSee(id); } }
+
+  /* ---- what it draws ---- */
+  function esHead() {
+    var L = esL(), done = L.filter(jbDone).length, sum = L.reduce(function (a, i) { var n = jbInc(i) ? 0 : jbN(i); return a + (psOk(n) ? n : 0); }, 0), h = ES.el.querySelector("header"), B = piAll("bid")[0], d = pqData(), at = esAt(), st = PI.err ? pqL("sin guardar", "not saved") : Object.keys(PI.ed).length ? pqL("guardando", "saving") : PI.saved ? pqL("guardado", "saved") : "";
+    var x = '<button type="button" class="es-x" data-es="x" aria-label="' + pqL("Volver a proyectos", "Back to projects") + '">' + PQ_BACK + "</button><div><b>" + esc(B ? piName(B) : S.data.model3d.title) + "</b><small>" + done + pqL(" de ", " of ") + L.length + pqL(" precios", " prices") + (st ? ", " + st : "") + '</small></div><button type="button" class="es-tt" data-es="sheet"><strong>' + pqM(Math.round(sum * 100) / 100) + "</strong><small>" + pqL("Ver la hoja", "See the sheet") + '</small></button><div class="es-p" aria-hidden="true">' + L.map(function (i) { return '<i class="' + (jbDone(i) ? "d" : esWait(d, i) ? "w" : "") + (!ES.fin && i === at ? " at" : "") + '"></i>'; }).join("") + "</div>";
+    if (ES.hx !== x) { ES.hx = x; h.innerHTML = x; }
+  }
+  function esBtn(k, t, c, more) { return '<button type="button" class="' + (c || "es-a") + '" data-es="' + k + '" ' + (more || "") + ">" + t + "</button>"; }
+  function esTop(i) { return '<div class="es-h"><span>' + jbNo(i) + "</span><h2>" + esc(jbNm(i)) + "</h2>" + esBtn("prev", PQ_BACK, "es-ar", 'aria-label="' + pqL("Partida anterior", "Previous item") + '"') + esBtn("next", PQ_BACK, "es-ar r", 'aria-label="' + pqL("Partida que sigue", "Next item") + '"') + "</div>"; }
+  function esCard(d, i) {
+    var x = piX(i), id = 'data-pi="' + esc(i.id) + '" data-jb="1" ', inc = jbInc(i), lead = i.lead && piGet(i.lead), Q = esQ(i), u = esMode(i) === "u", U = esUs(i), e = PI.ed[i.id], mic = PB_SR ? '<button type="button" class="es-mic' + (PB_REC && PB_REC.es === i.id ? " on" : "") + '" data-es="mic" aria-label="' + pqL("Dictar el precio", "Say the price") + '">' + ES_MIC + "</button>" : "";
+    if (ES.fin) return '<div class="es-h"><h2>' + pqL("Listo, están todos los precios", "Done, every price is in") + '</h2></div><p class="es-big">' + ES.el.querySelector(".es-tt strong").textContent + "</p><p>" + pqL("Ya quedó guardado y la oficina lo puede ver. Para cambiar un precio, toca esa parte.", "It's saved and the office can see it. To change a price, tap that part.") + '</p><div class="es-bt">' + esBtn("back", pqL("Revisar", "Review"), "es-b2") + esBtn("sheet", pqL("Ver la hoja", "See the sheet"), "es-b1") + "</div>";
+    if (ES.ask) return esTop(i) + "<p>" + pqL("El PDF ya trae el scope marcado en el plano y la hoja para que el vendor ponga su precio.", "The PDF already has the scope marked on the plan and a sheet for the vendor's price.") + "</p>" + jbVend(d, i) + '<div class="es-bt">' + esBtn("price", pqL("Volver al precio", "Back to the price"), "es-b2") + "</div>";
+    if (ES.edit) return esTop(i) + '<label class="es-f"><span>Scope</span><textarea rows="4" name="es-scope" data-pi-k="scope" ' + id + 'maxlength="2000" lang="' + jbLg() + '">' + esc(jbSc(i)) + '</textarea></label><label class="es-f"><span>' + pqL("Cantidad", "Quantity") + '</span><textarea rows="' + Math.max(1, Q.length) + '" name="es-qt" data-pi-k="qt" ' + id + 'maxlength="300" lang="' + jbLg() + '">' + esc(jbQt(i)) + "</textarea></label>" + '<div class="es-bt">' + (x.scope || x.qt ? jbA("jbBack", pqL("Regresar al original", "Back to the original"), 'data-id="' + esc(i.id) + '"', "es-b2") : PB_SR ? jbA("jbMic", PB_REC && PB_REC.jb === i.id ? pqL("Escuchando", "Listening") : pqL("Dictar", "Dictate"), 'data-id="' + esc(i.id) + '"', "es-b2") : "") + esBtn("price", pqL("Listo", "Done"), "es-b1") + "</div>";
+    var qt = Q.length ? Q.map(function (q, k) { return '<div class="es-q"><b>' + esc(q.num) + "</b> <span>" + esc(q.w) + "</span>" + (u && !inc ? '<label class="es-u"><span class="vh">' + pqL("Precio por ", "Price per ") + esc(q.u) + "</span><i>$</i>" + '<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" name="es-u' + k + '" data-es-u="' + k + '" placeholder="' + pqL("por ", "per ") + esc(q.u) + '" value="' + esc(U[k] || "") + '"></label>' : "") + "</div>"; }).join("") : '<div class="es-q"><span>' + jbBr(jbQt(i)) + "</span></div>";
+    qt = '<div class="es-qs' + (u && !inc ? " u" : "") + '">' + qt + "</div>"; return esTop(i) + (u && !inc ? "" : qt) + '<div class="es-sr' + (u && !inc && Q.length > 2 ? " m" : "") + '"><button type="button" class="es-s' + (ES.more ? " on" : "") + '" data-es="more" aria-expanded="' + !!ES.more + '">' + jbBr(jbSc(i)) + "</button>" + esBtn("edit", ES_PEN, "es-pn", 'aria-label="' + pqL("Cambiar el scope o la cantidad", "Change the scope or the quantity") + '"') + "</div>" + (e && e.clash ? '<div class="es-n"><div>' + esc(pqWho(i.by)) + pqL(" también cambió esta partida.", " also changed this item.") + "</div>" + esBtn("fix", pqL("Escoger", "Choose"), "es-b3") + "</div>" : "") + esNews(d, i) +
+      (inc ? '<p class="es-in0">' + pqL("Su precio va incluido en la ", "Its price is included in ") + jbNo(inc) + ". " + jbA("jbInc", pqL("Ponerle su propio precio", "Give it its own price"), 'data-id="' + esc(i.id) + '"', "es-a") + "</p>" :
+        '<div class="es-lb"><span id="es-lb">' + (u ? pqL("Precio por unidad", "Price per unit") : pqL("¿Cuánto cuesta?", "What does it cost?")) + "</span>" + (esCan(i) ? '<div class="es-sg" role="group" aria-label="' + pqL("Cómo pones el precio", "How you enter the price") + '">' + esBtn("mode", "Total", u ? "es-g" : "es-g on", 'data-m="t" aria-pressed="' + !u + '"') + esBtn("mode", esc(esSeg(i)), u ? "es-g on" : "es-g", 'data-m="u" aria-pressed="' + u + '"') + "</div>" : "") + "</div>" +
+        (u ? qt + '<p class="es-eq" data-es-eq>' + esEq(i) + "</p>" : '<div class="es-in"><i>$</i><input type="text" inputmode="decimal" autocomplete="off" maxlength="20" name="es-price" aria-labelledby="es-lb" data-pi-k="price" ' + id + 'value="' + esc(jbShow(x.price).replace(/^\$/, "")) + '">' + mic + '</div><p class="es-eq" data-es-eq>' + esEq(i) + "</p>")) +
+      (lead && !inc && !x.price ? '<p class="es-ld2">' + jbA("jbInc", pqL("Va incluido en la ", "It's included in ") + jbNo(lead) + ", " + esc(jbNm(lead)), 'data-id="' + esc(i.id) + '" data-v="1"', "es-a") + "</p>" : "") +
+      '<div class="es-bt">' + (jbHas(d, i) && !inc ? esBtn("ask", pqL("Pedir precio", "Ask a vendor"), "es-b2") : "") + esBtn("ok", pqL("Siguiente", "Next"), "es-b1") + "</div>";
+  }
+  /* The line under the price: what it adds up to, or what it comes to per unit, so a wrong zero shows. */
+  function esEq(i) {
+    var Q = esQ(i), x = piX(i), n = jbN(i), w = jbWarn(i) || (n > 2000000 ? pqL("¿Son " + pqM(n) + "? Revisa los números", "Is it " + pqM(n) + "? Check the numbers") : ""), U = esUs(i);
+    if (esMode(i) === "u") { var has = U.map(psNum), bad = has.some(function (z) { return z !== null && isNaN(z); }), miss = Q.filter(function (q, k) { return !psOk(has[k] === undefined ? null : has[k]); }), sub = Q.reduce(function (a, q, k) { return a + (psOk(has[k] === undefined ? null : has[k]) ? q.n * has[k] : 0); }, 0); return bad ? '<b class="w">' + pqL("Escribe solo números", "Write only numbers") + "</b>" : miss.length === Q.length ? (psOk(n) ? pqL("Por ahora cuenta tu total de ", "For now your total counts: ") + pqM(n) : "&nbsp;") : "<b>" + pqM(Math.round(sub * 100) / 100) + "</b> " + (miss.length ? pqL("hasta ahora. Falta: ", "so far. Missing: ") + esc(miss.map(function (q) { return q.w; }).join(", ")) : pqL("en total", "in total")) + (miss.length && psOk(n) ? ". " + pqL("Por ahora cuenta tu total de ", "For now your total counts: ") + pqM(n) : ""); }
+    if (w) return '<b class="w">' + w + "</b>"; if (!psOk(n)) return "&nbsp;"; if (n > 0 && Q.length === 1 && Q[0].n > 20 && n / Q[0].n < 1) return '<b class="w">' + pqL("¿Son ", "Is it ") + pqM(n) + pqL(" por todo? Sale a ", " for all of it? That's ") + pqM(Math.round(n / Q[0].n * 100) / 100) + pqL(" por ", " per ") + Q[0].u + "</b>"; return (x.who ? esc(x.who) + ". " : "") + (Q.length === 1 && Q[0].n > 1 ? pqM(Math.round(n / Q[0].n * 100) / 100) + pqL(" por ", " per ") + Q[0].u : x.who ? "" : "&nbsp;");
+  }
+  /* What came back from the vendors: the price and one button. The rest is on the sheet. */
+  function esNews(d, i) {
+    if (i.lead) return ""; var P = jbPks(d, i), done = jbDone(i); return P.map(function (pk) {
+      var s = pqState(d, pk), at = 'data-j="' + esc(i.id) + '" data-p="' + esc(pk.id) + '"', tag = P.length > 1 ? " <small>" + esc(pqName(pk)) + "</small>" : "";
+      return s.qs.map(function (q) { return '<div class="es-n"><div><b>' + esc(pqLinkName(d, q.link_id)) + "</b> " + pqL("tiene una pregunta", "has a question") + "</div>" + esBtn("fix", pqL("Contestar", "Answer"), "es-b3") + "</div>"; }).join("") +
+        s.bids.filter(function (b) { return jbNew(i, pk, b); }).map(function (b) { return '<div class="es-n"><div><b>' + esc(b.company) + "</b> " + pqL("cobra ", "charges ") + "<b>" + pqM(b.amount) + "</b>" + tag + (b.excludes ? "<p>" + pqL("No incluye: ", "Not included: ") + esc(b.excludes) + "</p>" : "") + "</div>" + jbA("jbUse", pqL("Usar", "Use"), 'data-id="' + esc(b.id) + '" ' + at, "es-b3") + "</div>"; }).join("") +
+        (done ? [] : s.wait).map(function (l) { var un = l.state === "created"; return '<div class="es-n q"><div>' + (un ? pqL("Falta mandarle el link a ", "Link not sent yet to ") : pqL("Esperando a ", "Waiting for ")) + "<b>" + esc(l.label || pqL("el vendor", "the vendor")) + "</b>" + (l.due && !un ? pqL(", para el ", ", due ") + pqDay(l.due) : "") + "</div>" + (un ? jbA("jbSend", pqL("Mandar", "Send"), 'data-id="' + esc(l.id) + '" data-p="' + esc(pk.id) + '" data-w=""', "es-b3") : "") + "</div>"; }).join("");
+    }).join("");
+  }
+  function esList(d) { var sec = "", at = esAt(); return esL().map(function (i) { var s = i.sec[jbLg()], h = s !== sec ? "<h3>" + esc(s) + "</h3>" : "", t = esTxt(i); sec = s; return h + '<button type="button" class="es-r' + (!ES.fin && i === at ? " at" : "") + '" data-es="row" data-id="' + esc(i.id) + '"><i>' + jbNo(i) + "</i><span>" + esc(jbNm(i)) + "</span>" + (t ? "<b>" + t + "</b>" : esWait(d, i) ? "<em>" + pqL("esperando", "waiting") + "</em>" : "<em>—</em>") + "</button>"; }).join(""); }
+  function esTyping() { var a = document.activeElement; return !!(ES && a && ES.el.contains(a) && a.matches("input,textarea")); }
+  function esDraw(now) {
+    if (!ES || ES.el.hidden) return; if (!now && JB_DOWN) return setTimeout(esDraw, 60); var d = pqData(), i = esAt(); if (!d || !i) return; esHead(); esPins();
+    var l = ES.el.querySelector(".es-l"), lh = innerWidth >= 900 ? esList(d) : ""; if (ES.lx !== lh) { ES.lx = lh; var y = l.scrollTop; l.innerHTML = lh; l.scrollTop = y; } if (now && lh) { var r = l.querySelector(".at"); if (r) { var b = r.offsetTop; if (b < l.scrollTop + 40 || b > l.scrollTop + l.clientHeight - 80) l.scrollTop = b - 120; } }
+    if (!now && esTyping()) return esLine(i); var c = ES.el.querySelector(".es-c"), h = esCard(d, i); if (ES.cx !== h || now) { ES.cx = h; c.innerHTML = h; } ES.el.querySelector(".es-all").textContent = pqL("Ver toda la obra", "See the whole building");
+  }
+  function esLine(i) { var q = ES.el.querySelector("[data-es-eq]"), h = q && esEq(i); if (q && q.innerHTML !== h) q.innerHTML = h; ES.cx = ""; }
+  function esStat() { if (ES && !ES.el.hidden) { esHead(); esPins(); esLine(esAt()); } }
+
+  /* ---- what the buttons do ---- */
+  function esClick(e) {
+    var b = e.target.closest("[data-es]"); if (!b || !ES) return; var k = b.dataset.es, i = esAt(); 
+    if (k === "x") return esVia("homeView", { v: "projects" });
+    if (k === "sheet") return esSheet(); if (k === "fix") return esSheet(i.id); if (k === "again") return esLoad();
+    if (k === "all") { ES.wide = 1; return esCam(""); }
+    if (k === "prev" || k === "next") return esStep(k === "prev" ? -1 : 1); if (k === "row") return esGo(piGet(b.dataset.id)); if (k === "back") { esGo(esL()[0]); ES.rev = 1; return; }
+    if (k === "more") { ES.more = ES.more ? 0 : 1; return esDraw(1); } if (k === "edit") { ES.edit = 1; return esDraw(1); } if (k === "price") { if (ES.edit) esRe(i, 1); ES.edit = ES.ask = 0; return esDraw(1); }
+    if (k === "ask") { ES.ask = 1; esDraw(1); var p = ES.el.querySelectorAll('.es-c [data-a="jbPdf"]'); if (p.length === 1) p[0].click(); return; }
+    if (k === "mode") { if (b.dataset.m === esMode(i)) return; ES.m[i.id] = b.dataset.m; if (b.dataset.m === "t" && piX(i).un) piSet(i.id, { un: "" }); esDraw(1); var n = ES.el.querySelector(".es-c input"); if (n) n.focus({ preventScroll: true }); return; }
+    if (k === "mic") return esMic(i);
+    if (k === "ok") return esOk();
+  }
+  function esOk() { var i = esAt(), n = jbN(i); if (n !== null && isNaN(n)) return; var a = document.activeElement; if (innerWidth < 900 && a && a.blur) a.blur(); if (Object.keys(PI.ed).length) piLater(250); var L = esL(), t = esNext(i) || (ES.rev && L[L.indexOf(i) + 1]); if (t) return esGo(t, innerWidth < 900 && psOk(n) ? "late" : ""); ES.fin = 1; ES.rev = 0; ES.wide = ES.ask = ES.edit = 0; esDraw(1); esCam(""); }
+  function esInput(e) {
+    var t = e.target, i = esAt(), dg = t.name === "es-price" && t.selectionEnd === t.value.length && t.value.replace(/,/g, ""); if (dg && /^\d{4,12}$/.test(dg)) t.value = dg.replace(/\B(?=(\d{3})+$)/g, ","); if (!t.dataset || t.dataset.esU === undefined || !i) return; var Q = esQ(i), U = Q.map(function (q, k) { var f = ES.el.querySelector('[data-es-u="' + k + '"]'); return f ? f.value.replace(/[|$]/g, "").trim() : ""; }), N = U.map(psNum), all = N.every(psOk), old = esUs(i).map(psNum), had = piX(i).un && old.length === Q.length && old.every(psOk), o = { un: U.some(Boolean) ? U.join("|") : "" }, sum = Q.reduce(function (a, q, k) { return a + q.n * (N[k] || 0); }, 0);
+    ES.m[i.id] = "u"; if (all || had) { o.price = all ? String(Math.round(sum * 100) / 100) : ""; o.who = o.src = o.inc = ""; } piSet(i.id, o); piStat();      // a total they already had stays until every unit price is in
+  }
+  function esKey(e) { if (e.key !== "Enter" || !e.target.matches("input")) return; e.preventDefault(); e.stopImmediatePropagation(); var L = [].slice.call(ES.el.querySelectorAll(".es-c input")), n = L[L.indexOf(e.target) + 1]; if (n) n.focus(); else esOk(); }
+  /* «treinta y ocho mil quinientos»: the phone writes the number, or the words when it doesn't. */
+  function esSaid(t) {
+    var s = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), n = /\d/.test(s) ? pbNum(s.replace(/\$/g, "")) : null; if (n !== null) return n;
+    var W = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiun: 21, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }, tot = 0, cur = 0, any = 0;
+    s.split(/[^a-z]+/).forEach(function (w) { if (W[w]) { cur += W[w]; any = 1; } else if (w === "hundred") cur = (cur || 1) * 100; else if (w === "mil" || w === "thousand") { tot += (cur || 1) * 1000; cur = 0; any = 1; } }); return any ? tot + cur : null;
+  }
+  function esMic(i) {
+    if (PB_REC) { try { PB_REC.stop(); } catch (e) {} return; } var rec = new PB_SR(), said = ""; PB_REC = rec; rec.es = i.id; rec.lang = pqEs() ? "es-MX" : "en-US"; rec.interimResults = false; rec.continuous = false;
+    rec.onresult = function (ev) { said = ""; for (var n = 0; n < ev.results.length; n++) said += ev.results[n][0].transcript; }; rec.onerror = function (ev) { toast(ev.error === "not-allowed" ? pqL("Dale permiso al micrófono, o escríbelo.", "Allow the microphone, or type it.") : pqL("No se oyó. Intenta otra vez o escríbelo.", "Couldn't hear that. Try again or type it.")); };
+    rec.onend = function () { PB_REC = null; var n = esSaid(said), now = piGet(i.id); if (said && now) { if (n === null) toast("«" + said + "». " + pqL("No oí un número.", "I didn't hear a number.")); else piSet(i.id, { price: String(n), un: "", who: "", src: "", inc: "" }, 1); } esDraw(1); };
+    try { rec.start(); } catch (e) { PB_REC = null; } esDraw(1);
+  }
+  var ES_PEN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.6L8 19z"/></svg>';
+  var ES_MIC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+
+  function esCss() {
+    if (document.getElementById("es-css")) return; var st = document.createElement("style"), P = "#bs-es "; st.id = "es-css"; st.textContent =
+    "#bs-es{--ink:#292733;--mut:#4B4942;--teal:#14748D;--line:#d6d5cf;position:fixed;left:0;right:0;top:0;height:100dvh;z-index:9980;background:#292733;color:#292733;display:flex;flex-direction:column;font:16px/1.4 Barlow,system-ui,sans-serif;color-scheme:light;font-variant-numeric:tabular-nums}#bs-es[hidden]," + P + "[hidden]{display:none!important}" + P + "*{box-sizing:border-box}" + P + "button{font:inherit;color:inherit;background:none;border:0;border-radius:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}" + P + "p{margin:0}" + P + ".vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}" + P + "button:focus-visible{outline:2px solid #14748D;outline-offset:2px}" +
+    P + "header{flex:none;color:#fff;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 10px 4px;position:relative}" + P + "header button:focus-visible{outline-color:#80DFFF}" + P + ".es-x{height:44px;display:grid;place-items:center}" + P + ".es-x svg{width:24px;height:24px}" + P + "header b{display:block;font-size:18px;line-height:1.2;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" + P + "header small{display:block;font-size:14px;line-height:1.25;color:#d9d7df;font-weight:400}" + P + ".es-tt{text-align:right;min-height:44px}" + P + '.es-tt strong{display:block;font:400 28px/1 "Barlow Condensed",Barlow,sans-serif;color:#fff}' + P + ".es-tt small{text-decoration:underline;text-underline-offset:3px;color:#fff}" + P + ".es-p{grid-column:1/-1;display:flex;gap:3px;margin:8px 0 0 12px}" + P + ".es-p i{flex:1;height:5px;background:#ffffff3a}" + P + ".es-p .w{background:#E0A54A}" + P + ".es-p .d{background:#80DFFF}" + P + ".es-p .at{box-shadow:0 0 0 2px #fff}" +
+    P + "main{flex:1;min-height:0;display:flex;flex-direction:column}" + P + ".es-v{flex:1;min-height:0;position:relative;background:#dfe7ea;overflow:hidden}" + P + ".es-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}" + P + ".es-w{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:#292733;color:#fff;z-index:2}" + P + ".es-w button{border:1px solid #ffffff80;min-height:44px;padding:0 18px;color:#fff;font-weight:600}" + P + ".es-ld{width:200px;height:3px;background:#ffffff30;overflow:hidden}" + P + ".es-ld i{display:block;height:100%;width:40%;background:#80DFFF;animation:es 1.2s ease-in-out infinite}@keyframes es{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}" +
+    P + ".es-t{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#292733e6;color:#fff;padding:7px 14px;font-size:15px;white-space:nowrap;pointer-events:none}" + P + ".es-all{position:absolute;left:12px;bottom:12px;background:#fff;min-height:44px;padding:0 14px;font-weight:600;font-size:15px;box-shadow:0 1px 8px #29273340}" +
+    P + ".es-side{flex:none;background:#fff;display:flex;flex-direction:column;min-height:0;max-height:72%}" + P + ".es-c{padding:12px 16px 0;overflow-y:auto;overscroll-behavior:contain}" + P + ".es-l{display:none}" +
+    P + ".es-h{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px;align-items:center;gap:0 4px;margin:0 -10px 0 0;min-height:44px}" + P + ".es-h>span{background:#14748D;color:#fff;font-weight:600;font-size:15px;min-width:30px;text-align:center;padding:3px 5px;margin-right:6px}" + P + ".es-h h2{margin:0;font-size:21px;line-height:1.18;font-weight:600;color:#292733;letter-spacing:0;text-wrap:balance}" + P + ".es-h h2:first-child{grid-column:1/-1}" + P + ".es-ar{height:44px;display:grid;place-items:center;color:#292733}" + P + ".es-ar svg{width:22px;height:22px}" + P + ".es-ar.r svg{transform:scaleX(-1)}" +
+    P + ".es-qs{display:flex;flex-wrap:wrap;gap:0 18px;margin:2px 0 4px}" + P + ".es-q{display:flex;align-items:baseline;gap:0 6px;min-width:0}" + P + '.es-q b{font:400 30px/1.15 "Barlow Condensed",Barlow,sans-serif;color:#14606C;white-space:nowrap}' + P + ".es-q span{font-size:16px;color:#292733}" + P + ".es-qs.u{display:block;margin:4px 0}" + P + ".es-qs.u .es-q{display:grid;grid-template-columns:auto minmax(0,1fr) 148px;align-items:center;margin:0 0 6px}" + P + ".es-u," + P + ".es-in{display:flex;align-items:center;border:1.5px solid #292733;background:#fff;position:relative}" + P + ".es-u:focus-within," + P + ".es-in:focus-within{border-color:#14748D;box-shadow:0 0 0 1.5px #14748D}" + P + ".es-u i," + P + ".es-in i{font-style:normal;color:#4B4942;padding-left:12px}" + P + "input{flex:1;min-width:0;width:100%;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0;color:#292733!important;font:600 18px/1.2 Barlow,system-ui,sans-serif;padding:0 10px 0 6px;height:44px;-webkit-appearance:none;appearance:none}" + P + "input::placeholder{color:#6d6a62;opacity:1;font-weight:400;font-size:16px}" +
+    P + ".es-sr{display:grid;grid-template-columns:minmax(0,1fr) 44px;margin-right:-10px}" + "@media (max-width:899px){" + P + ".es-sr.m .es-s:not(.on){max-height:2.8em}}" + P + ".es-pn{height:44px;display:grid;place-items:center;color:#14606C}" + P + ".es-s{width:100%;text-align:left;font-size:15px;line-height:1.4;color:#4B4942;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;cursor:pointer}" + P + ".es-s.on{display:block}" + P + ".es-a{text-decoration:underline;text-underline-offset:3px;color:#14606C;font-weight:600;min-height:32px;text-align:left}" +
+    P + ".es-lb{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 6px;font-weight:600}" + P + ".es-sg{display:flex;border:1px solid #6d6a62}" + P + ".es-sg button{min-height:40px;padding:0 12px;font-size:15px;font-weight:600;color:#4B4942}" + P + ".es-sg .on{background:#292733;color:#fff}" + P + ".es-in input{font-size:26px;height:54px;padding-right:12px}" + P + ".es-in i{font-size:24px}" + P + ".es-mic{width:54px;height:54px;display:grid;place-items:center;color:#14606C;flex:none}" + P + ".es-mic.on{background:#14748D;color:#fff}" + P + ".es-eq{font-size:15px;color:#4B4942;margin:5px 0 0;min-height:21px}" + P + ".es-eq b{font-weight:600;color:#292733}" + P + ".es-qs.u~.es-eq{font-size:17px}" + P + '.es-qs.u~.es-eq b:not(.w){font:400 28px/1.1 "Barlow Condensed",Barlow,sans-serif}' + P + ".es-eq .w{color:#A8480F}" + P + ".es-in0," + P + ".es-ld2{margin:8px 0 0}" +
+    P + ".es-bt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;background:#fff;z-index:1}" + P + ".es-b1," + P + ".es-b2{min-height:50px;font-size:17px;font-weight:600;padding:0 12px}" + P + ".es-b1{background:#14748D;color:#fff}" + P + ".es-b2{border:1.5px solid #292733}" + P + ".es-n{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;background:#EEF5F7;border-left:3px solid #14748D;padding:5px 6px 5px 12px;margin:8px 0 0;min-height:44px}" + P + ".es-n.q{background:none;border-color:#E0A54A}" + P + ".es-n p," + P + ".es-n small{font-size:14px;color:#4B4942}" + P + ".es-b3{min-height:44px;padding:0 16px;background:#292733;color:#fff;font-weight:600}" + P + '.es-big{font:400 44px/1.1 "Barlow Condensed",Barlow,sans-serif;color:#14606C}' +
+    P + ".es-f{display:block;margin:6px 0 0;font-size:15px;color:#4B4942}" + P + ".es-f textarea{display:block;width:100%;margin:3px 0 0;font:16px/1.4 Barlow,system-ui,sans-serif;color:#292733!important;background:#fff!important;border:1px solid #6d6a62!important;border-radius:0!important;padding:8px 10px;resize:none;-webkit-appearance:none;appearance:none}" + P + ".es-f textarea:focus{outline:2px solid #14748D}" +
+    P + ".jb-v{margin:10px 0 0}" + P + ".jb-v>div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}" + P + ".jb-v small{flex:1 0 100%;font-size:14px;color:#4B4942}" + P + ".jb-v p{font-size:15px;color:#4B4942}" + P + ".jb-bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;background:#14748D;color:#fff;font-weight:600;font-size:16px;text-decoration:none}" + P + ".jb-bt[disabled]{background:#E9E8E3;color:#4B4942}" + P + ".pq-a{text-decoration:underline;text-underline-offset:3px;color:#14606C;font-weight:600;min-height:44px}" +
+    P + ".es-to{position:absolute;left:16px;right:16px;top:calc(90px + env(safe-area-inset-top,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#292733;color:#fff;padding:11px 16px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;box-shadow:0 2px 14px #0005}" + P + ".es-to.on{opacity:1}" +
+    "#bs-es:after{content:'';position:absolute;left:0;right:0;top:100%;height:100vh;background:#fff}#bs-es.flat .es-v{position:absolute;visibility:hidden;left:0;right:0;height:var(--vh)}#bs-es.flat .es-side{flex:1}#bs-es.kb .es-v iframe{height:var(--vh);top:50%;transform:translateY(-50%)}#bs-es.kb .es-sr,#bs-es.kb .es-n,#bs-es.kb .es-all,#bs-es.kb .es-t,#bs-es.kb .es-p,#bs-es.kb .es-ld2{display:none}#bs-es.kb .es-side{max-height:none}#bs-es.kb .es-bt{padding-bottom:10px}#bs-es.kb.ios .es-bt{padding-bottom:64px}#bs-es.flat .es-c{padding-top:4px}#bs-es.flat .es-lb{margin:4px 0}#bs-es.flat .es-in input,#bs-es.flat .es-mic{height:48px}#bs-es.flat .es-bt{padding-top:6px}#bs-es.kb header{padding-bottom:4px}" +
+    "@media (min-width:900px){" + P + "main{flex-direction:row}" + P + ".es-side{width:440px;max-height:none}" + P + ".es-c{flex:none;max-height:70%;padding:18px 24px 20px;border-bottom:1px solid #d6d5cf}" + P + ".es-l{display:block;flex:1;min-height:0;overflow-y:auto;padding:0 24px 24px;position:relative}" + P + ".es-l h3{margin:0 -24px;padding:7px 24px;background:#EFEEEA;font-size:15px;font-weight:600;color:#292733;letter-spacing:0;text-transform:none}" + P + ".es-r{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;width:calc(100% + 48px);margin:0 -24px;padding:6px 24px;min-height:44px;align-items:center;text-align:left;border-bottom:1px solid #e7e6e1}" + P + ".es-r:hover{background:#F6F6F3}" + P + ".es-r.at{background:#E3F0F3;box-shadow:inset 4px 0 0 #14748D}" + P + ".es-r i," + P + ".es-r em{font-style:normal;color:#4B4942;font-size:15px}" + P + ".es-r b{font-weight:600}" + P + "header{padding:8px 24px 10px 10px}" + P + ".es-p{margin-left:10px}" + P + ".es-tt{display:grid;grid-template-columns:auto auto;gap:0 14px;align-items:baseline}" + P + ".es-s{-webkit-line-clamp:3}}" +
+    "@media (max-height:620px) and (max-width:899px){" + P + ".es-s:not(.on){-webkit-line-clamp:1}" + P + ".es-side{max-height:84%}" + P + ".es-c{padding-top:6px}" + P + ".es-lb{margin:6px 0 4px}" + P + ".es-in input{height:48px}" + P + ".es-mic{height:48px}" + P + ".es-bt{padding:6px 0 10px}}@media (max-height:500px) and (min-width:560px) and (max-width:899px){" + P + "main{flex-direction:row}" + P + ".es-side{width:52%;max-height:none}}@media (prefers-reduced-motion:reduce){" + P + "*{animation:none!important;transition:none!important}}";
+    document.head.appendChild(st);
   }
 
   /* ---------- 3) Pre-bidding (team-only projects): one list of trades, one page per trade (Jesús, 25-dic: «tiene que ser simplificado») ----------
@@ -11730,7 +11903,7 @@
   }
   window.addEventListener("popstate", function () { var v = S.pq; if (v && v.tr && v.tr[v.tr.length - 1] === location.hash) v.tr.pop(); if (v && v.pid === S.pid && !pqWide()) setTimeout(function () { if (pqHere() && !pqSt().k) window.scrollTo(0, v.y || 0); }, 30); });
   /* Pre-bidding doesn't need to know where you are: the location notice never covers it. */
-  function pqHere() { var h = hashState(); return !!(h.p && (h.t === "prebid" || (!h.t && S.data && S.data.internal && S.pid === h.p))); }
+  function pqHere() { var h = hashState(); return !!(h.p && (h.t === "prebid" || (h.t === "model3d" && !(S.data && S.pid === h.p && !S.data.model3d)) || (!h.t && S.data && S.data.internal && S.pid === h.p))); }
 
   function pqCss() { if (document.getElementById("pq-css")) return; var st = document.createElement("style"); st.id = "pq-css"; var P = "#bs-portal .pq ";
     st.textContent =
@@ -12117,7 +12290,7 @@
     if (PI.err) return '<span class="w">' + pqL("Sin guardar todavía. Tus números están en este aparato y se vuelve a intentar solo.", "Not saved yet. Your numbers are on this device and it tries again by itself.") + "</span>";
     return ids.length ? pqL("Guardando…", "Saving…") : PI.saved ? pqL("Guardado", "Saved") : pqL("Se guarda solo", "It saves by itself");
   }
-  function piStat() { root.querySelectorAll("[data-jb-sum]").forEach(function (js) { var jh = jbSum(js.dataset.jbSum); if (js.innerHTML !== jh) js.innerHTML = jh; }); root.querySelectorAll("[data-pi-st]").forEach(function (e) { var h = piStTxt(); if (e.innerHTML !== h) e.innerHTML = h; }); }
+  function piStat() { esStat(); root.querySelectorAll("[data-jb-sum]").forEach(function (js) { var jh = jbSum(js.dataset.jbSum); if (js.innerHTML !== jh) js.innerHTML = jh; }); root.querySelectorAll("[data-pi-st]").forEach(function (e) { var h = piStTxt(); if (e.innerHTML !== h) e.innerHTML = h; }); }
   /* While someone types only the numbers around them change; the screen is drawn again when they stop. */
   function piPaint(id) {
     var i = piGet(id), d = pqData(), put = function (q, h) { root.querySelectorAll(q).forEach(function (e) { if (e.innerHTML !== h) e.innerHTML = h; }); }; if (!i || !d) return;
@@ -12336,6 +12509,52 @@
       '<div class="tm-fields"' + (tm ? "" : " hidden") + '><div class="row2"><label class="f">Not-to-exceed (USD)<input type="number" name="nte" step="0.01" min="0" value="' + esc(cl.nte || "") + '"></label><label class="f">Materials markup %<input type="number" name="markup_pct" step="0.5" min="0" max="100" value="' + esc(cl.markup_pct == null ? 15 : cl.markup_pct) + '"></label></div>' +
       '<label class="f">Hourly rates <span class="muted small">(one per line: role | rate)</span><textarea name="rates" rows="3" placeholder="Carpenter | 105&#10;Laborer | 85">' + esc((cl.rates || []).map(function (r) { return r.role + " | " + r.rate; }).join("\n")) + "</textarea></label></div>";
   }
+  /* ---- The 3D model of a team-only project (29-dic-2026). This file is public, so nothing of the job is here: the model comes from the server with the
+     person's session, and the prices in a second answer that only one account gets. It opens over the portal and stays put while the portal refreshes. ---- */
+  var M3 = null; document.addEventListener("keydown", function (e) { if (e.key === "Escape" && M3 && M3.el) { e.stopPropagation(); m3Close(); } }, true);      // inside the model, Escape only lets go of the part
+  function m3On(pid) { var h = hashState(); return !!(S.token && S.me && !S.viewAs && h.t === "model3d" && h.p === pid); }
+  function m3Tab() { return '<div class="empty"><button class="btn" data-a="tab" data-t="model3d">' + pqL("Abrir el 3D", "Open the 3D model") + "</button></div>"; }
+  function m3Off() { if (!M3 || !M3.el) return; M3.el.remove(); M3.el = null; M3.n = 0; root.inert = false; delete window.__bsM3; document.documentElement.style.overflow = M3.ov || ""; }
+  function m3Close() { var p = M3 && M3.pid, t = M3 && M3.from; m3Off(); if (p) go(p, t && t !== "model3d" ? t : "prebid"); }
+  function m3Sync() {
+    if (M3 && (!S.token || !S.me || S.me.email !== M3.who)) { m3Off(); M3 = null; }       // another person on this device: nothing stays in memory
+    if (S.tab !== "model3d" && S.pid) S.m3From = S.tab;
+    if (M3 && M3.el && m3On(M3.pid)) return;
+    m3Off(); if (S.pid && m3On(S.pid) && S.data && S.data.project && S.data.project.id === S.pid && S.data.model3d) m3Open(S.data.model3d);
+  }
+  function m3Css() { if (document.getElementById("m3-css")) return; var st = document.createElement("style"); st.id = "m3-css";
+    st.textContent = "#bs-m3{position:fixed;inset:0;z-index:9990;background:#292733;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);font:16px/1.4 Barlow,system-ui,sans-serif}" +
+      "#bs-m3 header{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px 0 4px;flex:none}#bs-m3 button{font:inherit;color:#fff;background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;font-weight:600}#bs-m3 button:focus-visible{outline:2px solid #80DFFF;outline-offset:-2px}" +
+      "#bs-m3 header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#bs-m3 header small{font-size:14px;color:#cfccd6;flex:none}#bs-m3 iframe{flex:1;width:100%;border:0;display:block;background:#292733;min-height:0}" +
+      "#bs-m3 .m3-w{position:absolute;left:0;right:0;top:calc(48px + env(safe-area-inset-top,0px));bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#292733}#bs-m3 .m3-w p{margin:0;max-width:34ch}#bs-m3 .m3-w button{border:1px solid #ffffff66;border-radius:4px;padding:0 20px}" +
+      "#bs-m3 .m3-b{width:220px;height:3px;background:#ffffff30;overflow:hidden}#bs-m3 .m3-b i{display:block;height:100%;width:40%;background:#80DFFF;animation:m3 1.2s ease-in-out infinite}@keyframes m3{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#bs-m3 .m3-b i{animation:none;width:100%}}";
+    document.head.appendChild(st); }
+  function m3Open(info) {
+    m3Css(); var pid = S.pid, m = M3 && M3.pid === pid && M3.v === info.v ? M3 : (M3 = { pid: pid, v: info.v, who: S.me.email }), el = document.createElement("div"), run = m.n = Date.now() + Math.random();
+    m.from = S.m3From; m.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
+    el.id = "bs-m3"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", info.title + ", 3D");
+    el.innerHTML = '<header><button data-m3="x">← ' + pqL("Volver", "Back") + "</button><b>" + esc(info.title) + "</b>" + (info.mine ? "<small>" + pqL("Precios: solo tú", "Prices: only you") + "</small>" : "") + '</header><div class="m3-w" role="status"></div>';
+    var say = function (msg) { var w = el.querySelector(".m3-w"); if (!w) { w = document.createElement("div"); w.className = "m3-w"; w.setAttribute("role", "status"); el.appendChild(w); } w.innerHTML = msg ? "<p>" + esc(msg) + '</p><button data-m3="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<div class="m3-b"><i></i></div><p>' + pqL("Cargando el 3D…", "Loading the 3D model…") + "</p>"; };
+    el.addEventListener("click", function (e) { var b = e.target.closest("[data-m3]"); if (!b) return; if (b.dataset.m3 === "x") m3Close(); else { var f = el.querySelector("iframe"); if (f) f.remove(); load(); } });
+    m.el = el; document.body.appendChild(el); root.inert = true; el.querySelector("button").focus(); load();
+    async function load() {
+      say("");
+      try {
+        var gz = typeof DecompressionStream === "function";
+        var got = await Promise.all([m.files || call("model3d", { projectId: pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); }), info.mine ? m.prices || call("model3dPrices", { projectId: pid }).then(function (r) { return r.prices; }) : null]);
+        if (m.n !== run || !m.el) return; m.files = got[0]; m.prices = got[1];
+        var F = Object.assign({}, m.files), txt = function (k) { return new TextDecoder().decode(m.files[k]); }, fr = document.createElement("iframe"); if (m.prices) F["data/prices.json"] = new TextEncoder().encode(JSON.stringify(m.prices));
+        window.__bsM3 = { files: F, ready: function () { var w = el.querySelector(".m3-w"); if (w) w.remove(); }, fail: function () { if (m.n === run && m.el && el.querySelector(".m3-w")) say(pqL("Este aparato no pudo abrir el 3D.", "This device couldn't open the 3D model.")); } };
+        fr.title = info.title + ", 3D"; fr.srcdoc = txt("index.html").split("{{B}}").join(BASE + "3d/").replace("{{APP}}", function () { return txt("app.js").split("{{B}}").join(BASE + "3d/"); }); el.insertBefore(fr, el.querySelector(".m3-w"));
+      } catch (e) { if (m.n === run && m.el) say(e.message || pqL("No cargó.", "It didn't load.")); }
+    }
+  }
+  async function m3Unpack(b64, raw) {
+    var t = atob(b64), u = new Uint8Array(t.length), i, n, h, o = {}; for (i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+    if (!raw) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+    n = new DataView(u.buffer).getUint32(0); h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))); Object.keys(h).forEach(function (k) { o[k] = u.slice(4 + n + h[k][0], 4 + n + h[k][0] + h[k][1]); }); return o;
+  }
+
   liveLoop();
   if (S.token && !BID.on) { render(); route(); } else render();
 })();
