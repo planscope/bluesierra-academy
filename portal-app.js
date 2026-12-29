@@ -3957,7 +3957,7 @@
       var n = g.m.reduce(function (a, k) { return a + (have[k][2] || 0); }, 0);
       return '<button data-a="tab" data-t="' + g.m[0] + '">' + skIco(SK_JUMP[g.t] || "chev") + "<span>" + g.t + "</span>" + (n ? skNum(n) : "") + "</button>"; }).join("") + "</div>" : "";
     var dash = cur === "overview" ? jump + '<div class="sk-day">' + todayHtml(p) + "</div>" + (p.summary ? '<p class="sk-sum">' + esc(p.summary) + "</p>" : "") : "";
-    if (cur === "prebid") return pqHead(p, nav) + body();
+    if (cur === "prebid") { var pc = (S.pb || {})[S.pid]; return (!pc || (pc.busy && !pc.data) || jbOn(pc.data) ? "" : pqHead(p, nav)) + body(); }
     return skProjHead(p, idx, cur) + nav + sub + dash + body();
   }
   /* The mic: office → Ask Plasco listens (same as the iPhone app); everyone else → search, by voice. */
@@ -4148,7 +4148,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261226184542";
+  var BUILD = "20261229000241";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -10840,7 +10840,7 @@
   var BID = (function () { var h = location.hash || "", on = /^#bid=/.test(h); return { on: on, t: on ? (h.match(/^#bid=([a-f0-9]{32})(?:$|[&?])/) || [])[1] || "" : "" }; })();
   window.addEventListener("hashchange", function () { if (/^#bid=/.test(location.hash) && location.hash.indexOf("#bid=" + (BID.t || "-")) !== 0) location.reload(); });
   var BID_ES = {
-    "Bid request": "Solicitud de precio", "Opening…": "Abriendo…", "This link doesn't open.": "Este link no abre.", "Due": "Para el", "What's included": "Qué incluye", "Quantities": "Cantidades", "Not in this package": "No va en este paquete", "Please note": "Ten en cuenta",
+    "Bid request": "Solicitud de precio", "Opening…": "Abriendo…", "This link doesn't open.": "Este link no abre.", "Due": "Para el", "What's included": "Qué incluye", "Latest from Blue Sierra": "Lo último de Blue Sierra", "If the PDF says something else, this is the right one.": "Si el PDF dice otra cosa, vale esto.", "Quantities": "Cantidades", "Not in this package": "No va en este paquete", "Please note": "Ten en cuenta",
     "Drawings and scope (PDF)": "Planos y alcance (PDF)", "Downloading…": "Bajando…", "Open the PDF": "Abrir el PDF", "Your price": "Tu precio", "Total price": "Precio total", "That's": "Son", "Write only the number, like 24500": "Escribe solo el número, como 24500",
     "Price these apart, if you can": "Pon aparte, si puedes", "already in your total": "ya va en tu total", "What's not included?": "¿Qué no incluye?", "Please tell us": "Dinos también", "Notes": "Notas", "Company": "Compañía", "Your name": "Tu nombre", "Phone": "Teléfono", "Email": "Correo",
     "Attach your quote or photos": "Adjunta tu cotización o fotos", "More details": "Más detalles", "Lead time or days of work": "Tiempo de entrega o días de trabajo", "Price good until": "Precio válido hasta", "Remove": "Quitar", "Send my price": "Mandar mi precio", "Send the new price": "Mandar el precio nuevo", "Sending…": "Mandando…", "Cancel": "Cancelar",
@@ -10897,7 +10897,7 @@
       var det = function (t, h, on) { var o = (BIDS.det || {})[t]; if (o == null) o = on; return h ? '<details data-bid-d="' + t + '"' + (o ? " open" : "") + "><summary>" + bt(t) + "</summary>" + h + "</details>" : ""; };
       var left = "<h1>" + esc(p ? bx(p.title) : r.title) + "</h1><p>" + esc(r.project) + (r.city ? ", " + esc(r.city) : "") + (r.due ? ". " + bt("Due") + " <b>" + esc(bidDay(r.due)) + "</b>" : "") + "</p>" + (p && p.one ? '<p class="m">' + esc(bx(p.one)) + "</p>" : "") +
         (r.pdf ? (BIDS.pdfUrl ? '<a class="bd-b" href="' + BIDS.pdfUrl + '" download="' + esc(r.pdf.name) + '" target="_blank">' + bt("Open the PDF") + "</a>" : '<button class="bd-b" data-a="bidPdf">' + bt("Drawings and scope (PDF)") + "</button>") : "") +
-        '<div class="bd-sc">' + (p ? det("What's included", bidUl(p.scope && p.scope[BIDS.lang]), wide || !!r.list) + (p.quantities && p.quantities.length ? det("Quantities", '<div class="bd-q">' + p.quantities.map(function (q) { return "<span>" + esc(bx(q)) + "</span><span>" + esc(q.qty) + " " + esc(bx(q.unit)) + "</span>"; }).join("") + "</div>", wide) : "") + det("Not in this package", p.not_included && (p.not_included[BIDS.lang] || []).length ? bidUl(p.not_included[BIDS.lang]) : "", wide) + (bx(p.note) ? '<p class="bd-nt"><b>' + bt("Please note") + ":</b> " + esc(bx(p.note)) + "</p>" : "")
+        (r.latest && (r.latest[BIDS.lang] || []).length ? '<div class="bd-sc"><p style="margin:0"><b>' + bt("Latest from Blue Sierra") + "</b></p>" + bidUl(r.latest[BIDS.lang]) + '<p class="bd-nt">' + bt("If the PDF says something else, this is the right one.") + "</p></div>" : "") + '<div class="bd-sc">' + (p ? det("What's included", bidUl(p.scope && p.scope[BIDS.lang]), wide || !!r.list) + (p.quantities && p.quantities.length ? det("Quantities", '<div class="bd-q">' + p.quantities.map(function (q) { return "<span>" + esc(bx(q)) + "</span><span>" + esc(q.qty) + " " + esc(bx(q.unit)) + "</span>"; }).join("") + "</div>", wide) : "") + det("Not in this package", p.not_included && (p.not_included[BIDS.lang] || []).length ? bidUl(p.not_included[BIDS.lang]) : "", wide) + (bx(p.note) ? '<p class="bd-nt"><b>' + bt("Please note") + ":</b> " + esc(bx(p.note)) + "</p>" : "")
           : det("What's included", prsLines(r.scope) + (r.items ? prsLines(r.items) : ""), 1)) + "</div>" +
         (r.qa.length ? '<h2 style="margin-top:26px;font-size:18px">' + bt("Questions and answers") + "</h2>" + r.qa.map(function (q) { return '<div class="bd-qa"><span class="m">' + bt(q.mine ? "You asked" : "Question") + ":</span> " + esc(q.text) + "<br>" + (q.answer ? "<b>" + bt("Answer") + ":</b> " + esc(q.answer) : '<span class="m">' + bt("Blue Sierra will answer here, on this same link.") + "</span>") + "</div>"; }).join("") : "");
       body = '<div class="bd-cols"><div>' + left + "</div><div>" + bidRight(r) + "</div></div>";
@@ -11420,6 +11420,198 @@
   }
   window.addEventListener("online", function () { if (PS && Object.keys(PS.ed).length) psLater(300); });
   window.addEventListener("resize", function () { if (PS && PS.el && PS.el.isConnected) psStick(); });
+  /* ---------- 3c) The sheet that looks like the bid (Jesús, 28-dic: «nada más los precios y escribirle básicamente el scope of work… muy parecido a lo que le vamos a mandar a Tom. El bid que hiciste, así se tiene que ver») ----------
+     The same page the architect will get: the same 24 numbered items, words and quantities. Here each one has a box for its price, and its scope can be rewritten.
+     It saves by itself with the same machinery as the material sheet: what isn't saved stays on this device, and nobody erases anybody's number. */
+  var JB_DOWN = 0;
+  function jbOn(d) { return !!(d && d.items && d.items.some(function (i) { return i.kind === "job"; })); }
+  function jbLg() { return pqEs() ? "es" : "en"; }
+  function jbLive(i) { var x = piX(i); return !i.more || !!(x.nm || x.scope || x.price || x.qt) || pqSt().add === i.id; }      // the free lines show up when somebody uses one
+  function jbAll() { return PI ? piAll("job").filter(jbLive) : []; }
+  function jbNo(i) { return jbAll().indexOf(i) + 1 || i.id.replace(/\D/g, "").replace(/^0/, ""); }
+  /* Their words if they wrote any (in the language of the page), ours if not. */
+  function jbTx(i, k, l, tr, ours) { var x = piX(i); return x[k] ? (x[l] === jbLg() ? x[k] : x[tr] || x[k]) : ours || ""; }
+  function jbSc(i) { return jbTx(i, "scope", "sl", "tr", i.sc[jbLg()]); }
+  function jbQt(i) { return jbTx(i, "qt", "ql", "trq", i.q[jbLg()]); }
+  function jbNm(i) { return jbTx(i, "nm", "nl", "trn", i[jbLg()]); }
+  function jbInc(i) { var L = piX(i).inc && piGet(piX(i).inc); return L && L.id !== i.id ? L : null; }
+  function jbN(i) { return psNum(piX(i).price); }
+  function jbDone(i) { return !!jbInc(i) || psOk(jbN(i)); }
+  function jbSrc(i) { try { return JSON.parse(piX(i).src || "{}") || {}; } catch (e) { return {}; } }
+  function jbPks(d, i) { var T = i.lead && piGet(i.lead) || i; return (T.k || []).map(function (c) { return d.packages.filter(function (x) { return x.code === c; })[0]; }).filter(Boolean); }
+  function jbFor(k) { var d = pqData(), x = jbOn(d) && d.packages.filter(function (y) { return y.id === k; })[0], j = x && PI && PI.pid === S.pid && piAll("job").filter(function (i) { return !i.lead && (i.k || []).indexOf(x.code) > -1; })[0]; return j ? j.id : ""; }
+  /* One sub prices several items at once (all the electrical): the price goes on the first and the others say so. */
+  function jbMates(i) { return piAll("job").filter(function (j) { return j.lead === i.id; }); }
+  function jbUsed(i, pk, b) { var s = jbSrc(i)[pk.code]; return !!s && s[0] === b.id; }
+  function jbNew(i, pk, b) { var s = jbSrc(i)[pk.code]; return s && s[0] === b.id ? Math.abs(s[1] - b.amount) > 0.009 : !jbDone(i) || (!!s && b.at > (i.at || "")); }
+  function jbShow(v) { var n = psNum(v); return psOk(n) ? pqM(n) : v || ""; }
+  function jbWarn(i) { var n = jbN(i); return n !== null && isNaN(n) ? pqL("Escribe solo el número, como 24500", "Write only the number, like 24500") : n > 0 && n < 100 ? pqL("¿Son " + pqM(n) + " en total?", "Is it " + pqM(n) + " in total?") : ""; }
+  function jbSum(end) {
+    var L = jbAll(), left = L.filter(function (i) { return !jbDone(i); }).length, sum = L.reduce(function (a, i) { var n = jbInc(i) ? 0 : jbN(i); return a + (psOk(n) ? n : 0); }, 0);
+    var ids = Object.keys(PI.ed), st = PI.err ? pqL("sin guardar todavía", "not saved yet") : ids.length ? pqL("guardando", "saving") : PI.saved ? pqL("guardado", "saved") : "", last = L.length && jbNo(L[L.length - 1]);
+    return "<span>TOTAL" + (end ? "<i>" + pqL("partidas 1 a ", "items 1 to ") + last + "</i>" : "") + " <small>" + (left ? pqL((left === 1 ? "falta " : "faltan ") + left + " de " + L.length + " precios", left + " of " + L.length + " prices left") : pqL("están todos los precios", "all prices are in")) + (st && !end ? "<em>, </em><span>" + st + "</span>" : "") + "</small></span> <strong>" + pqM(Math.round(sum * 100) / 100) + "</strong>";
+  }
+  function jbBr(t) { return esc(t).replace(/\n/g, "<br>"); }
+  function jbA(act, t, more, c) { return '<button type="button" class="' + (c || "pq-a") + '" data-a="' + act + '" ' + (more || "") + ">" + t + "</button>"; }
+
+  function jbRow(d, i) {
+    var o = PI.open === i.id, e = PI.ed[i.id], x = piX(i), inc = jbInc(i), id = "jb-" + i.id, at = 'data-pi="' + esc(i.id) + '" data-jb="1" ', nm = jbNm(i), qt = jbQt(i), warn = jbWarn(i), news = i.lead ? "" : jbNews(d, i, o);
+    var price = inc ? '<span class="jb-inc">' + pqL("Incluido en la ", "Included in ") + jbNo(inc) + "</span>" : '<label class="jb-p"><span class="vh">' + pqL("Precio de ", "Price for ") + esc(nm) + "</span>" + (o ? '<i class="jb-pl" aria-hidden="true">' + pqL("Precio", "Price") + "</i>" : "") + '<input id="' + id + '" name="' + id + '" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="$" data-pi-k="price" ' + at + 'value="' + esc(jbShow(x.price)) + '"></label>' + (x.who ? '<small class="jb-co">' + esc(x.who) + "</small>" : "");
+    var ta = function (k, t, lab, max) { return '<label class="jb-f"><span>' + lab + '</span><textarea name="' + id + "-" + k + '" data-pi-k="' + k + '" ' + at + 'rows="' + (k === "qt" ? 1 : 2) + '" maxlength="' + max + '" lang="' + jbLg() + '">' + esc(t) + "</textarea></label>"; };
+    return '<div class="jb-r' + (o ? " open" : "") + '" data-jb-r="' + esc(i.id) + '"><span class="n"><b>' + jbNo(i) + "</b></span>" +
+      (o ? '<div class="ed">' + (i.more ? '<label class="jb-f"><span>' + pqL("Partida", "Item") + '</span><input type="text" name="' + id + '-nm" data-pi-k="nm" ' + at + 'maxlength="120" autocomplete="off" value="' + esc(x.nm ? nm : "") + '"></label>' : "<b>" + esc(nm) + "</b>") + jbVend(d, i) + '<div class="jb-fs">' + ta("scope", jbSc(i), "Scope", 2000) + (PB_SR ? jbA("jbMic", PB_REC && PB_REC.jb === i.id ? pqL("Escuchando, toca para parar", "Listening, tap to stop") : pqL("Dictar", "Dictate"), 'data-id="' + esc(i.id) + '"') : "") + "</div>" + ta("qt", qt, pqL("Cantidad", "Quantity"), 300) + "</div>"
+        : '<button type="button" class="tx" data-a="jbOpen" data-id="' + esc(i.id) + '" aria-expanded="false"><b>' + esc(nm) + '</b>' + (jbHas(d, i) ? '<i class="pdf">PDF</i>' : "") + '<svg class="pen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.2L16.2 4.6a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.2 19z"/><path d="M14.5 6.3l3.2 3.2"/></svg><span>' + jbBr(jbSc(i)) + '</span></button><button type="button" class="q" data-a="jbOpen" data-id="' + esc(i.id) + '" data-k="qt"><span class="vh">' + pqL("Cantidad: ", "Quantity: ") + "</span><span>" + jbBr(qt) + "</span></button>") +
+      '<span class="s">' + (i.sh ? '<i class="sh">' + pqL("Hoja ", "Sheet ") + "</i>" + esc(i.sh) : '<i class="no">—</i>') + '</span><div class="pr">' + price + '</div><p class="jb-w" data-jb-w="' + esc(i.id) + '" aria-live="polite">' + warn + "</p>" + (o ? jbTools(d, i) : "") + (e && e.clash ? jbClash(i) : "") + news + "</div>";
+  }
+  function jbClash(i) {
+    var say = function (x) { return [x.price && jbShow(x.price), x.nm && esc(x.nm), x.scope && pqL("otro scope", "another scope"), x.qt && pqL("otra cantidad", "another quantity"), x.inc && pqL("incluido en otra", "included in another")].filter(Boolean).join(", ") || pqL("nada", "nothing"); };
+    return '<div class="jb-c"><p><b>' + esc(pqWho(i.by)) + pqL(" también cambió esto.", " also changed this.") + "</b> " + pqL("Puso: ", "They wrote: ") + say(i.x) + ". " + pqL("Tú: ", "You: ") + say(PI.ed[i.id].x) + ".</p><div>" + jbA("piPick", pqL("Dejar lo de ", "Keep ") + esc(pqWho(i.by)) + pqL("", "'s"), 'data-id="' + esc(i.id) + '" data-v="theirs"') + jbA("piPick", pqL("Poner lo mío", "Use mine"), 'data-id="' + esc(i.id) + '" data-v="mine"') + "</div></div>";
+  }
+  /* What goes to the vendor (Jesús, 28-dic: «Juan le puede dar clic a cada línea… y aparece un PDF o un link… el scope exactamente marcado en el plano… para que sea equitativo»).
+     One PDF per trade: the sheet to fill in, the plan with only that scope in color, and the sheets it needs. Or the link, where they type the price. */
+  var JB_PDF = {};
+  function jbVend(d, i) {
+    var P = jbPks(d, i), own = P.length, T = i.lead && piGet(i.lead) || i, M = jbMates(T), touch = PHONE || matchMedia("(pointer:coarse)").matches;
+    if (!own) P = d.packages.filter(function (k) { return k.kind !== "list" && (k.feeds || []).some(function (l) { return (i.a || {})[l]; }); });      // part of it is somebody else's: the bins, the fence
+    P = P.filter(function (k) { return own || (k.sub && k.sub.pdf); }); if (!P.length) return "";
+    return '<div class="jb-v">' + P.map(function (pk) {
+      var f = pk.sub && pk.sub.pdf, h = f && JB_PDF[f.id], at = 'data-id="' + esc(pk.id) + '"', say = P.length > 1 || !own ? esc(pqName(pk)) : M.length ? pqL("Un solo PDF, partidas ", "One PDF, items ") + jbNo(T) + (M.length > 1 ? pqL(" a ", " to ") : pqL(" y ", " and ")) + jbNo(M[M.length - 1]) : "";
+      return "<div>" + (say ? "<small>" + say + "</small>" : "") + (!f ? "" : h && h.url ? '<a class="jb-bt" target="_blank" rel="noopener" href="' + esc(h.url) + '"' + (touch && !prsNative() ? "" : ' download="' + esc(h.name) + '"') + ">" + pqL("Abrir el PDF", "Open the PDF") + "</a>" + (jbCan(h) && touch ? jbA("jbShare", pqL("Mandar el PDF", "Send the PDF"), at, "jb-bt") : jbA("jbCopy", h.copied ? pqL("Copiado", "Copied") : pqL("Copiar el mensaje", "Copy the message"), at, "jb-bt")) :
+        jbA("jbPdf", h ? pqL("Bajando el PDF…", "Getting the PDF…") : pqL("PDF para el vendor", "PDF for the vendor"), at + (h ? " disabled" : ""), "jb-bt")) + (own ? jbA("jbAsk", pqL("Mandarle un link", "Send a link"), at) : "") + "</div>";
+    }).join("") + (i.np ? "<p>" + esc(i.np[jbLg()]) + "</p>" : "") + "</div>";
+  }
+  function jbHas(d, i) { return /jb-bt/.test(jbVend(d, i)); }
+  function jbCan(h) { try { return !!(h.file && navigator.canShare && navigator.canShare({ files: [h.file] })); } catch (e) { return false; } }
+  /* The PDF says «by the date in our message», so the message always carries one. */
+  function jbMsg(d, pk) { return pqMsg(d, pk, { lang: "en", due: pqPlus(7), url: "@@" }).replace(/Scope and drawings are here[^@]*@@/, "The PDF has your scope marked on the plan and a sheet for your price."); }
+  /* Under the open item: done, dictate and go back to ours. Nothing else. */
+  function jbTools(d, i) {
+    var x = piX(i), id = 'data-id="' + esc(i.id) + '"', lead = i.lead && piGet(i.lead);
+    return '<div class="jb-l">' + jbA("jbOpen", pqL("Listo", "Done"), id, "jb-ok") + (!i.more && (x.scope || x.qt) ? jbA("jbBack", pqL("Regresar al original", "Back to the original"), id) : "") + (i.more ? jbA("jbDel", pqL("Quitar partida", "Remove item"), id) : "") +
+      (lead ? (jbInc(i) ? jbA("jbInc", pqL("Ponerle su propio precio", "Give it its own price"), id) : jbA("jbInc", pqL("Va incluido en la ", "It's included in ") + jbNo(lead), id + ' data-v="1"')) : "") + "</div>";
+  }
+  /* What came back from the links we sent. Closed, only what still needs somebody; open, all of it. */
+  function jbNews(d, i, o) {
+    var done = jbDone(i), P = jbPks(d, i), h = P.map(function (pk) {
+      var s = pqState(d, pk), lg = jbLg(), ln = function (t) { return t ? "<p>" + t + "</p>" : ""; }, tag = P.length > 1 ? " <small>" + esc(pqName(pk)) + "</small>" : "";
+      return s.qs.map(function (q) { return o ? pqQCard(d, pk, q) : '<div class="jb-b"><div><b>' + esc(pqLinkName(d, q.link_id)) + "</b> " + pqL("tiene una pregunta", "has a question") + "</div>" + jbA("jbOpen", pqL("Contestar", "Answer"), 'data-id="' + esc(i.id) + '"') + "</div>"; }).join("") +
+        s.bids.filter(function (b) { return o || jbNew(i, pk, b); }).map(function (b) {
+          var u = jbUsed(i, pk, b), chg = u && jbNew(i, pk, b), add = b.extras.filter(function (e) { return e.k === "add"; }), out = b.valid_until && b.valid_until < today();
+          return '<div class="jb-b"><div><b>' + esc(b.company) + "</b> " + (chg ? pqL("cambió su precio a ", "changed their price to ") : pqL("cobra ", "charges ")) + "<b>" + pqM(b.amount) + "</b>" + tag + "</div>" + (u && !chg ? jbA("jbUse", pqL("Quitar", "Remove"), 'data-id="" data-j="' + esc(i.id) + '" data-p="' + esc(pk.id) + '"') : jbA("jbUse", pqL("Usar", "Use"), 'data-id="' + esc(b.id) + '" data-j="' + esc(i.id) + '" data-p="' + esc(pk.id) + '"')) +
+            ln(b.excludes ? pqL("No incluye: ", "Not included: ") + esc(b.excludes) : "") + ln(add.length ? pqL("Aparte: ", "Extra: ") + add.map(function (e) { return esc(e[lg] || e.en) + " " + pqM(e.amount); }).join(", ") : "") + ln(b.note ? esc(b.note) : "") + ln(out ? pqL("Este precio venció el ", "This price expired ") + pqDay(b.valid_until) : "") +
+            (b.files.length ? "<p>" + b.files.map(function (f) { return f.private ? jbA("prsFile", esc(f.name), 'data-id="' + esc(f.id) + '" data-w="' + pqL("Bajando…", "Downloading…") + '" data-o="' + pqL("Abrir ", "Open ") + esc(f.name) + '"') : '<a class="pq-a" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + esc(f.name) + "</a>"; }).join(" ") + "</p>" : "") + "</div>"; }).join("") +
+        s.wait.filter(function (l) { return o || (!done && !s.qs.some(function (q) { return q.link_id === l.id; })); }).map(function (l) { var un = l.state === "created", late = l.due && l.due < today(); return '<div class="jb-b' + (un || late ? "" : " w") + '"><div>' + (un ? pqL("Falta mandarle el link a ", "Link not sent yet to ") : pqL("Esperando a ", "Waiting for ")) + "<b>" + esc(l.label || pqL("el sub", "the sub")) + "</b>" + (l.due && !un ? (late ? pqL(", era para el ", ", it was due ") : pqL(", para el ", ", due ")) + pqDay(l.due) : "") + "</div>" + (o || un || late ? jbA("jbSend", un ? pqL("Mandar", "Send") : pqL("Recordar", "Remind"), 'data-id="' + esc(l.id) + '" data-p="' + esc(pk.id) + '" data-w="' + (un ? "" : "nudge") + '"') : "") + "</div>"; }).join("") +
+        s.no.filter(function () { return o || !done; }).map(function (l) { return '<div class="jb-b w"><div><b>' + esc(l.label || pqL("El sub", "The sub")) + "</b> " + pqL("dijo que esta vez no", "said not this time") + (l.reason ? ": " + esc(l.reason) : "") + "</div></div>"; }).join("");
+    }).join(""); return h ? '<div class="jb-news">' + h + "</div>" : "";
+  }
+
+  function jbTab(d, v) {
+    var k = v.k, pk = k && d.packages.filter(function (x) { return x.id === k; })[0], link = pk && v.view === "send" && v.link && d.links.filter(function (l) { return l.id === v.link && l.package_id === pk.id; })[0], page = "";
+    piCss(); jbCss(); piInit(d); piPin();
+    if (pk && v.view === "ask") page = pqAskHtml(d, pk, v); else if (link) page = pqSendHtml(d, pk, link, v); else if (k === "docs") page = pqBack(pqL("Precios", "Prices"), "", 1) + pqDocs(d);
+    if (page) return '<div class="pq wide jb"><div class="jb-pg">' + page + "</div></div>";
+    if (k) { var j = jbFor(k) || (piGet(k) && piGet(k).kind === "job" ? k : ""); v.k = v.view = v.link = v.hk = ""; if (pqHere()) history.replaceState(null, "", pqHash("")); if (j) { PI.open = j; setTimeout(function () { jbSee(j); }, 60); } }      // a link from an email opens its item
+    requestAnimationFrame(jbGrow);
+    var B = piAll("bid")[0], lg = jbLg(), L = jbAll(), sec = "", free = piAll("job").some(function (i) { return !jbLive(i); }), more = staff() && S.skHave ? [["messages", "Messages"], ["checklist", "Tasks"], ["plans", "Files"], ["people", "People"]].filter(function (t) { return S.skHave[t[0]]; }) : [];
+    var mk = (d.docs || []).filter(function (x) { return /^(planos marcados|markup)/i.test(x.title); })[0], file = function (x, t) { return jbA("prsFile", t, 'data-id="' + esc(x.id) + '" data-w="' + pqL("Bajando…", "Downloading…") + '" data-o="' + pqL("Abrir los planos marcados", "Open the marked-up plans") + '"'); };
+    return '<div class="pq wide jb"><div class="jb-doc"><div class="jb-top">' + LOGO + "<div><b>" + pqL("Propuesta " + (B ? esc(piName(B)).replace(/ /g, "&nbsp;") : ""), (B ? esc(piName(B)).replace(/ /g, "&nbsp;") + " " : "") + "Proposal") + "</b><span>" + (B && B.no ? esc(B.no) + " · " : "") + pqL("borrador", "draft") + '</span></div></div><div class="jb-m">' +
+      (B ? '<div class="jb-meta">' + (B.meta || []).map(function (m) { return "<div><i>" + esc(m[0][lg]) + "</i>" + (/^(PROYECTO|PROJECT)$/.test(m[0].en) && jbPlace() ? esc(jbPlace()) + ", " : "") + esc(m[1][lg]) + "</div>"; }).join("") + "</div>" : "") + '<p class="jb-h">' + pqL("Toca una partida y sale su PDF para el vendor. Pon el precio en la caja. Con el lápiz cambias el scope o la cantidad.", "Tap an item to get its PDF for the vendor. Put the price in the box. Use the pencil to change the scope or the quantity.") + (mk ? " " + file(mk, pqL("Ver planos marcados", "See the marked-up plans")) : "") + "</p>" +
+      '<div class="jb-tot"><div class="jb-t" data-jb-sum="">' + jbSum() + '</div><div class="jb-st" data-pi-st role="status">' + piStTxt() + "</div></div>" +
+      '<div class="jb-tb"><div class="jb-th" aria-hidden="true"><span>' + pqL("Partida", "Item") + "</span><span>Scope</span><span>" + pqL("Cantidad", "Quantity") + "</span><span>" + pqL("Hoja", "Sheet") + "</span><span>" + pqL("Precio", "Price") + "</span></div>" +
+      L.map(function (i) { var s = i.sec[lg], h = s !== sec ? "<h2>" + esc(s) + "</h2>" : ""; sec = s; return h + jbRow(d, i); }).join("") + "</div>" + (free ? '<p class="jb-add">' + jbA("jbAdd", pqL("Agregar partida", "Add an item")) + "</p>" : "") + '<div class="jb-t jb-t2" data-jb-sum="1">' + jbSum(1) + "</div>" +
+      (B && B.end ? '<div class="jb-end">' + B.end.map(function (z) { return "<div><h3>" + esc(z[0][lg]) + "</h3><ul>" + z[1][lg].map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>"; }).join("") + "</div>" : "") + "</div></div>" +
+      '<div class="jb-of">' + jbA("pqOpen", pqL("Planos completos", "Full drawings"), 'data-id="docs"') + jbA("pqLang", pqL("English", "Español")) + more.map(function (t) { return jbA("tab", t[1], 'data-t="' + t[0] + '"', "pq-a q"); }).join("") + "</div></div>";
+  }
+  function jbPlace() { var n = String((S.data && S.data.project && S.data.project.name) || ""), k = n.indexOf(","); return k > 0 ? n.slice(0, k) : ""; }
+  function jbGrow() { root.querySelectorAll(".jb-f textarea").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }); }
+  function jbSee(id) { var r = root.querySelector('[data-jb-r="' + id + '"]'), t = root.querySelector(".jb-tot"); if (!r) return; var b = r.getBoundingClientRect(), top = piBar() + (t ? t.offsetHeight : 56) + 8; if (b.top < top || b.top > window.innerHeight * 0.6) window.scrollTo(0, Math.max(0, window.scrollY + b.top - top)); }
+  /* While somebody types only the numbers around change. */
+  function jbPaint(id) { var i = piGet(id), put = function (q, h) { var e = root.querySelector(q); if (e && e.innerHTML !== h) e.innerHTML = h; }; put('[data-jb-w="' + id + '"]', jbWarn(i)); piStat(); }
+  /* Two people on the same item: if one wrote the price and the other the scope, both stay. Only the same box asks who's right. */
+  function jbMerge(e, i) {
+    if (!i || i.kind !== "job" || !e.b) return false; var nx = {}, ok = true;
+    [["price", "who", "src", "inc"], ["scope", "sl", "tr"], ["qt", "ql", "trq"], ["nm", "nl", "trn"]].forEach(function (ks) { var j = function (x) { return JSON.stringify((ks[0] === "price" ? ks : ks.slice(0, 1)).map(function (k) { return x[k] || ""; })); }, m = j(e.x), b = j(e.b), t = j(i.x), from = m === b ? i.x : e.x; if (m !== b && t !== b && m !== t) ok = false; ks.forEach(function (k) { if (from[k]) nx[k] = from[k]; }); });
+    if (!ok) return false; e.x = nx; e.ver = i.ver; e.b = Object.assign({}, i.x); e.clash = 0; return true;
+  }
+
+  function jbCss() {
+    if (document.getElementById("jb-css")) return; var st = document.createElement("style"), f = document.createElement("link"); st.id = "jb-css"; f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@400;500&display=swap"; document.head.appendChild(f); var P = "#bs-portal .jb ", C = 'font-family:"Barlow Condensed","Barlow",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;';
+    st.textContent =
+    /* paper: the same white sheet in light and dark, like the bid itself */
+    "#bs-portal .pq.jb{display:block;max-width:1000px;margin:0 auto}" + P + ".jb-doc," + P + ".jb-pg{--ink:#292733;--muted:#4B4942;--paper:#fff;--card:#fff;--line:#d6d5cf;--warn:#A8480F;--gold:#14748D;color-scheme:light;background:#fff;color:#292733;font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.4}" + P + ".jb-doc{box-shadow:0 0 0 1px rgba(41,39,51,.12)}" + P + ".jb-pg{padding:18px 18px 28px;max-width:620px}" +
+    P + ".jb-top{background:#292733;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 32px}" + P + ".jb-top .logo{height:28px;width:auto;flex:none;color:#fff}" + P + ".jb-top div{text-align:right;min-width:0}" + P + ".jb-top b{color:#fff!important;display:block;font-size:19px;line-height:1.2;font-weight:600;letter-spacing:.05em;text-transform:uppercase}" + P + ".jb-top span{" + C + "font-size:14px;color:#fff}" +
+    P + ".jb-m{padding:16px 32px 30px}" + P + ".jb-meta{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 40px;margin:0 0 10px;font-size:15px}" + P + ".jb-meta i{" + C + "font-style:normal;font-size:13px;color:#4B4942;margin-right:8px}" + P + ".jb-h{margin:0 0 12px;font-size:16px}" + P + ".jb-h .pq-a{min-height:0;padding:0;display:inline}" +
+    P + ".jb-tot{position:sticky;top:var(--pi-bar,0px);z-index:12;background:#fff}" + P + ".jb-t{background:#292733;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 16px}" + P + ".jb-t span{font-weight:600;font-size:16px;letter-spacing:.04em}" + P + ".jb-t span small{font-weight:400;font-size:14px;letter-spacing:0;margin-left:10px;color:#fff}" + P + ".jb-t strong{font:400 33px/1.15 \"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;color:#fff;white-space:nowrap}" + P + ".jb-tot{margin:0 0 8px}" + P + ".jb-t small span{font-weight:400;font-size:14px;letter-spacing:0}" + P + ".jb-t em{font-style:normal}" + P + ".jb-t i{font-style:normal;text-transform:uppercase;margin-left:8px}" + P + ".jb-t2{margin:14px 0 0}" + P + ".jb-st{font-size:0;line-height:0}" + P + ".jb-st .w{display:block;font-size:14px;line-height:1.35;padding:7px 0;color:#A8480F}" +
+    P + ".jb-th," + P + ".jb-r{display:grid;grid-template-columns:36px minmax(0,1fr) 166px 50px 136px;gap:0 12px}" + P + ".jb-th{border-bottom:1px solid #292733;padding:2px 8px 4px;" + C + "font-size:13px;color:#4B4942}" + P + ".jb-th span:nth-child(4){text-align:center}" + P + ".jb-th span:last-child{text-align:right}" +
+    P + ".jb-tb h2{background:#EFEEEA;color:#292733;font-size:16px;line-height:1.3;font-weight:600;letter-spacing:.03em;margin:0;padding:6px 10px}" + P + ".jb-r{padding:9px 8px;border-bottom:1px solid #d6d5cf;align-items:start;scroll-margin:150px 0 90px}" + P + ".jb-r .n b{display:inline-block;min-width:28px;text-align:center;background:#14748D;color:#fff;font-size:14px;line-height:1.35;font-weight:600;padding:2px 4px}" +
+    P + ".jb-r .tx," + P + ".jb-r .q{display:block;width:100%;background:none;border:0;border-radius:0;padding:0;margin:0;text-align:left;cursor:text;color:#292733;font:inherit;font-weight:400;letter-spacing:0;min-height:44px;align-self:stretch}" + P + ".jb-r .tx{position:relative}" + P + ".jb-r .tx b{padding-right:72px}" + P + ".jb-r .pdf{position:absolute;top:1px;right:32px;font-style:normal;font-size:14px;font-weight:600;color:#14606C}" + P + ".jb-r .pen{position:absolute;top:0;right:0;color:#14748D}" + P + ".jb-r .tx b," + P + ".jb-r .ed>b{display:block;font-size:16.5px;line-height:1.3;font-weight:600}" + P + ".jb-r .tx span{display:block;font-size:15px;line-height:1.38;color:#4B4942;margin-top:1px}" + P + ".jb-r .q{font-size:15.5px;line-height:1.4;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}" + P + ".jb-r .s{text-align:center;font-size:15.5px}" + P + ".jb-r .sh{display:none;font-style:normal}" + P + ".jb-r .no{font-style:normal;color:#4B4942}" +
+    P + ".jb-p{display:block;margin:0}" + P + ".jb-p input{display:block;width:100%;box-sizing:border-box;margin:0;border:1px solid #6d6a62!important;border-radius:0!important;background:#fff!important;color:#292733!important;font-family:inherit;font-size:18px!important;font-weight:600;min-height:46px!important;padding:8px 10px!important;text-align:right;-webkit-appearance:none;appearance:none;box-shadow:none!important}" + P + ".jb-p input::placeholder{color:#6d6a62;opacity:1;font-weight:400;text-align:left}" + P + ".jb-p input:focus{outline:2px solid #14748D;outline-offset:0}" + P + ".jb-co{display:block;text-align:right;font-size:13.5px;color:#4B4942;margin-top:3px;overflow-wrap:anywhere}" + P + ".jb-inc{display:block;text-align:right;font-size:15px;color:#4B4942;padding:11px 0}" +
+    P + ".jb-w{grid-column:2/-1;text-align:right;font-size:14px;color:#A8480F;margin:4px 0 0}" + P + ".jb-w:empty{display:none}" + P + ".jb-c," + P + ".jb-news{grid-column:2/-1;margin:8px 0 0}" + P + ".jb-c{border-left:3px solid #A8480F;padding:2px 0 0 12px;font-size:15px}" + P + ".jb-c p{margin:0}" + P + ".jb-c div{display:flex;gap:0 20px;flex-wrap:wrap}" +
+    P + ".jb-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;background:#EEF5F7;border-left:3px solid #14748D;padding:4px 12px;margin:0 0 4px;font-size:15px;min-height:44px}" + P + ".jb-b.w{background:none;border:0;padding:2px 0;min-height:0;margin:0;color:#4B4942}" + P + ".jb-b small{color:#4B4942;font-size:13.5px}" + P + ".jb-b p{grid-column:1/-1;font-size:14px;color:#4B4942;margin:0 0 3px;overflow-wrap:anywhere}" + P + ".jb-b>.pq-a{font-weight:600}" + P + '.jb-b>.pq-a[data-a=jbUse]:not([data-id=""]){border:1px solid #292733;background:#fff;color:#292733;text-decoration:none;min-height:44px;padding:6px 16px;margin:4px 0}' + P + ".jb-news .pq-c{margin:0 0 6px}" +
+    P + ".jb-r.open{background:#F8F8F6;grid-template-rows:auto}" + P + ".jb-r .ed{grid-column:2/4;min-width:0}" + P + ".jb-f{display:block;margin:8px 0 0;font-size:14px;color:#4B4942;font-weight:400;letter-spacing:0;text-transform:none}" + P + ".jb-f textarea," + P + ".jb-f input{display:block;width:100%;box-sizing:border-box;margin:3px 0 0;font-family:inherit;font-size:16px!important;line-height:1.45;color:#292733!important;background:#fff!important;border:1px solid #6d6a62!important;border-radius:0!important;padding:9px 11px!important;-webkit-appearance:none;appearance:none;box-shadow:none!important}" + P + ".jb-f textarea{resize:none;overflow:hidden;min-height:46px}" + P + ".jb-f textarea:focus," + P + ".jb-f input:focus{outline:2px solid #14748D;outline-offset:0}" +
+    P + ".jb-fs{position:relative}" + P + ".jb-fs>.pq-a{position:absolute;top:-13px;right:0;min-height:44px;font-size:14.5px}" + P + ".jb-v{margin:8px 0 4px}" + P + ".jb-v>div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 6px}" + P + ".jb-v p{margin:0 0 4px;font-size:15px;color:#292733}" + P + ".jb-v small{flex:1 0 100%;font-size:14px;color:#4B4942}" + P + ".jb-bt{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:8px 18px;border:1.5px solid #14748D;border-radius:0;background:#fff;color:#14606C;font:inherit;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}" + P + ".jb-bt[disabled]{opacity:1;color:#4B4942;border-color:#6d6a62}" + P + ".jb-pl{display:none;font-style:normal;font-size:14px;color:#4B4942;margin:0 0 3px}" + P + ".jb-l{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;margin:12px 0 0}" + P + ".jb-ok{background:#292733;color:#fff;border:0;border-radius:0;font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 24px;cursor:pointer}" + P + ".jb-add{margin:8px 0 0 56px}" +
+    P + ".jb-end{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin:22px 0 0;font-size:15px}" + P + ".jb-end h3{font-size:16.5px;font-weight:600;margin:0 0 4px;color:#292733;letter-spacing:0;text-transform:none}" + P + ".jb-end ul{margin:0 0 14px;padding-left:18px}" + P + ".jb-end li{margin:0 0 3px;color:#292733}" + P + ".jb-of{display:flex;flex-wrap:wrap;gap:0 24px;margin:14px 0 0;font-family:Barlow,system-ui,sans-serif}" +
+    "@media (max-width:760px){#bs-portal .pq.jb{max-width:none;margin:-14px calc(50% - 50vw) 0}" + P + ".jb-doc{box-shadow:none}" + P + ".jb-of{padding:0 16px}" + P + ".jb-top{padding:15px 16px}" + P + ".jb-top .logo{height:21px}" + P + ".jb-top b{font-size:15px}" + P + ".jb-top span{font-size:12.5px}" + P + ".jb-m{padding:12px 0 24px}" + P + ".jb-meta{display:block;padding:0 16px;font-size:14.5px}" + P + ".jb-h{padding:0 16px;font-size:15.5px}" + P + ".jb-t{padding:7px 16px}" + P + ".jb-t strong{font-size:29px}" + P + ".jb-st .w{padding:7px 16px}" + P + ".jb-t span small{margin-left:8px;line-height:1.2}" + P + ".jb-tot .jb-t>span{display:flex;align-items:center}" + P + ".jb-tot .jb-t em{display:none}" + P + ".jb-tot .jb-t small span{display:block}" + P + ".jb-t2 small{display:block;margin:0!important}" + P + ".jb-pl{display:block}" + P + ".jb-l{grid-column:1/-1}" +
+      P + ".jb-th{display:none}" + P + ".jb-tb h2{padding:6px 16px}" + P + ".jb-r{grid-template-columns:32px minmax(0,1fr) 136px;gap:0 10px;padding:11px 16px}" + P + ".jb-r .tx{grid-column:2/-1}" + P + ".jb-r .q{grid-column:2;min-height:0;padding:7px 0 0;font-weight:500}" + P + ".jb-r .s{grid-column:2;text-align:left;font-size:14px;color:#4B4942}" + P + ".jb-r .sh{display:inline}" + P + ".jb-r .no{display:none}" + P + ".jb-r .pr{grid-column:3;grid-row:2/span 2;margin-top:7px}" + P + ".jb-r .q{grid-row:2}" + P + ".jb-r .s{grid-row:3}" +
+      P + ".jb-r.open .ed{grid-column:2/-1}" + P + ".jb-r.open .s{grid-row:2;padding-top:34px}" + P + ".jb-w," + P + ".jb-c," + P + ".jb-news{grid-column:1/-1}" + P + ".jb-add{margin:8px 16px 0}" + P + ".jb-end{display:block;padding:0 16px}}";
+    document.head.appendChild(st); }
+
+  /* ---- what the buttons do. These run before the material sheet's own handlers ---- */
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a]"); if (!b || !PI || !/^(jb[A-Z]|pqOpen$)/.test(b.dataset.a)) return; var a = b.dataset.a, id = b.dataset.id || "", v = pqSt(), d = pqData(); if (a === "pqOpen" && (!jbOn(d) || id === "docs")) return; var i = piGet(b.dataset.j || id); e.preventDefault(); e.stopImmediatePropagation(); if (!d) return;
+    if (a === "pqOpen") { var j = id && jbFor(id); pqGo(""); if (j) { PI.open = j; render(); jbSee(j); } return; }
+    if (a === "jbOpen") {
+      var was = PI.open === id; PI.open = was ? "" : id; if (was && v.add === id) v.add = ""; keepScroll(render); if (!was) { jbSee(id); jbGrow(); }
+      var n = root.querySelector(was ? '.tx[data-id="' + id + '"]' : b.classList.contains("pq-a") ? '[data-jb-r="' + id + '"] textarea[name=text]' : !b.dataset.k && !e.target.closest(".pen") && root.querySelector('[data-jb-r="' + id + '"] .jb-bt') ? '[data-jb-r="' + id + '"] .jb-bt' : '[data-pi="' + id + '"][data-pi-k="' + (b.dataset.k || "scope") + '"]'); if (n) { n.focus({ preventScroll: true }); if (n.setSelectionRange) n.setSelectionRange(n.value.length, n.value.length); } return; }
+    if (a === "jbAdd") { var f = piAll("job").filter(function (x) { return !jbLive(x); })[0]; if (!f) return; v.add = PI.open = f.id; keepScroll(render); jbSee(f.id); var nn = root.querySelector('[data-pi="' + f.id + '"][data-pi-k="nm"]'); if (nn) nn.focus({ preventScroll: true }); return; }
+    if (a === "jbAsk") { v.lcop = 0; v.err = ""; v.ask = null; return pqGo(id, "ask"); }
+    if (a === "jbPdf" || a === "jbShare" || a === "jbCopy") {
+      var pv = pqPk(id), pf = pv && pv.sub && pv.sub.pdf, h = pf && JB_PDF[pf.id]; if (!pf) return;
+      if (a === "jbCopy") { var ms = jbMsg(d, pv), okc = function () { h.copied = 1; keepScroll(render); }; try { navigator.clipboard.writeText(ms).then(okc, function () { pqOldCopy(ms); okc(); }); } catch (er) { pqOldCopy(ms); okc(); } return; }
+      if (a === "jbShare") { navigator.share({ files: [h.file], text: jbMsg(d, pv) }).catch(function (er) { if (er && er.name !== "AbortError") toast(pqL("No se pudo abrir. Abre el PDF y mándalo de ahí.", "Couldn't open it. Open the PDF and send it from there.")); }); return; }
+      if (h) return; JB_PDF[pf.id] = {}; keepScroll(render);
+      call("prebidFile", { projectId: S.pid, fileId: pf.id }).then(function (r) { var u = bidBlob(r), bin = atob(String(r.data).split(",")[1] || ""), u8 = new Uint8Array(bin.length), fl = null; for (var n = 0; n < bin.length; n++) u8[n] = bin.charCodeAt(n); try { fl = new File([u8], r.name, { type: r.mime }); } catch (e) {} JB_PDF[pf.id] = { url: u, name: r.name, file: fl }; }).catch(function (er) { delete JB_PDF[pf.id]; toast(pqErr(er.message)); }).then(jbDraw); return;
+    }
+    if (a === "jbSend") { v.kind = b.dataset.w; v.copied = 0; return pqGo(b.dataset.p, "send", id); }
+    if (!i) return;
+    if (a === "jbBack") { piSet(i.id, { scope: "", sl: "", tr: "", qt: "", ql: "", trq: "" }, 1); return keepScroll(render); }
+    if (a === "jbDel") { v.add = PI.open = ""; piSet(i.id, { nm: "", nl: "", trn: "", scope: "", sl: "", tr: "", qt: "", ql: "", trq: "", price: "", who: "", src: "", inc: "" }, 1); return keepScroll(render); }
+    if (a === "jbInc") { piSet(i.id, b.dataset.v ? { inc: i.lead, price: "", who: "", src: "" } : { inc: "" }, 1); return keepScroll(render); }
+    if (a === "jbMic") return jbMic(i);
+    if (a === "jbUse") {
+      var pk = pqPk(b.dataset.p), bid = id && d.bids.filter(function (x) { return x.id === id; })[0]; if (!pk || (id && !bid)) return; var src = jbSrc(i), t = 0, co = [], pks = jbPks(d, i); if (bid) src[pk.code] = [bid.id, bid.amount]; else delete src[pk.code];
+      Object.keys(src).forEach(function (c) { t += Number(src[c][1]) || 0; var w = d.bids.filter(function (x) { return x.id === src[c][0]; })[0]; if (w && co.indexOf(w.company) < 0) co.push(w.company); }); var any = co.length > 0;
+      piSet(i.id, { price: any ? String(Math.round(t * 100) / 100) : "", src: any ? JSON.stringify(src) : "", who: co.join(", ") }, 1);
+      jbMates(i).forEach(function (m) { if (any ? !piX(m).price : piX(m).inc === i.id) piSet(m.id, { inc: any ? i.id : "" }, 1); });
+      var miss = any && pks.length > 1 ? pks.filter(function (x) { return !src[x.code]; }).map(function (x) { return pqName(x).toLowerCase(); }) : [];
+      toast(!any ? pqL("Listo, ya no está puesto", "Done, it's off the sheet") : miss.length ? pqL("Puesto. Todavía falta el precio de ", "It's in. Still missing the price for ") + miss.join(", ") : pqL("Listo, el precio ya está puesto", "Done, the price is in")); return keepScroll(render);
+    }
+  }, true);
+  root.addEventListener("input", function (e) {
+    var t = e.target, k = t.dataset && t.dataset.jb && t.dataset.piK, i = k && PI && piGet(t.dataset.pi); if (!i) return; e.stopImmediatePropagation(); var o = {}, L = { scope: ["sl", "tr", i.sc[jbLg()]], qt: ["ql", "trq", i.q[jbLg()]], nm: ["nl", "trn", ""] }[k]; o[k] = t.value;
+    if (k === "price") o.who = o.src = "";      // another number isn't that sub's anymore
+    if (L) { var same = t.value.trim() === String(L[2] || "").trim(); if (same) o[k] = ""; o[L[0]] = same ? "" : jbLg(); o[L[1]] = ""; if (t.tagName === "TEXTAREA") jbGrow(); }
+    piSet(i.id, o); jbPaint(i.id);
+  }, true);
+  function jbDraw() { if (JB_DOWN) return setTimeout(jbDraw, 60); if (PI && !piTyping()) piDraw(); }      // never redraw between pressing a button and letting go
+  document.addEventListener("pointerdown", function () { JB_DOWN = 1; }, true);
+  ["pointerup", "pointercancel", "click"].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { JB_DOWN = 0; }, 0); }, true); });
+  root.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.jb && PI) { e.stopImmediatePropagation(); if (Object.keys(PI.ed).length) piLater(250); } }, true);
+  root.addEventListener("focusout", function (e) { if (e.target.dataset && e.target.dataset.jb) { e.stopImmediatePropagation(); setTimeout(jbDraw, 120); } }, true);
+  root.addEventListener("focusin", function (e) { var t = e.target; if (t.dataset && t.dataset.jb && t.matches("input[inputmode]")) try { t.select(); } catch (er) {} });
+  root.addEventListener("keydown", function (e) {
+    var t = e.target; if (e.key !== "Enter" || !(t.dataset && t.dataset.jb)) return; e.stopImmediatePropagation(); if (t.tagName === "TEXTAREA") return; e.preventDefault(); if (!t.matches("input[inputmode]")) return t.blur();
+    var L = [].slice.call(root.querySelectorAll(".jb-p input")), n = L[L.indexOf(t) + 1]; if (n) n.focus(); else t.blur();
+  }, true);
+  /* What they say is added at the end of the scope. */
+  function jbMic(i) {
+    if (PB_REC) { try { PB_REC.stop(); } catch (e) {} return; } var rec = new PB_SR(), said = ""; PB_REC = rec; rec.jb = i.id; rec.lang = pqEs() ? "es-MX" : "en-US"; rec.interimResults = false; rec.continuous = false;
+    rec.onresult = function (ev) { said = ""; for (var n = 0; n < ev.results.length; n++) said += ev.results[n][0].transcript; };
+    rec.onerror = function (ev) { toast(ev.error === "not-allowed" ? pqL("Dale permiso al micrófono, o escríbelo.", "Allow the microphone, or type it.") : pqL("No se oyó. Intenta otra vez o escríbelo.", "Couldn't hear that. Try again or type it.")); };
+    rec.onend = function () { PB_REC = null; said = said.trim(); var now = piGet(i.id); if (said && now) piSet(i.id, { scope: (jbSc(now).trim() + " " + said.charAt(0).toUpperCase() + said.slice(1)).trim() + (/[.!?]$/.test(said) ? "" : "."), sl: jbLg(), tr: "" }, 1); keepScroll(render); };
+    try { rec.start(); } catch (e) { PB_REC = null; } keepScroll(render);
+  }
+
   /* ---------- 3) Pre-bidding (team-only projects): one list of trades, one page per trade (Jesús, 25-dic: «tiene que ser simplificado») ----------
      Phone: the list, then the trade. Computer: the list on the left, the trade on the right with the companies side by side.
      Our cost, budget and margin are never here; the only sum is of the prices the team wrote or chose. */
@@ -11586,6 +11778,7 @@
     var d = c.data, v = pqSt(), k = v.k, hasPs = !!(d.sheet && d.sheet.length); if (hasPs) psCss();
     if (!d.packages.length) return hasPs ? '<div class="pq wide">' + pqHost() + pqDocs(d) + "</div>" : '<div class="empty">' + pqL("Todavía no hay partidas en este proyecto.", "No trades in this project yet.") + "</div>";      // a job with only a price sheet
     var pk = k && pqAll(d).filter(function (x) { return x.id === k; })[0]; if (k && !pk && ["sum", "docs", "rfis", "sheet", "own"].indexOf(k) < 0 && !(k === "ask" && piOn(d))) k = "";
+    if (jbOn(d)) return jbTab(d, v);
     if (piOn(d)) { piCss(); piInit(d); piPin(); if (k === "own") { piTab("crew"); k = v.k = ""; } return pi3(d, v, k, pk); }
     if (!k && pqWide() && !d.links.length && !d.bids.length) { pk = d.packages.filter(function (x) { return !pqState(d, x).m.done; })[0] || d.packages[0]; k = v.k = pk.id; }      // nothing to compare yet: a computer opens the first trade
     var right = pk ? pqTrade(d, pk, v) : k === "docs" ? pqBack(pqL("Precios", "Prices")) + pqDocs(d) : k === "rfis" ? pqBack(pqL("Precios", "Prices")) + pqRfis(d) : k === "sheet" || k === "own" ? pqBack(pqL("Precios", "Prices")) + (k === "own" ? "<h2>" + pqL("Lo hacemos nosotros", "We do this ourselves") + '</h2><p class="pq-one">' + pqL("Pon lo que de verdad nos cuesta.", "Write what it really costs us.") + "</p>" : "") + pqHost() : pqBack(pqL("Precios", "Prices")) + pqSum(d);
@@ -11835,7 +12028,7 @@
     var who = (S.me && S.me.email) || "", pid = S.pid; PIC = null;
     if (!PI || PI.pid !== pid || PI.who !== who) {
       if (PI) clearTimeout(PI.t); PI = { pid: pid, who: who, key: "bsp-pi-" + pid + "-" + who, by: {}, ed: {}, pz: {}, open: "" }; piTake(d.items);
-      try { var k = JSON.parse(localStorage.getItem(PI.key) || "{}"); Object.keys(k).forEach(function (id) { if (PI.by[id] && k[id] && k[id].x) PI.ed[id] = { ver: k[id].ver, x: k[id].x, dev: k[id].dev }; }); } catch (e) {}
+      try { var k = JSON.parse(localStorage.getItem(PI.key) || "{}"); Object.keys(k).forEach(function (id) { if (PI.by[id] && k[id] && k[id].x) PI.ed[id] = { ver: k[id].ver, x: k[id].x, b: k[id].b, dev: k[id].dev }; }); } catch (e) {}
       if (Object.keys(PI.ed).length) piLater(500);
     } else if (PI.src !== d.items) piTake(d.items);
   }
@@ -11903,7 +12096,7 @@
 
   /* ---- saving ---- */
   function piKeep() { try { if (Object.keys(PI.ed).length) localStorage.setItem(PI.key, JSON.stringify(PI.ed)); else localStorage.removeItem(PI.key); } catch (e) {} }
-  function piSet(id, patch, now) { var i = piGet(id); if (!i) return; var ed = PI.ed[id] || (PI.ed[id] = { ver: i.ver, x: Object.assign({}, i.x), dev: piDev() }); Object.keys(patch).forEach(function (k) { var v = String(patch[k] == null ? "" : patch[k]).trim(); if (v) ed.x[k] = v; else delete ed.x[k]; }); PIC = null; piKeep(); if (!ed.clash) piLater(now ? 250 : 1300); }
+  function piSet(id, patch, now) { var i = piGet(id); if (!i) return; var ed = PI.ed[id] || (PI.ed[id] = { ver: i.ver, x: Object.assign({}, i.x), b: Object.assign({}, i.x), dev: piDev() }); Object.keys(patch).forEach(function (k) { var v = String(patch[k] == null ? "" : patch[k]).trim(); if (v) ed.x[k] = v; else delete ed.x[k]; }); PIC = null; piKeep(); if (!ed.clash) piLater(now ? 250 : 1300); }
   function piLater(ms) { clearTimeout(PI.t); var me = PI; PI.t = setTimeout(function () { if (PI === me) piFlush(); }, ms); }
   async function piFlush() {
     var me = PI; if (!me) return; if (me.busy) { me.again = 1; return; }
@@ -11912,7 +12105,7 @@
     clearTimeout(slow); me.busy = 0; if (PI !== me) return;
     if (!r) { me.tries = Math.min((me.tries || 0) + 1, 5); piStat(); piLater([4, 10, 20, 40, 60][me.tries - 1] * 1000); return; }
     me.err = ""; me.tries = 0; me.saved = 1; var c = (S.pb || {})[me.pid]; if (c && c.data) { c.data.items = r.items; c.mine = (c.mine || 0) + 1; } var hit = 0, gone = r.gone || [];
-    piTake(r.items); L.forEach(function (s) { var e = me.ed[s.id], i = me.by[s.id]; if (!e || !i) return; if (r.clash.indexOf(s.id) > -1) { e.clash = 1; hit = 1; return; } if (piSame(e.x, s.x)) delete me.ed[s.id]; else { e.ver = i.ver; me.again = 1; } });
+    piTake(r.items); L.forEach(function (s) { var e = me.ed[s.id], i = me.by[s.id]; if (!e || !i) return; if (r.clash.indexOf(s.id) > -1) { if (jbMerge(e, i)) { me.again = 1; return; } e.clash = 1; hit = 1; return; } if (piSame(e.x, s.x)) delete me.ed[s.id]; else { e.ver = i.ver; e.b = Object.assign({}, i.x); me.again = 1; } });
     gone.forEach(function (id) { delete me.ed[id]; hit = 1; }); if (gone.length) toast(pqL("Algo que cambiaste ya no está en la lista. Lo demás sí se guardó.", "Something you changed is no longer on the list. The rest was saved."));
     piKeep(); if (me.again) { me.again = 0; piLater(300); } if (hit || !piTyping()) piDraw(); else piStat();
   }
@@ -11924,7 +12117,7 @@
     if (PI.err) return '<span class="w">' + pqL("Sin guardar todavía. Tus números están en este aparato y se vuelve a intentar solo.", "Not saved yet. Your numbers are on this device and it tries again by itself.") + "</span>";
     return ids.length ? pqL("Guardando…", "Saving…") : PI.saved ? pqL("Guardado", "Saved") : pqL("Se guarda solo", "It saves by itself");
   }
-  function piStat() { root.querySelectorAll("[data-pi-st]").forEach(function (e) { var h = piStTxt(); if (e.innerHTML !== h) e.innerHTML = h; }); }
+  function piStat() { root.querySelectorAll("[data-jb-sum]").forEach(function (js) { var jh = jbSum(js.dataset.jbSum); if (js.innerHTML !== jh) js.innerHTML = jh; }); root.querySelectorAll("[data-pi-st]").forEach(function (e) { var h = piStTxt(); if (e.innerHTML !== h) e.innerHTML = h; }); }
   /* While someone types only the numbers around them change; the screen is drawn again when they stop. */
   function piPaint(id) {
     var i = piGet(id), d = pqData(), put = function (q, h) { root.querySelectorAll(q).forEach(function (e) { if (e.innerHTML !== h) e.innerHTML = h; }); }; if (!i || !d) return;
