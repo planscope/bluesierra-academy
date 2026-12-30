@@ -11707,6 +11707,94 @@ const _morphA = /*@__PURE__*/ new Vector3();
 const _intersectionPoint = /*@__PURE__*/ new Vector3();
 const _intersectionPointWorld = /*@__PURE__*/ new Vector3();
 
+/* Blue Sierra: a ray only tests the triangles whose block it crosses (one box per 24 triangles, one per 16 blocks). Same hits, same order. */
+const _rayBlocks = new WeakMap(), RB_T = 72, RB_G = 16;
+
+function rayBlocksOf( mesh, geometry, index, position ) {
+
+	const n = index !== null ? index.count : position !== undefined ? position.count : 0;
+	if ( n < 600 || n % 3 !== 0 || mesh.isSkinnedMesh === true || geometry.morphAttributes.position !== undefined ) return null;
+
+	const ver = a => a === null ? 0 : a.isInterleavedBufferAttribute === true ? a.data.version : a.version;
+	const old = _rayBlocks.get( geometry );
+	if ( old !== undefined && old.index === index && old.position === position && old.iv === ver( index ) && old.pv === ver( position ) && old.n === n ) return old;
+
+	const m = Math.ceil( n / RB_T ), g = Math.ceil( m / RB_G ), box = new Float64Array( m * 6 ), top = new Float64Array( g * 6 );
+
+	const seal = ( b, o ) => {
+
+		const e = 1e-6 + 1e-5 * Math.max( Math.abs( b[ o ] ), Math.abs( b[ o + 1 ] ), Math.abs( b[ o + 2 ] ), Math.abs( b[ o + 3 ] ), Math.abs( b[ o + 4 ] ), Math.abs( b[ o + 5 ] ) );
+		for ( let q = 0; q < 3; q ++ ) { b[ o + q ] -= e; b[ o + 3 + q ] += e; }
+
+	};
+
+	for ( let j = 0; j < g; j ++ ) { top.fill( Infinity, j * 6, j * 6 + 3 ); top.fill( - Infinity, j * 6 + 3, j * 6 + 6 ); }
+
+	for ( let j = 0; j < m; j ++ ) {
+
+		let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = - Infinity, y1 = - Infinity, z1 = - Infinity;
+
+		for ( let i = j * RB_T, il = Math.min( n, i + RB_T ); i < il; i ++ ) {
+
+			const v = index !== null ? index.getX( i ) : i, x = position.getX( v ), y = position.getY( v ), z = position.getZ( v );
+			if ( ! ( Number.isFinite( x ) && Number.isFinite( y ) && Number.isFinite( z ) ) ) { x0 = y0 = z0 = - Infinity; x1 = y1 = z1 = Infinity; break; }
+			if ( x < x0 ) x0 = x; if ( x > x1 ) x1 = x; if ( y < y0 ) y0 = y; if ( y > y1 ) y1 = y; if ( z < z0 ) z0 = z; if ( z > z1 ) z1 = z;
+
+		}
+
+		const o = j * 6, t = Math.floor( j / RB_G ) * 6;
+		box[ o ] = x0; box[ o + 1 ] = y0; box[ o + 2 ] = z0; box[ o + 3 ] = x1; box[ o + 4 ] = y1; box[ o + 5 ] = z1;
+		for ( let q = 0; q < 3; q ++ ) { top[ t + q ] = Math.min( top[ t + q ], box[ o + q ] ); top[ t + 3 + q ] = Math.max( top[ t + 3 + q ], box[ o + 3 + q ] ); }
+		if ( x0 !== - Infinity ) seal( box, o );
+
+	}
+
+	for ( let j = 0; j < g; j ++ ) if ( top[ j * 6 ] !== - Infinity ) seal( top, j * 6 );
+
+	const made = { index, position, iv: ver( index ), pv: ver( position ), n, m, g, box, top };
+	_rayBlocks.set( geometry, made );
+	return made;
+
+}
+
+function rayInBox( b, o, ray ) {
+
+	let t0 = 0, t1 = Infinity;
+	const p = ray.origin, d = ray.direction;
+
+	for ( let q = 0; q < 3; q ++ ) {
+
+		const a = q === 0 ? p.x : q === 1 ? p.y : p.z, v = q === 0 ? d.x : q === 1 ? d.y : d.z, lo = b[ o + q ], hi = b[ o + 3 + q ];
+		if ( v === 0 ) { if ( a < lo || a > hi ) return false; continue; }
+		let n = ( lo - a ) / v, f = ( hi - a ) / v;
+		if ( n > f ) { const w = n; n = f; f = w; }
+		if ( n > t0 ) t0 = n;
+		if ( f < t1 ) t1 = f;
+		if ( t0 > t1 * ( 1 + 1e-9 ) + 1e-9 ) return false;
+
+	}
+
+	return true;
+
+}
+
+// the first position at or after i whose block the ray crosses
+function rayNext( B, ray, i ) {
+
+	let j = Math.floor( i / RB_T );
+
+	while ( j < B.m ) {
+
+		if ( j % RB_G === 0 && ! rayInBox( B.top, j / RB_G * 6, ray ) ) { j += RB_G; continue; }
+		if ( rayInBox( B.box, j * 6, ray ) ) return Math.max( i, j * RB_T );
+		j ++;
+
+	}
+
+	return B.n;
+
+}
+
 class Mesh extends Object3D {
 
 	constructor( geometry = new BufferGeometry(), material = new MeshBasicMaterial() ) {
@@ -11882,6 +11970,7 @@ class Mesh extends Object3D {
 		const normal = geometry.attributes.normal;
 		const groups = geometry.groups;
 		const drawRange = geometry.drawRange;
+		const blocks = drawRange.start % 3 === 0 ? rayBlocksOf( this, geometry, index, position ) : null;
 
 		if ( index !== null ) {
 
@@ -11898,6 +11987,8 @@ class Mesh extends Object3D {
 					const end = Math.min( index.count, Math.min( ( group.start + group.count ), ( drawRange.start + drawRange.count ) ) );
 
 					for ( let j = start, jl = end; j < jl; j += 3 ) {
+
+						if ( blocks !== null && group.start % 3 === 0 && ( j === start || j % RB_T === 0 ) ) { j = rayNext( blocks, rayLocalSpace, j ); if ( j >= jl ) break; }
 
 						const a = index.getX( j );
 						const b = index.getX( j + 1 );
@@ -11923,6 +12014,8 @@ class Mesh extends Object3D {
 				const end = Math.min( index.count, ( drawRange.start + drawRange.count ) );
 
 				for ( let i = start, il = end; i < il; i += 3 ) {
+
+					if ( blocks !== null && ( i === start || i % RB_T === 0 ) ) { i = rayNext( blocks, rayLocalSpace, i ); if ( i >= il ) break; }
 
 					const a = index.getX( i );
 					const b = index.getX( i + 1 );
@@ -11957,6 +12050,8 @@ class Mesh extends Object3D {
 
 					for ( let j = start, jl = end; j < jl; j += 3 ) {
 
+						if ( blocks !== null && group.start % 3 === 0 && ( j === start || j % RB_T === 0 ) ) { j = rayNext( blocks, rayLocalSpace, j ); if ( j >= jl ) break; }
+
 						const a = j;
 						const b = j + 1;
 						const c = j + 2;
@@ -11981,6 +12076,8 @@ class Mesh extends Object3D {
 				const end = Math.min( position.count, ( drawRange.start + drawRange.count ) );
 
 				for ( let i = start, il = end; i < il; i += 3 ) {
+
+					if ( blocks !== null && ( i === start || i % RB_T === 0 ) ) { i = rayNext( blocks, rayLocalSpace, i ); if ( i >= il ) break; }
 
 					const a = i;
 					const b = i + 1;
