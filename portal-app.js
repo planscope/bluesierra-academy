@@ -8,6 +8,12 @@
   if (!root) return;
   // Google Drive refuses to serve photos to other sites' pages unless the request carries no referrer.
   if (!document.querySelector('meta[name="referrer"]')) { var mr = document.createElement("meta"); mr.name = "referrer"; mr.content = "no-referrer"; document.head.appendChild(mr); }
+  /* An iPhone paints nothing until the page has something to show, or until every outside file has answered. One that never answers left a blank screen with the portal already
+     running behind it. An invisible picture is enough for it to paint at once; it goes away when the page has finished loading. */
+  if (document.readyState !== "complete" && document.body) (function () {
+    var i = document.createElement("img"); i.alt = ""; i.id = "bs-paint"; i.setAttribute("aria-hidden", "true"); i.width = i.height = 64; i.style.cssText = "position:absolute;left:0;top:0;width:64px;height:64px;opacity:0;pointer-events:none;z-index:-1";
+    i.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><path d="M0 0h64v64H0z" fill="#292733"/></svg>'); document.body.appendChild(i); window.addEventListener("load", function () { i.remove(); });
+  })();
   var SET = window.BSP_SETTINGS || {};
   var API = SET.api && !/^PASTE_/.test(SET.api) ? SET.api : "";
   if (/AKfycbyrPp1WtwANxAhUrqoOQzp_B_yRCKM5ZCKBlK/.test(API)) API = "https://script.google.com/macros/s/AKfycbzAaOmxtPGglTp2Jsb85fOI-ur9bRlN3U-3FbW4qaPprLzjSLsCQgN_iMcZRcujxKyNPw/exec";   // Nov 20 2026: the server moved to a fresh Apps Script project (Google kept dropping requests to the old one, which now passes them on)
@@ -4153,7 +4159,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261230015751";
+  var BUILD = "20261230084838";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -11714,7 +11720,7 @@
   function esShow() { ES.el.hidden = false; root.inert = true; root.style.visibility = "hidden"; ES.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; esFit(); if (ES.est.show) esCam("go"); }
   function esKill() { if (!ES) return; var e = ES; ES = null; clearTimeout(e.fly); e.el.remove(); if (e.vv) e.vv(); if (!e.el.hidden) { root.inert = false; root.style.visibility = ""; document.documentElement.style.overflow = e.ov || ""; } if (window.__bsM3 && window.__bsM3.est) delete window.__bsM3; }
   function esOpen() {
-    jbCss(); esCss(); var L = esL(), el = document.createElement("div"), first = L.filter(function (i) { return !jbDone(i); })[0];
+    m3Warm(); jbCss(); esCss(); var L = esL(), el = document.createElement("div"), first = L.filter(function (i) { return !jbDone(i); })[0];
     ES = { pid: S.pid, who: S.me.email, v: S.data.model3d.v, id: (first || L[0]).id, fin: first ? 0 : 1, m: {}, el: el, est: { name: {}, label: {}, done: {} } }; el.id = "bs-es"; el.hidden = true; if (/iP(hone|ad|od)/.test(navigator.userAgent)) el.className = "ios";      // their keyboard has a bar that floats over the page
     el.setAttribute("role", "region");
     el.innerHTML = '<header></header><main><div class="es-v"><div class="es-w" role="status"></div><p class="es-t" hidden></p><div class="es-bs"><button type="button" class="es-full" data-es="full"></button><button type="button" class="es-all" data-es="all" hidden></button></div></div><div class="es-side"><section class="es-c" aria-live="polite"></section><div class="es-l"></div></div></main><div class="es-to" role="status"></div>';
@@ -12611,6 +12617,7 @@
   var M3 = null; document.addEventListener("keydown", function (e) { if (e.key === "Escape" && M3 && M3.el && !M3.link) { e.stopPropagation(); if (M3.el.querySelector(".m3-p")) m3Panel(0); else m3Close(); } }, true);      // inside the model, Escape only lets go of the part
   function m3On(pid) { var h = hashState(); return !!(S.token && S.me && !S.viewAs && h.t === "model3d" && h.p === pid); }
   function m3Tab() { return '<div class="empty"><button class="btn" data-a="tab" data-t="model3d">' + pqL("Abrir el 3D", "Open the 3D model") + "</button></div>"; }
+  var M3_LOGO = "data:image/svg+xml," + encodeURIComponent(LOGO.replace("<svg ", '<svg width="265" height="33" color="#fff" ').replace(/currentColor/gi, "#fff"));
   function m3Off() { if (!M3 || !M3.el) return; M3.el.remove(); M3.el = null; M3.n = 0; root.inert = false; delete window.__bsM3; document.documentElement.style.overflow = M3.ov || ""; }
   function m3Close() { var p = M3 && M3.pid, t = M3 && M3.from, g = p && m3Mine({ p: p, t: "model3d" }).length; m3Off(); if (g) go(""); else if (p) go(p, t && t !== "model3d" ? t : S.data && S.data.internal ? "prebid" : "overview"); }
   function m3Sync() {
@@ -12632,6 +12639,7 @@
       ".m3-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px;margin:0 0 16px;min-height:64px}.m3-card svg{width:24px;height:24px;flex:none}.m3-card b,.m3-card small{display:block}.m3-card small{font-size:14px;opacity:.75;margin-top:2px}" +
       "#bs-m3 iframe{flex:1;width:100%;border:0;display:block;background:#292733;min-height:0}" +
       "#bs-m3 .m3-w{position:absolute;left:0;right:0;top:calc(48px + env(safe-area-inset-top,0px));bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#292733}#bs-m3 .m3-w p{margin:0;max-width:34ch}#bs-m3 .m3-w button{border:1px solid #ffffff66;border-radius:4px;padding:0 20px}" +
+      "#bs-m3 .m3-g{width:min(300px,70vw);height:auto;margin-bottom:8px}" +
       "#bs-m3 .m3-b{width:220px;height:3px;background:#ffffff30;overflow:hidden}#bs-m3 .m3-b i{display:block;height:100%;width:40%;background:#80DFFF;animation:m3 1.2s ease-in-out infinite}@keyframes m3{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){#bs-m3 .m3-b i{animation:none;width:100%}}";
     document.head.appendChild(st); }
   /* A 3D that he turned on for an architect: it isn't one of their projects, so it comes with who they are. */
@@ -12680,13 +12688,19 @@
       .then(function () { m.busy = 0; m3Head(); if (m.el && m.el.querySelector(".m3-p")) m3Panel(1, k === "linkOn" ? "copy" : k === "linkOff" ? "linkOn" : k); });
   }
   var ICO_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  /* What every model needs downloads while the model itself is on its way, instead of after it. */
+  function m3Warm() {
+    if (m3Warm.on) return; m3Warm.on = 1; var get = function (u, p) { try { fetch(BASE + "3d/" + u, { priority: p }).catch(function () {}); } catch (e) {} };
+    get("lib/three.module.js", "high"); "img/logo.png img/Barlow-Regular.ttf img/Barlow-Medium.ttf".split(" ").forEach(function (u) { get(u); });
+    "concrete.jpg concrete-n.jpg soil.jpg soil-n.jpg lumber.jpg lumber-n.jpg water-n.jpg leaf.png leafred.png grass.png".split(" ").forEach(function (u) { get("tex/" + u, "low"); });
+  }
   function m3Open(info, pid) {
-    m3Css(); var m = M3 && M3.pid === pid && M3.v === info.v ? M3 : (M3 = { pid: pid, v: info.v, who: S.me ? S.me.email : "", link: info.link || "", title: info.title }), el = document.createElement("div"), run = m.n = Date.now() + Math.random();
+    m3Css(); m3Warm(); var m = M3 && M3.pid === pid && M3.v === info.v ? M3 : (M3 = { pid: pid, v: info.v, who: S.me ? S.me.email : "", link: info.link || "", title: info.title }), el = document.createElement("div"), run = m.n = Date.now() + Math.random();
     m.title = info.title; if (!info.mine) m.prices = null;                  // for anyone else the answer is asked every time: he may have turned it off
     m.from = S.m3From; m.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
     el.id = "bs-m3"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", info.title + ", 3D");
     if (info.link) el.className = "m3-lk"; el.innerHTML = (info.link ? "" : '<header><button data-m3="x">← ' + pqL("Volver", "Back") + "</button><span><b>" + esc(info.title) + "</b>" + (info.mine ? "<small>" + (m.share ? esc(m3Who(m.share)) : "&nbsp;") + "</small>" : "") + "</span>" + (info.mine ? '<button type="button" class="m3-s" data-m3="share" aria-haspopup="dialog" aria-expanded="false"' + (m.share ? "" : " disabled") + ">" + pqL("Compartir", "Share") + "</button>" : "") + "</header>") + '<div class="m3-w" role="status"></div>';
-    var say = function (msg) { var w = el.querySelector(".m3-w"); if (!w) { w = document.createElement("div"); w.className = "m3-w"; w.setAttribute("role", "status"); el.appendChild(w); } w.innerHTML = msg ? "<p>" + esc(msg) + '</p><button data-m3="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<div class="m3-b"><i></i></div><p>' + pqL("Cargando el 3D…", "Loading the 3D model…") + "</p>"; };
+    var say = function (msg) { var w = el.querySelector(".m3-w"); if (!w) { w = document.createElement("div"); w.className = "m3-w"; w.setAttribute("role", "status"); el.appendChild(w); } w.innerHTML = msg ? "<p>" + esc(msg) + '</p><button data-m3="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<img class="m3-g" alt="" src="' + M3_LOGO + '"><div class="m3-b"><i></i></div><p>' + pqL("Cargando el 3D…", "Loading the 3D model…") + "</p>"; };
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-m3]"); if (!b) { if (el.querySelector(".m3-p") && !e.target.closest(".m3-p")) m3Panel(0); return; } if (b.dataset.m3 === "x") m3Close(); else if (b.dataset.m3 !== "again") m3Click(b.dataset.m3); else { var f = el.querySelector("iframe"); if (f) f.remove(); load(); } });
     m.el = el; document.body.appendChild(el); root.inert = true; var fb = el.querySelector("button"); if (fb) fb.focus(); m3Bar(); load();
     async function load(more) {
