@@ -156,13 +156,14 @@
   var SLOW_ACTS = { model3d: 1, model3dLink: 1, bidPdf: 1, bidSubmit: 1, prebidFile: 1, prebidSubPack: 1, invoicePdf: 1, billDocUpload: 1, billDoc: 1, ttFixPlace: 1, ttLunchSet: 1, schedShift: 1, botDeshacer: 1, contractUpload: 1, contractDoc: 1, preguntar: 1, oxCityRun: 1, planStart: 1, planPages: 1, planFinish: 1, uploadPhotos: 1, postUpdate: 1, saveProject: 1, saveInvoice: 1, grSavePdf: 1, grAddPhotos: 1, grSendEmail: 1, grSaveEstimate: 1, lsVisitUpdate: 1, lsFuelFind: 1,
     oxAiDraft: 1, oxAiSave: 1, oxBrief: 1, oxEnrich: 1, oxRrScout: 1, oxEnrichCheck: 1, oxFindFree: 1, oxGmailSync: 1, oxCheckReplies: 1, oxImport: 1, oxExport: 1, qbImport: 1, qbFinance: 1, qbMoney: 1, qbSpend: 1, qbSendInvoice: 1, feedback: 1, wipeProject: 1 };
   var MED_ACTS = { todayQueue: 1, getProject: 1, oxHome: 1, ttReview: 1, jcSummary: 1, jcProject: 1, lsHome: 1, oxCalls: 1, oxSetterFirms: 1, oxSetterReached: 1, chatFeed: 1, activity: 1, qbInvoices: 1, qbCustomers: 1 };
+  var M3_ACTS = { model3d: 1, model3dLink: 1, bidModel: 1 };      // 10 s is normal for a model; past that Google lost the request
   var BG_ACTS = { tick: 1, typing: 1, presence: 1, markRead: 1 };
   function ridNew() { var a = new Uint8Array(12); try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 12; i++) a[i] = Math.floor(Math.random() * 256); } return "r" + Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function nap(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   async function postOnce(payload, signal) { var r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: signal }); return await r.json(); }
   function send(action, payload) {
     if (BG_ACTS[action]) { var c0 = new AbortController(), t0 = setTimeout(function () { c0.abort(); }, 25000); return postOnce(payload, c0.signal).finally(function () { clearTimeout(t0); }); }   // background checks: never hang
-    var gap = SLOW_ACTS[action] ? 120000 : MED_ACTS[action] ? 25000 : 10000, cap = SLOW_ACTS[action] ? 600000 : 180000, started = Date.now();
+    var gap = M3_ACTS[action] ? 20000 : SLOW_ACTS[action] ? 120000 : MED_ACTS[action] ? 25000 : 10000, cap = SLOW_ACTS[action] && !M3_ACTS[action] ? 600000 : 180000, started = Date.now();
     payload = Object.assign({ rid: ridNew() }, payload);
     return new Promise(function (resolve, reject) {
       var ctls = [], timers = [], done = false, live = 0, launched = 0, lastErr = null;
@@ -351,6 +352,7 @@
       } else { S.pid = null; S.data = null; S.pending = []; }
     } catch (e) { if (seq !== S.seq) return; if (S.pid && !S.data) S.loadErr = e.message; else S.err = e.message; }
     if (S.wantChan && S.data) { S.chan = S.wantChan; S.wantChan = null; S.readMark = {}; }
+    if (S.tab === "model3d" && S.pid && (S.loadErr ? !/reach the portal|didn't answer|busy|working on it/i.test(S.loadErr) : S.data && !S.data.model3d) && m3Fall()) return;      // signed in, but not on that project: the open link still opens
     pingLater();
     if (S.openThread && S.data) { S.th = S.th || {}; S.th[S.openThread] = 1; if (!S.flash) S.flash = "m-" + S.openThread; S.openThread = null; }   // 17-dic: threads open in place, not in a window
     if (S.afterLoadModal && S.data) { S.modal = staff() ? { type: "sched", id: S.afterLoadModal.id } : S.afterLoadModal; S.afterLoadModal = null; }
@@ -541,6 +543,7 @@
         : '<h1>Your project, in one place.</h1><p class="muted">Photos, updates, chat, the schedule and invoices for your Blue Sierra project. Type your email to log in. Crew: your phone number.</p>' +
           '<form class="form" data-form="email"><label class="f">Email or phone<input type="text" name="email" autocomplete="username email" autocapitalize="off" required value="' + esc(S.email || (S.phone ? phoneFmt(S.phone) : "")) + '"></label><button class="btn" type="submit">Continue</button></form>') +
       (S.err ? '<p class="error">' + esc(S.err) + "</p>" : "") +
+      (hashState().t === "model3d" ? '<p class="muted small">Did someone send you a 3D model? This address needs a portal account. Ask them for the open link: in the 3D model, Share, then Create link.</p>' : "") +
       (demo ? '<div class="demo-box"><b>Preview with sample data.</b> Log in as <b>jesus@example.com</b> (team), <b>client@example.com</b> (client), <b>architect@example.com</b> or <b>crew@example.com</b>. The first time the code is <b>123456</b>. Nothing here is real or sent.</div>' : "") +
       (!API && !window.BSP_MOCK ? '<p class="error">The portal isn\'t connected yet.</p>' : "") +
       (SKIN ? '<div class="sk-foot sk-foot-in">' + skPowered("signin") + "</div>" : "") +
@@ -1513,7 +1516,7 @@
     { el: ".ball", t: "Today's luck 🎱", b: "Tap the 8-ball. No promises, but it's usually right." },
     { el: ".side-tog", t: "Hide the menu", b: "Tap ☰ to hide or show the sidebar. On a phone it slides out." }
   ];
-  function startTour(force) { if (!force && (esOn() || (S.tab === "prebid" && pqData() && jbOn(pqData())))) return;      // not while they are pricing
+  function startTour(force) { if (!force && (S.tab === "model3d" || esOn() || (S.tab === "prebid" && pqData() && jbOn(pqData())))) return;      // not while they are pricing
     if (!S.me || S.tour || S.modal) return;
     var whatsNew = false;
     if (!force) {
@@ -4150,7 +4153,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261230004408";
+  var BUILD = "20261230015751";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -10839,7 +10842,11 @@
   }
   /* ---------- 23-dic (Jesús): «el sub nada más lo ve él… no login, no nada, nada más pone la información, el nombre de su compañía y lo manda» ----------
      #bid=<token> opens only that sub's package: its scope, its PDF and the form. English first, with a Spanish switch. */
-  var M3L = (function () { var h = location.hash || "", on = /^#m3=/.test(h); return { on: on, t: on ? (h.match(/^#m3=([a-f0-9]{32})(?:$|[&?])/) || [])[1] || "" : "" }; })();
+  var M3L = (function () { var h = location.hash || "", on = /^#m3=/.test(h); return { on: on, t: on ? ((h.match(/^#m3=([a-f0-9]{32})(?![a-f0-9])/i) || [])[1] || "").toLowerCase() : "" }; })();
+  /* While his open link is on, the address bar carries its key too: whichever of the two he copies opens for anyone, no sign-in. */
+  function m3Alt() { var h = location.hash || "", z = /[#&]t=model3d(?:&|$)/.test(h) && h.match(/&m3=([a-f0-9]{32})(?![a-f0-9])/i); return z ? z[1].toLowerCase() : ""; }
+  function m3Fall() { var t = !M3L.on && m3Alt(); if (!t) return false; m3Off(); M3 = null; esKill(); S.modal = null; M3L.on = true; M3L.t = t; render(); return true; }
+  function m3Bar() { var m = M3, h = hashState(); if (!m || !m.el || m.link || !m.share || h.t !== "model3d" || h.p !== m.pid) return; var t = m.share.link && (m.share.link.url.match(/#m3=([a-f0-9]{32})/) || [])[1], w = "#p=" + encodeURIComponent(m.pid) + "&t=model3d" + (t ? "&m3=" + t : ""); if (location.hash !== w) history.replaceState(history.state, "", w); }
   var BID = (function () { var h = location.hash || "", on = /^#bid=/.test(h); return { on: on, t: on ? (h.match(/^#bid=([a-f0-9]{32})(?:$|[&?])/) || [])[1] || "" : "" }; })();
   window.addEventListener("hashchange", function () { if (/^#bid=/.test(location.hash) && location.hash.indexOf("#bid=" + (BID.t || "-")) !== 0) location.reload(); });
   var BID_ES = {
@@ -11052,7 +11059,7 @@
   var _renderGrow = render;
   render = function () {
     if (BID.on) return bidRender();
-    if (M3L.on) return m3LinkOpen();
+    if (M3L.on) return m3LinkOpen(); if (!S.token && m3Fall()) return;
     if ((GROW.sub || (GROW.join && !S.me)) && growPage()) return;
     var r = _renderGrow.apply(this, arguments);
     if (GROW.join && S.me && !S.growJoinShown) { S.growJoinShown = 1; S.modal = { type: "lsxGrowJoin" }; keepScroll(_renderGrow); }
@@ -11673,7 +11680,7 @@
   /* ---------- 3d) Estimating inside the 3D ----------
      One item at a time: the part lights up on the building, its quantity and scope are already here, and they only write what it costs, in total or per unit.
      The number lands on that part of the model and the next one comes up. The sheet that looks like the bid fills in by itself: same items, same saving, same boxes. */
-  var ES = null, ES_WANT = "", ES_UN = { es: { pies: "pie", "pies²": "pie²", yardas: "yarda", semanas: "semana", pilotes: "pilote", paneles: "panel", toneladas: "tonelada", bajadas: "bajada", luces: "luz", calentadores: "calentador", apagadores: "pieza", puertas: "puerta", "válvulas": "válvula", aspersores: "aspersor", "árboles": "árbol", plantas: "planta" }, en: { weeks: "week", piers: "pier", panels: "panel", tons: "ton", downspouts: "downspout", lights: "light", heaters: "heater", switches: "piece", gates: "gate", valves: "valve", heads: "head", trees: "tree", plants: "plant" } };
+  var ES = null, ES_WANT = "", ES_BACK = "", ES_UN = { es: { pies: "pie", "pies²": "pie²", yardas: "yarda", semanas: "semana", pilotes: "pilote", paneles: "panel", toneladas: "tonelada", bajadas: "bajada", luces: "luz", calentadores: "calentador", apagadores: "pieza", puertas: "puerta", "válvulas": "válvula", aspersores: "aspersor", "árboles": "árbol", plantas: "planta" }, en: { weeks: "week", piers: "pier", panels: "panel", tons: "ton", downspouts: "downspout", lights: "light", heaters: "heater", switches: "piece", gates: "gate", valves: "valve", heads: "head", trees: "tree", plants: "plant" } };
   function esOn() { var d = pqData(), v = S.pq; return !!(S.token && S.me && !S.viewAs && !S.modal && !S.tour && !S.lb && S.tab === "prebid" && S.pid && S.data && S.data.project && S.data.project.id === S.pid && S.data.model3d && d && jbOn(d) && PI && PI.pid === S.pid && !(v && v.pid === S.pid && v.k)); }
   function esN(i) { return Number(i.id.replace(/\D/g, "")); }
   function esL() { return jbAll(); }
@@ -11702,7 +11709,7 @@
   function esSync() {
     var on = esOn(); if (ES && (!S.token || !S.me || S.me.email !== ES.who || S.pid !== ES.pid || S.tab !== "prebid" || (S.data && S.data.model3d && S.data.model3d.v !== ES.v))) esKill();
     if (!on) { if (ES && !ES.el.hidden) { ES.el.hidden = true; root.inert = false; root.style.visibility = ""; document.documentElement.style.overflow = ES.ov || ""; } return; }
-    if (!ES) esOpen(); else if (ES.el.hidden) esShow(); if (ES_WANT) { var w = piGet(ES_WANT); ES_WANT = ""; if (w) return esGo(w); } esDraw();
+    if (!ES) { esOpen(); var bk = ES_BACK.split("|"); ES_BACK = ""; if (bk[0] === S.pid && !ES_WANT) ES_WANT = bk[1]; } else if (ES.el.hidden) esShow(); if (ES_WANT) { var w = piGet(ES_WANT); ES_WANT = ""; if (w) return esGo(w); } esDraw();
   }
   function esShow() { ES.el.hidden = false; root.inert = true; root.style.visibility = "hidden"; ES.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; esFit(); if (ES.est.show) esCam("go"); }
   function esKill() { if (!ES) return; var e = ES; ES = null; clearTimeout(e.fly); e.el.remove(); if (e.vv) e.vv(); if (!e.el.hidden) { root.inert = false; root.style.visibility = ""; document.documentElement.style.overflow = e.ov || ""; } if (window.__bsM3 && window.__bsM3.est) delete window.__bsM3; }
@@ -11710,7 +11717,7 @@
     jbCss(); esCss(); var L = esL(), el = document.createElement("div"), first = L.filter(function (i) { return !jbDone(i); })[0];
     ES = { pid: S.pid, who: S.me.email, v: S.data.model3d.v, id: (first || L[0]).id, fin: first ? 0 : 1, m: {}, el: el, est: { name: {}, label: {}, done: {} } }; el.id = "bs-es"; el.hidden = true; if (/iP(hone|ad|od)/.test(navigator.userAgent)) el.className = "ios";      // their keyboard has a bar that floats over the page
     el.setAttribute("role", "region");
-    el.innerHTML = '<header></header><main><div class="es-v"><div class="es-w" role="status"></div><p class="es-t" hidden></p><button type="button" class="es-all" data-es="all" hidden></button></div><div class="es-side"><section class="es-c" aria-live="polite"></section><div class="es-l"></div></div></main><div class="es-to" role="status"></div>';
+    el.innerHTML = '<header></header><main><div class="es-v"><div class="es-w" role="status"></div><p class="es-t" hidden></p><div class="es-bs"><button type="button" class="es-full" data-es="full"></button><button type="button" class="es-all" data-es="all" hidden></button></div></div><div class="es-side"><section class="es-c" aria-live="polite"></section><div class="es-l"></div></div></main><div class="es-to" role="status"></div>';
     document.body.appendChild(el); el.addEventListener("keydown", esKey, true); el.addEventListener("input", esInput, true); JB_EV.forEach(function (z) { el.addEventListener(z[0], z[1], z[2]); }); el.addEventListener("click", esClick); el.addEventListener("focusin", function (e) { var t = e.target; if (t.value && (t.name === "es-price" || t.hasAttribute("data-es-u"))) setTimeout(function () { if (document.activeElement === t) try { t.setSelectionRange(0, t.value.length); } catch (x) {} }, 0); });      // a price already there: typing replaces it
     ["focusin", "focusout"].forEach(function (n) { el.addEventListener(n, function () { [120, 350, 700, 1200].forEach(function (ms) { setTimeout(esFit, ms); }); }); }); el.addEventListener("focusin", function (e) { if (e.target.matches("input")) try { e.target.select(); } catch (z) {} });
     ES.est.pick = function (n) { var i = piGet("JB" + (n < 10 ? "0" : "") + n); if (i) esGo(i, "stay"); else esToast(pqL("Eso no es parte de este trabajo", "That's not part of this job")); };
@@ -11782,7 +11789,7 @@
   function esDraw(now) {
     if (!ES || ES.el.hidden) return; if (!now && JB_DOWN) return setTimeout(esDraw, 60); var d = pqData(), i = esAt(); if (!d || !i) return; esHead(); esPins();
     var l = ES.el.querySelector(".es-l"), lh = innerWidth >= 900 ? esList(d) : ""; if (ES.lx !== lh) { ES.lx = lh; var y = l.scrollTop; l.innerHTML = lh; l.scrollTop = y; } if (now && lh) { var r = l.querySelector(".at"); if (r) { var b = r.offsetTop; if (b < l.scrollTop + 40 || b > l.scrollTop + l.clientHeight - 80) l.scrollTop = b - 120; } }
-    if (!now && esTyping()) return esLine(i); var c = ES.el.querySelector(".es-c"), h = esCard(d, i); if (ES.cx !== h || now) { ES.cx = h; c.innerHTML = h; } ES.el.querySelector(".es-all").textContent = pqL("Ver toda la obra", "See the whole project");
+    if (!now && esTyping()) return esLine(i); var c = ES.el.querySelector(".es-c"), h = esCard(d, i); if (ES.cx !== h || now) { ES.cx = h; c.innerHTML = h; } ES.el.querySelector(".es-all").textContent = pqL("Alejar", "Zoom out"); ES.el.querySelector(".es-full").textContent = pqL("3D completo", "Full 3D model");
   }
   function esLine(i) { var q = ES.el.querySelector("[data-es-eq]"), h = q && esEq(i); if (q && q.innerHTML !== h) q.innerHTML = h; ES.cx = ""; }
   function esStat() { if (ES && !ES.el.hidden) { esHead(); esPins(); esLine(esAt()); } }
@@ -11793,6 +11800,7 @@
     if (k === "x") return esVia("homeView", { v: "projects" });
     if (k === "sheet") return esSheet(); if (k === "fix") return esSheet(i.id); if (k === "again") return esLoad();
     if (k === "all") { ES.wide = 1; return esCam(""); }
+    if (k === "full") { if (Object.keys(PI.ed).length) piLater(0); ES_BACK = ES.fin ? "" : S.pid + "|" + i.id; return esVia("tab", { t: "model3d" }); }      // the whole model, as in any other job; Back returns to this same item
     if (k === "prev" || k === "next") return esStep(k === "prev" ? -1 : 1); if (k === "row") return esGo(piGet(b.dataset.id)); if (k === "back") { esGo(esL()[0]); ES.rev = 1; return; }
     if (k === "more") { ES.more = ES.more ? 0 : 1; return esDraw(1); } if (k === "edit") { ES.edit = 1; return esDraw(1); } if (k === "price") { if (ES.edit) esRe(i, 1); ES.edit = ES.ask = 0; return esDraw(1); }
     if (k === "ask") { ES.ask = 1; ES.av = null; esDraw(1); var c0 = innerWidth >= 900 && ES.el.querySelector('[name="es-aco"]'); if (c0) c0.focus({ preventScroll: true }); return; }
@@ -11857,7 +11865,7 @@
     "#bs-es{--ink:#292733;--mut:#4B4942;--teal:#14748D;--line:#d6d5cf;position:fixed;left:0;right:0;top:0;height:100dvh;z-index:9980;background:#292733;color:#292733;display:flex;flex-direction:column;font:16px/1.4 Barlow,system-ui,sans-serif;color-scheme:light;font-variant-numeric:tabular-nums}#bs-es[hidden]," + P + "[hidden]{display:none!important}" + P + "*{box-sizing:border-box}" + P + "button{font:inherit;color:inherit;background:none;border:0;border-radius:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}" + P + "p{margin:0}" + P + ".vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}" + P + "button:focus-visible{outline:2px solid #14748D;outline-offset:2px}" +
     P + "header{flex:none;color:#fff;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 10px 4px;position:relative}" + P + "header button:focus-visible{outline-color:#80DFFF}" + P + ".es-x{height:44px;display:grid;place-items:center}" + P + ".es-x svg{width:24px;height:24px}" + P + "header b{display:block;font-size:18px;line-height:1.2;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" + P + "header small{display:block;font-size:14px;line-height:1.25;color:#d9d7df;font-weight:400}" + P + ".es-tt{text-align:right;min-height:44px}" + P + '.es-tt strong{display:block;font:400 28px/1 "Barlow Condensed",Barlow,sans-serif;color:#fff}' + P + ".es-tt small{text-decoration:underline;text-underline-offset:3px;color:#fff}" + P + ".es-p{grid-column:1/-1;display:flex;gap:3px;margin:8px 0 0 12px}" + P + ".es-p i{flex:1;height:5px;background:#ffffff3a}" + P + ".es-p .w{background:#E0A54A}" + P + ".es-p .d{background:#80DFFF}" + P + ".es-p .at{box-shadow:0 0 0 2px #fff}" +
     P + "main{flex:1;min-height:0;display:flex;flex-direction:column}" + P + ".es-v{flex:1;min-height:0;position:relative;background:#dfe7ea;overflow:hidden}" + P + ".es-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}" + P + ".es-w{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:#292733;color:#fff;z-index:2}" + P + ".es-w button{border:1px solid #ffffff80;min-height:44px;padding:0 18px;color:#fff;font-weight:600}" + P + ".es-ld{width:200px;height:3px;background:#ffffff30;overflow:hidden}" + P + ".es-ld i{display:block;height:100%;width:40%;background:#80DFFF;animation:es 1.2s ease-in-out infinite}@keyframes es{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}" +
-    P + ".es-t{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#292733e6;color:#fff;padding:7px 14px;font-size:15px;white-space:nowrap;pointer-events:none}" + P + ".es-all{position:absolute;left:12px;bottom:12px;background:#fff;min-height:44px;padding:0 14px;font-weight:600;font-size:15px;box-shadow:0 1px 8px #29273340}" +
+    P + ".es-t{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#292733e6;color:#fff;padding:7px 14px;font-size:15px;white-space:nowrap;pointer-events:none}" + P + ".es-bs{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;pointer-events:none}" + P + ".es-bs button{pointer-events:auto;background:#fff;color:#292733;min-height:44px;padding:0 14px;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 1px 8px #29273340}" + P + ".es-bs .es-all{background:#292733e6;color:#fff}" +
     P + ".es-side{flex:none;background:#fff;display:flex;flex-direction:column;min-height:0;max-height:72%}" + P + ".es-c{padding:12px 16px 0;overflow-y:auto;overscroll-behavior:contain}" + P + ".es-l{display:none}" +
     P + ".es-h{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px;align-items:center;gap:0 4px;margin:0 -10px 0 0;min-height:44px}" + P + ".es-h>span{background:#14748D;color:#fff;font-weight:600;font-size:15px;min-width:30px;text-align:center;padding:3px 5px;margin-right:6px}" + P + ".es-h h2{margin:0;font-size:21px;line-height:1.18;font-weight:600;color:#292733;letter-spacing:0;text-wrap:balance}" + P + ".es-h h2:first-child{grid-column:1/-1}" + P + ".es-ar{height:44px;display:grid;place-items:center;color:#292733}" + P + ".es-ar svg{width:22px;height:22px}" + P + ".es-ar.r svg{transform:scaleX(-1)}" +
     P + ".es-qs{display:flex;flex-wrap:wrap;gap:0 18px;margin:2px 0 4px}" + P + ".es-q{display:flex;align-items:baseline;gap:0 6px;min-width:0}" + P + '.es-q b{font:400 30px/1.15 "Barlow Condensed",Barlow,sans-serif;color:#14606C;white-space:nowrap}' + P + ".es-q span{font-size:16px;color:#292733}" + P + ".es-qs.u{display:block;margin:4px 0}" + P + ".es-qs.u .es-q{display:grid;grid-template-columns:auto minmax(0,1fr) 148px;align-items:center;margin:0 0 6px}" + P + ".es-u," + P + ".es-in{display:flex;align-items:center;border:1.5px solid #292733;background:#fff;position:relative}" + P + ".es-u:focus-within," + P + ".es-in:focus-within{border-color:#14748D;box-shadow:0 0 0 1.5px #14748D}" + P + ".es-u i," + P + ".es-in i{font-style:normal;color:#4B4942;padding-left:12px}" + P + "input{flex:1;min-width:0;width:100%;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0;color:#292733!important;font:600 18px/1.2 Barlow,system-ui,sans-serif;padding:0 10px 0 6px;height:44px;-webkit-appearance:none;appearance:none}" + P + "input::placeholder{color:#6d6a62;opacity:1;font-weight:400;font-size:16px}" +
@@ -11868,7 +11876,7 @@
     P + ".jb-v{margin:10px 0 0}" + P + ".jb-v>div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}" + P + ".jb-v small{flex:1 0 100%;font-size:14px;color:#4B4942}" + P + ".jb-v p{font-size:15px;color:#4B4942}" + P + ".jb-bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;background:#14748D;color:#fff;font-weight:600;font-size:16px;text-decoration:none}" + P + ".jb-bt[disabled]{background:#E9E8E3;color:#4B4942}" + P + ".pq-a{text-decoration:underline;text-underline-offset:3px;color:#14606C;font-weight:600;min-height:44px}" +
     P + ".es-r b.nw{color:#14748D;font-weight:600}" + P + ".es-wt{font-size:15px;color:#4B4942;margin:2px 0 6px}" + P + ".es-f .es-in{margin:3px 0 0}" + P + ".es-in.s input{font-size:18px;height:46px;padding-left:12px}" + P + ".es-ln{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;font-size:15px;color:#4B4942;margin:8px 0 0}" + P + ".es-ln.c{justify-content:center;margin:0 0 10px}" + P + "a.es-a{display:inline-flex;align-items:center}" + P + ".es-du{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}" + P + ".es-du .es-sg button{min-height:47px}" + P + ".es-pk{flex-wrap:wrap;margin:4px 0 6px;width:fit-content;max-width:100%}" + P + ".es-msg{background:#EEF5F7;border-left:3px solid #14748D;padding:9px 12px;font-size:15px;overflow-wrap:anywhere;white-space:pre-line}" + P + ".es-sd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}" + P + ".es-sd>:first-child{grid-column:1/-1}" + P + ".es-sd>:last-child:nth-child(2){grid-column:1/-1}" + P + "a.es-b1," + P + "a.es-b2{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#292733}" + P + "a.es-b1{color:#fff}" +
     P + ".es-to{position:absolute;left:16px;right:16px;top:calc(90px + env(safe-area-inset-top,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#292733;color:#fff;padding:11px 16px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;box-shadow:0 2px 14px #0005}" + P + ".es-to.on{opacity:1}" +
-    "#bs-es:after{content:'';position:absolute;left:0;right:0;top:100%;height:100vh;background:#fff}#bs-es.flat .es-v{position:absolute;visibility:hidden;left:0;right:0;height:var(--vh)}#bs-es.flat .es-side{flex:1}#bs-es.kb .es-v iframe{height:var(--vh);top:50%;transform:translateY(-50%)}#bs-es.kb .es-sr,#bs-es.kb .es-n,#bs-es.kb .es-all,#bs-es.kb .es-t,#bs-es.kb .es-p,#bs-es.kb .es-ld2{display:none}#bs-es.kb .es-side{max-height:none}#bs-es.kb .es-bt{padding-bottom:10px}#bs-es.kb.ios .es-bt{padding-bottom:64px}#bs-es.flat .es-c{padding-top:4px}#bs-es.flat .es-lb{margin:4px 0}#bs-es.flat .es-in input,#bs-es.flat .es-mic{height:48px}#bs-es.flat .es-bt{padding-top:6px}#bs-es.kb header{padding-bottom:4px}" +
+    "#bs-es:after{content:'';position:absolute;left:0;right:0;top:100%;height:100vh;background:#fff}#bs-es.flat .es-v{position:absolute;visibility:hidden;left:0;right:0;height:var(--vh)}#bs-es.flat .es-side{flex:1}#bs-es.kb .es-v iframe{height:var(--vh);top:50%;transform:translateY(-50%)}#bs-es.kb .es-sr,#bs-es.kb .es-n,#bs-es.kb .es-bs,#bs-es.kb .es-t,#bs-es.kb .es-p,#bs-es.kb .es-ld2{display:none}#bs-es.kb .es-side{max-height:none}#bs-es.kb .es-bt{padding-bottom:10px}#bs-es.kb.ios .es-bt{padding-bottom:64px}#bs-es.flat .es-c{padding-top:4px}#bs-es.flat .es-lb{margin:4px 0}#bs-es.flat .es-in input,#bs-es.flat .es-mic{height:48px}#bs-es.flat .es-bt{padding-top:6px}#bs-es.kb header{padding-bottom:4px}" +
     "@media (min-width:900px){" + P + "main{flex-direction:row}" + P + ".es-side{width:440px;max-height:none}" + P + ".es-c{flex:none;max-height:70%;padding:18px 24px 20px;border-bottom:1px solid #d6d5cf}" + P + ".es-l{display:block;flex:1;min-height:0;overflow-y:auto;padding:0 24px 24px;position:relative}" + P + ".es-l h3{margin:0 -24px;padding:7px 24px;background:#EFEEEA;font-size:15px;font-weight:600;color:#292733;letter-spacing:0;text-transform:none}" + P + ".es-r{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;width:calc(100% + 48px);margin:0 -24px;padding:6px 24px;min-height:44px;align-items:center;text-align:left;border-bottom:1px solid #e7e6e1}" + P + ".es-r:hover{background:#F6F6F3}" + P + ".es-r.at{background:#E3F0F3;box-shadow:inset 4px 0 0 #14748D}" + P + ".es-r i," + P + ".es-r em{font-style:normal;color:#4B4942;font-size:15px}" + P + ".es-r b{font-weight:600}" + P + "header{padding:8px 24px 10px 10px}" + P + ".es-p{margin-left:10px}" + P + ".es-tt{display:grid;grid-template-columns:auto auto;gap:0 14px;align-items:baseline}" + P + ".es-s{-webkit-line-clamp:3}}" +
     "@media (max-height:620px) and (max-width:899px){" + P + ".es-s:not(.on){-webkit-line-clamp:1}" + P + ".es-side{max-height:84%}" + P + ".es-c{padding-top:6px}" + P + ".es-lb{margin:6px 0 4px}" + P + ".es-in input{height:48px}" + P + ".es-mic{height:48px}" + P + ".es-bt{padding:6px 0 10px}}@media (max-height:500px) and (min-width:560px) and (max-width:899px){" + P + "main{flex-direction:row}" + P + ".es-side{width:52%;max-height:none}}@media (prefers-reduced-motion:reduce){" + P + "*{animation:none!important;transition:none!important}}";
     document.head.appendChild(st);
@@ -12633,14 +12641,14 @@
   root.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-m3go]"); if (b) go(b.dataset.m3go, "model3d"); });
   /* «And a way to share the link without having to login»: #m3=<token> opens only the model, full screen, on any device. */
   function m3LinkOpen() {
-    if (M3 && M3.el) return; root.innerHTML = ""; if (!M3L.t) M3L.t = "x"; m3Open({ title: "Blue Sierra", link: M3L.t }, "link");
+    if (M3 && M3.el) return; root.innerHTML = ""; document.title = "3D model | Blue Sierra"; if (!M3L.t) M3L.t = "x"; m3Open({ title: "Blue Sierra", link: M3L.t }, "link");
   }
   window.addEventListener("hashchange", function () { if (/^#m3=/.test(location.hash) ? location.hash.indexOf("#m3=" + (M3L.t || "-")) !== 0 : M3L.on) location.reload(); });
   /* Who sees the prices now, in words, always in view. */
   function m3Who(s) { var es = pqEs(), w = [es ? "tú" : "you"]; if (s.team) w.push(es ? "equipo" : "team"); s.people.forEach(function (x) { if (x.prices) w.push(first(x.name)); }); if (s.link && s.link.prices) w.push("link");
     return w.length === 1 ? pqL("Precios: solo tú", "Prices: only you") : pqL("Precios: ", "Prices: ") + w.join(", "); }
   function m3And(w) { return w.length < 2 ? w.join("") : w.slice(0, -1).join(", ") + pqL(" y ", " and ") + w[w.length - 1]; }
-  function m3Head() { var m = M3, e = m && m.el && m.el.querySelector("header small"); if (e && m.share) e.textContent = m3Who(m.share); }
+  function m3Head() { m3Bar(); var m = M3, e = m && m.el && m.el.querySelector("header small"); if (e && m.share) e.textContent = m3Who(m.share); }
   function m3Panel(on, back) {
     var m = M3; if (!m || !m.el) return; var p = m.el.querySelector(".m3-p"), b = m.el.querySelector('[data-m3="share"]'), fr = m.el.querySelector("iframe"), bar = m.el.querySelector("header");
     if (!on) { if (p) p.remove(); if (b) { b.setAttribute("aria-expanded", "false"); b.focus(); } if (fr) fr.inert = false; return; }
@@ -12680,9 +12688,9 @@
     if (info.link) el.className = "m3-lk"; el.innerHTML = (info.link ? "" : '<header><button data-m3="x">← ' + pqL("Volver", "Back") + "</button><span><b>" + esc(info.title) + "</b>" + (info.mine ? "<small>" + (m.share ? esc(m3Who(m.share)) : "&nbsp;") + "</small>" : "") + "</span>" + (info.mine ? '<button type="button" class="m3-s" data-m3="share" aria-haspopup="dialog" aria-expanded="false"' + (m.share ? "" : " disabled") + ">" + pqL("Compartir", "Share") + "</button>" : "") + "</header>") + '<div class="m3-w" role="status"></div>';
     var say = function (msg) { var w = el.querySelector(".m3-w"); if (!w) { w = document.createElement("div"); w.className = "m3-w"; w.setAttribute("role", "status"); el.appendChild(w); } w.innerHTML = msg ? "<p>" + esc(msg) + '</p><button data-m3="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<div class="m3-b"><i></i></div><p>' + pqL("Cargando el 3D…", "Loading the 3D model…") + "</p>"; };
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-m3]"); if (!b) { if (el.querySelector(".m3-p") && !e.target.closest(".m3-p")) m3Panel(0); return; } if (b.dataset.m3 === "x") m3Close(); else if (b.dataset.m3 !== "again") m3Click(b.dataset.m3); else { var f = el.querySelector("iframe"); if (f) f.remove(); load(); } });
-    m.el = el; document.body.appendChild(el); root.inert = true; var fb = el.querySelector("button"); if (fb) fb.focus(); load();
-    async function load() {
-      say("");
+    m.el = el; document.body.appendChild(el); root.inert = true; var fb = el.querySelector("button"); if (fb) fb.focus(); m3Bar(); load();
+    async function load(more) {
+      say(""); if (!more) m.tries = 0; clearTimeout(m.slow); m.slow = setTimeout(function () { var w = m.n === run && m.el && el.querySelector(".m3-w p"); if (w && el.querySelector(".m3-b")) w.textContent = pqL("Sigue cargando. Puede tardar unos 20 segundos.", "Still loading. It can take about 20 seconds."); }, 7000);
       try {
         var gz = typeof DecompressionStream === "function";
         var got = info.link ? await call("model3dLink", { t: info.link, raw: gz ? 0 : 1 }).then(function (r) { info.title = m.title = r.title; document.title = r.title + ", 3D | Blue Sierra"; return m3Unpack(r.data, r.raw).then(function (f) { return [f, r.prices]; }); })
@@ -12691,7 +12699,11 @@
         var F = Object.assign({}, m.files), txt = function (k) { return new TextDecoder().decode(m.files[k]); }, fr = document.createElement("iframe"); if (m.prices) F["data/prices.json"] = new TextEncoder().encode(JSON.stringify(m.prices));
         window.__bsM3 = { files: F, ready: function () { var w = el.querySelector(".m3-w"); if (w) w.remove(); }, fail: function () { if (m.n === run && m.el && el.querySelector(".m3-w")) say(pqL("Este aparato no pudo abrir el 3D.", "This device couldn't open the 3D model.")); } };
         fr.title = info.title + ", 3D"; fr.srcdoc = txt("index.html").split("{{B}}").join(BASE + "3d/").replace("{{APP}}", function () { return txt("app.js").split("{{B}}").join(BASE + "3d/"); }); el.insertBefore(fr, el.querySelector(".m3-w"));
-      } catch (e) { if (m.n === run && m.el) say(e.message || pqL("No cargó.", "It didn't load.")); }
+      } catch (e) {
+        if (m.n !== run || !m.el) return; var msg = e.message || "", wait = [2, 4, 8, 15, 30][m.tries || 0];
+        if (!info.link || !wait || /turned off|too many tries/i.test(msg)) return say(msg || pqL("No cargó.", "It didn't load."));
+        m.tries = (m.tries || 0) + 1; clearTimeout(m.slow); var w1 = el.querySelector(".m3-w p"); if (w1) w1.textContent = pqL("Está tardando más de lo normal. Sigue intentando solo.", "It's taking longer than usual. It keeps trying by itself."); setTimeout(function () { if (m.n === run && m.el) load(1); }, wait * 1000);
+      }
     }
   }
   async function m3Unpack(b64, raw) {
