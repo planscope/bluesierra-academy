@@ -4159,7 +4159,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261230092341";
+  var BUILD = "20261230093115";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -12730,7 +12730,7 @@
      brings the whole model first wins. Who may open it is checked there with this same portal's rules; anything it isn't sure about, it says no and Google decides. */
   function m3Get(q, v, goog, pct) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
-    if (!SYN || S.viewAs || off > Date.now() || typeof DecompressionStream !== "function") return goog();      // previewing as someone else is always asked to Google: over there he would be himself
+    if (!SYN || S.viewAs || typeof DecompressionStream !== "function") return goog();      // previewing as someone else is always asked to Google: over there he would be himself
     return new Promise(function (ok, no) {
       var done = 0, gOn = 0, gErr = null, sOff = 0, ctl = new AbortController(), t0 = Date.now(), tH = 0, last = t0, n = 0, all = 0, iv = 0;
       var win = function (x) { if (done) return; done = 1; clearInterval(iv); ctl.abort(); ok(x); };
@@ -12740,6 +12740,7 @@
         if (gErr && now - last > 5000) return ctl.abort();                                              // Google said no and this one went quiet: don't wait for it for ever
         if (!gOn && now - t0 >= 1500 && !(n && all && now - last < 1000 && (all - n) * (now - tH) / n < 1500)) g();
       }, 250);
+      if (off > Date.now()) g();                                                                        // the portal paused that server on this device after two slow reads: ask both at once
       (async function () {
         var r = await fetch(SYN + "/m3", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(q), signal: ctl.signal }); if (!r.ok || !r.body) throw new Error("no");
         tH = last = Date.now(); all = Number(r.headers.get("Content-Length")) || 0; var rd = r.body.getReader(), parts = [], x, u, o = 0, h, mt;
