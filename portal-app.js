@@ -4159,7 +4159,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261230091428";
+  var BUILD = "20261230092341";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -12726,24 +12726,28 @@
     }
   }
   async function m3Unpack(b64, raw) { var t = atob(b64), u = new Uint8Array(t.length), i; for (i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return m3Files(u, raw); }
-  /* The model comes from the office's own server when it can: Google alone takes 4 to 7 seconds. If there is no answer in 1.5 s, or it stops half way, Google joins, and whoever brings
-     the whole model first wins. Who may open it is checked there with this same portal's rules; anything it isn't sure about, it says no and Google decides. */
+  /* The model comes from the office's own server when it can: Google alone takes 4 to 7 seconds. If in 1.5 s it isn't here or about to be (no answer, a slow line, a stop half way), Google joins, and whoever
+     brings the whole model first wins. Who may open it is checked there with this same portal's rules; anything it isn't sure about, it says no and Google decides. */
   function m3Get(q, v, goog, pct) {
     var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
     if (!SYN || S.viewAs || off > Date.now() || typeof DecompressionStream !== "function") return goog();      // previewing as someone else is always asked to Google: over there he would be himself
     return new Promise(function (ok, no) {
-      var done = 0, gOn = 0, gErr = null, sOff = 0, ctl = new AbortController(), t = 0;
-      var win = function (x) { if (done) return; done = 1; clearTimeout(t); ctl.abort(); ok(x); };
-      var g = function () { if (gOn || done) return; gOn = 1; goog().then(win, function (e) { gErr = e; if (sOff && !done) { done = 1; no(e); } }); };
-      var quiet = function (ms) { clearTimeout(t); t = setTimeout(g, ms); };
+      var done = 0, gOn = 0, gErr = null, sOff = 0, ctl = new AbortController(), t0 = Date.now(), tH = 0, last = t0, n = 0, all = 0, iv = 0;
+      var win = function (x) { if (done) return; done = 1; clearInterval(iv); ctl.abort(); ok(x); };
+      var g = function () { if (gOn || done) return; gOn = 1; goog().then(win, function (e) { gErr = e; if (sOff && !done) { done = 1; clearInterval(iv); no(e); } }); };
+      iv = setInterval(function () {
+        var now = Date.now(); if (done || sOff) return clearInterval(iv);
+        if (gErr && now - last > 5000) return ctl.abort();                                              // Google said no and this one went quiet: don't wait for it for ever
+        if (!gOn && now - t0 >= 1500 && !(n && all && now - last < 1000 && (all - n) * (now - tH) / n < 1500)) g();
+      }, 250);
       (async function () {
-        quiet(1500); var r = await fetch(SYN + "/m3", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(q), signal: ctl.signal }); if (!r.ok || !r.body) throw new Error("no");
-        var all = Number(r.headers.get("Content-Length")) || 0, rd = r.body.getReader(), parts = [], n = 0, x, u, o = 0, h, mt;
-        while (!(x = await rd.read()).done) { parts.push(x.value); n += x.value.length; quiet(3000); if (all && !done && pct) pct(n / all); }
+        var r = await fetch(SYN + "/m3", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(q), signal: ctl.signal }); if (!r.ok || !r.body) throw new Error("no");
+        tH = last = Date.now(); all = Number(r.headers.get("Content-Length")) || 0; var rd = r.body.getReader(), parts = [], x, u, o = 0, h, mt;
+        while (!(x = await rd.read()).done) { parts.push(x.value); n += x.value.length; last = Date.now(); if (all && !done && pct) pct(n / all); }
         if (n < 8 || (all && n !== all)) throw new Error("cut"); u = new Uint8Array(n); parts.forEach(function (p) { u.set(p, o); o += p.length; });
         h = new DataView(u.buffer).getUint32(0); mt = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + h))); if (v && mt.v !== v) throw new Error("old");
         win({ files: await m3Files(u.subarray(4 + h)), title: mt.title, prices: mt.prices || null, syn: 1 });
-      })().catch(function () { sOff = 1; if (done) return; clearTimeout(t); if (gErr) { done = 1; no(gErr); } else g(); });
+      })().catch(function () { sOff = 1; if (done) return; if (gErr) { done = 1; no(gErr); } else g(); });
     });
   }
   async function m3Files(u, raw) {
