@@ -4159,7 +4159,7 @@
       el.replaceChild(span, t);
     });
   }
-  var BUILD = "20261230084838";
+  var BUILD = "20261230091428";
   function checkBuild() {
     if (!API) return;
     var base = ((document.querySelector('script[src*="portal-app.js"]') || {}).src || "").replace(/portal-app\.js.*$/, "");
@@ -10984,7 +10984,7 @@
   function bvLoad() {
     var w = root.querySelector(".bv-w"), gz = typeof DecompressionStream === "function"; if (!w) return; var say = function (m) { if (!document.body.contains(w)) return; w.hidden = false; w.innerHTML = m ? "<p>" + bt(m) + '</p><button type="button" class="bd-a" data-a="bidM3">' + bt("Try again") + "</button>" : '<div class="bv-ld"><i></i></div><p>' + bt("Loading the 3D. You can already enter your price.") + "</p>"; w.parentNode.classList.toggle("off", !!m); };
     say(""); BV.up = 0; BV.est = { name: {}, label: {}, done: {}, only: BIDS.r.parts.map(function (p) { return p.n; }), pick: function (n) { var one = BIDS.r.parts.length < 2; if (one) return; BV.at = n && n !== BV.at ? n : 0; keepScroll(render); bvShow("stay"); var o = root.querySelector(".bv-r.on"); if (o && innerWidth >= 960) o.scrollIntoView({ block: "nearest" }); } }; bvNames();
-    (BV.files ? Promise.resolve(BV.files) : call("bidModel", { t: BID.t, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); })).then(function (F) {
+    (BV.files ? Promise.resolve(BV.files) : m3Get({ bid: BID.t }, "", function () { return call("bidModel", { t: BID.t, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw).then(function (f) { return { files: f }; }); }); }).then(function (z) { return z.files; })).then(function (F) {
       BV.files = F; var v = root.querySelector(".bv-v"), txt = function (k) { return new TextDecoder().decode(F[k]); }, fr = document.createElement("iframe"), old = v && v.querySelector("iframe"), me = BV.est; if (!v) return; if (old) old.remove();
       window.__bsM3 = { files: F, est: me, ready: function () { if (BV.est !== me) return; BV.up = 1; w.hidden = true; bvNames(); if (BIDS.r.parts.length < 2) BV.at = BIDS.r.parts[0].n; bvShow("go"); }, fail: function () { if (BV.est === me && !BV.up) say("This device couldn't open the 3D. You can still send your price."); } };
       fr.title = "3D"; fr.srcdoc = txt("index.html").split("{{B}}").join(BASE + "3d/").replace("{{APP}}", function () { return txt("app.js").split("{{B}}").join(BASE + "3d/"); }); v.insertBefore(fr, v.firstChild);
@@ -11738,7 +11738,7 @@
   function esLoad() {
     var me = ES, w = me.el.querySelector(".es-w"), gz = typeof DecompressionStream === "function", say = function (m) { if (ES !== me) return; w.hidden = false; w.innerHTML = m ? "<p>" + esc(m) + '</p><button type="button" data-es="again">' + pqL("Intentar otra vez", "Try again") + "</button>" : '<div class="es-ld"><i></i></div><p>' + pqL("Cargando el 3D. Ya puedes poner precios.", "Loading the 3D. You can already enter prices.") + "</p>"; };
     var m = M3 && M3.pid === me.pid && M3.v === me.v && M3.who === me.who ? M3 : (M3 = { pid: me.pid, v: me.v, who: me.who }); say("");
-    (m.files ? Promise.resolve(m.files) : call("model3d", { projectId: me.pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); })).then(function (F) {
+    (m.files ? Promise.resolve(m.files) : m3Get({ token: S.token, projectId: me.pid, np: 1 }, me.v, function () { return call("model3d", { projectId: me.pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw).then(function (f) { return { files: f }; }); }); }).then(function (z) { return z.files; })).then(function (F) {
       if (ES !== me) return; m.files = F; var txt = function (k) { return new TextDecoder().decode(F[k]); }, fr = document.createElement("iframe"), old = me.el.querySelector("iframe"); if (old) old.remove();
       window.__bsM3 = { files: F, est: me.est, ready: function () { if (ES !== me) return; w.hidden = true; me.up = 1; esPins(); esCam(me.fin ? "" : "go"); esTip(); esHead(); }, fail: function () { if (!me.up) say(pqL("Este aparato no pudo abrir el 3D. Los precios sí funcionan.", "This device couldn't open the 3D. Prices still work.")); } };
       fr.title = S.data.model3d.title + ", 3D"; fr.srcdoc = txt("index.html").split("{{B}}").join(BASE + "3d/").replace("{{APP}}", function () { return txt("app.js").split("{{B}}").join(BASE + "3d/"); }); me.el.querySelector(".es-v").prepend(fr);
@@ -12707,8 +12707,13 @@
       say(""); if (!more) m.tries = 0; clearTimeout(m.slow); m.slow = setTimeout(function () { var w = m.n === run && m.el && el.querySelector(".m3-w p"); if (w && el.querySelector(".m3-b")) w.textContent = pqL("Sigue cargando. Puede tardar unos 20 segundos.", "Still loading. It can take about 20 seconds."); }, 7000);
       try {
         var gz = typeof DecompressionStream === "function";
-        var got = info.link ? await call("model3dLink", { t: info.link, raw: gz ? 0 : 1 }).then(function (r) { info.title = m.title = r.title; document.title = r.title + ", 3D | Blue Sierra"; return m3Unpack(r.data, r.raw).then(function (f) { return [f, r.prices]; }); })
-          : await Promise.all([m.files || call("model3d", { projectId: pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw); }), m.prices || call("model3dPrices", { projectId: pid }).then(function (r) { if (r.share) { m.share = r.share; var sb = el.querySelector(".m3-s"); if (sb) sb.disabled = false; m3Head(); } return r.prices; })]);
+        var pct = function (k) { var i = m.n === run && m.el && el.querySelector(".m3-b i"); if (i) { i.style.animation = "none"; i.style.width = Math.max(4, Math.round(k * 100)) + "%"; } }, got, z;
+        if (info.link) { z = await m3Get({ t: info.link }, "", function () { return call("model3dLink", { t: info.link, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw).then(function (f) { return { files: f, title: r.title, prices: r.prices }; }); }); }, pct); if (m.n === run) { info.title = m.title = z.title; document.title = z.title + ", 3D | Blue Sierra"; } got = [z.files, z.prices]; }
+        else {
+          var pr = m.prices ? Promise.resolve(m.prices) : call("model3dPrices", { projectId: pid }).then(function (r) { if (r.share) { m.share = r.share; var sb = el.querySelector(".m3-s"); if (sb) sb.disabled = false; m3Head(); } return r.prices; }); pr.catch(function () {});
+          z = m.files ? { files: m.files } : await m3Get({ token: S.token, projectId: pid }, info.v, function () { return call("model3d", { projectId: pid, raw: gz ? 0 : 1 }).then(function (r) { return m3Unpack(r.data, r.raw).then(function (f) { return { files: f }; }); }); }, pct);
+          got = [z.files, z.syn && (z.prices || !info.mine) ? z.prices : await pr];      // the office's server already said what this person may see; who else sees them arrives with Google's answer
+        }
         if (m.n !== run || !m.el) return; m.files = got[0]; m.prices = got[1];
         var F = Object.assign({}, m.files), txt = function (k) { return new TextDecoder().decode(m.files[k]); }, fr = document.createElement("iframe"); if (m.prices) F["data/prices.json"] = new TextEncoder().encode(JSON.stringify(m.prices));
         window.__bsM3 = { files: F, ready: function () { var w = el.querySelector(".m3-w"); if (w) w.remove(); }, fail: function () { if (m.n === run && m.el && el.querySelector(".m3-w")) say(pqL("Este aparato no pudo abrir el 3D.", "This device couldn't open the 3D model.")); } };
@@ -12720,10 +12725,31 @@
       }
     }
   }
-  async function m3Unpack(b64, raw) {
-    var t = atob(b64), u = new Uint8Array(t.length), i, n, h, o = {}; for (i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+  async function m3Unpack(b64, raw) { var t = atob(b64), u = new Uint8Array(t.length), i; for (i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return m3Files(u, raw); }
+  /* The model comes from the office's own server when it can: Google alone takes 4 to 7 seconds. If there is no answer in 1.5 s, or it stops half way, Google joins, and whoever brings
+     the whole model first wins. Who may open it is checked there with this same portal's rules; anything it isn't sure about, it says no and Google decides. */
+  function m3Get(q, v, goog, pct) {
+    var off = 0; try { off = Number(localStorage.getItem("bsp-syn-off") || 0); } catch (e) {}
+    if (!SYN || S.viewAs || off > Date.now() || typeof DecompressionStream !== "function") return goog();      // previewing as someone else is always asked to Google: over there he would be himself
+    return new Promise(function (ok, no) {
+      var done = 0, gOn = 0, gErr = null, sOff = 0, ctl = new AbortController(), t = 0;
+      var win = function (x) { if (done) return; done = 1; clearTimeout(t); ctl.abort(); ok(x); };
+      var g = function () { if (gOn || done) return; gOn = 1; goog().then(win, function (e) { gErr = e; if (sOff && !done) { done = 1; no(e); } }); };
+      var quiet = function (ms) { clearTimeout(t); t = setTimeout(g, ms); };
+      (async function () {
+        quiet(1500); var r = await fetch(SYN + "/m3", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(q), signal: ctl.signal }); if (!r.ok || !r.body) throw new Error("no");
+        var all = Number(r.headers.get("Content-Length")) || 0, rd = r.body.getReader(), parts = [], n = 0, x, u, o = 0, h, mt;
+        while (!(x = await rd.read()).done) { parts.push(x.value); n += x.value.length; quiet(3000); if (all && !done && pct) pct(n / all); }
+        if (n < 8 || (all && n !== all)) throw new Error("cut"); u = new Uint8Array(n); parts.forEach(function (p) { u.set(p, o); o += p.length; });
+        h = new DataView(u.buffer).getUint32(0); mt = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + h))); if (v && mt.v !== v) throw new Error("old");
+        win({ files: await m3Files(u.subarray(4 + h)), title: mt.title, prices: mt.prices || null, syn: 1 });
+      })().catch(function () { sOff = 1; if (done) return; clearTimeout(t); if (gErr) { done = 1; no(gErr); } else g(); });
+    });
+  }
+  async function m3Files(u, raw) {
+    var n, h, o = {};
     if (!raw) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
-    n = new DataView(u.buffer).getUint32(0); h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))); Object.keys(h).forEach(function (k) { o[k] = u.slice(4 + n + h[k][0], 4 + n + h[k][0] + h[k][1]); }); return o;
+    n = new DataView(u.buffer, u.byteOffset).getUint32(0); h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))); Object.keys(h).forEach(function (k) { o[k] = u.slice(4 + n + h[k][0], 4 + n + h[k][0] + h[k][1]); }); return o;
   }
 
   liveLoop();
